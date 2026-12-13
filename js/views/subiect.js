@@ -49,6 +49,7 @@ export async function ecranSubiect(id, caietCerut) {
   const pasiCuTema = pasi.filter((p) => p.caiet === 'tema').map((p) => p.id);
   const solutii = new Map((pasiCuTema.length ? await api.rezolvariTeme(pasiCuTema) : []).map((r) => [r.pas_id, r.text]));
   const deschis = prof || acces.some((a) => a.subiect_id === s.id);
+  const legaturi = await api.legaturiPoze(teme.filter((t) => pasiCuTema.includes(t.pas_id)).flatMap((t) => t.poze ?? []));
   // Pentru profesor: câți elevi aprobați au subiectul deschis, deci ar vedea lecția.
   const cati = prof ? acces.filter((a) => elevi.some((e) => e.id === a.elev_id && e.stare === 'aprobat')).length : 0;
 
@@ -75,12 +76,13 @@ export async function ecranSubiect(id, caietCerut) {
           class: 'pericol',
           onclick: actiune(async () => {
             if (!confirm(`Ștergi „${s.titlu}” cu tot cu pași, notițe și întrebări?`)) return;
+            await api.stergePoze(pasiCuTema);
             await api.stergeSubiect(s.id);
             location.hash = '#/';
           }),
         }, icon('cos'), 'Șterge'))),
     prof ? lectieProfesor(s, pasi, cati, solutii, caietCerut)
-      : deschis ? lectieElev(s, pasi, progres, teme, solutii, formularIntrebare, caietCerut)
+      : deschis ? lectieElev(s, pasi, progres, teme, solutii, formularIntrebare, caietCerut, legaturi)
         : lectieInchisa(formularIntrebare),
     sectiuneNotite(s, notite, elevi),
     h('section', null,
@@ -124,7 +126,7 @@ function tineMinte(s, caiet) {
   if (location.hash.startsWith(`#/subiect/${s.id}`)) history.replaceState(null, '', `#/subiect/${s.id}/${caiet}`);
 }
 
-function lectieElev(s, pasi, progres, teme, solutii, intrebare, caietCerut) {
+function lectieElev(s, pasi, progres, teme, solutii, intrebare, caietCerut, legaturi) {
   if (!pasi.length) {
     return h('section', { class: 'card' }, gol('ceas', 'Lecția nu este gata încă', 'Revino curând.'));
   }
@@ -146,7 +148,7 @@ function lectieElev(s, pasi, progres, teme, solutii, intrebare, caietCerut) {
       teorie: caietPeRand('teorie', dinCaiet.teorie, bifate, intrebare),
       clasa: caietPeRand('clasa', dinCaiet.clasa, bifate, intrebare),
       tema: dinCaiet.tema.length
-        ? h('div', null, dinCaiet.tema.map((p) => temaElev(p, lucrari.get(p.id), solutii.get(p.id), () => intrebare.despre(p.id))))
+        ? h('div', null, dinCaiet.tema.map((p) => temaElev(p, lucrari.get(p.id), solutii.get(p.id), () => intrebare.despre(p.id), legaturi)))
         : h('div', { class: 'card' }, gol('teme', 'Nicio temă la lecția asta', null)),
     }, Object.fromEntries(Object.keys(CAIETE).map((c) => [c, dinCaiet[c].length ? `${gata[c]} din ${dinCaiet[c].length}` : '–']))));
 }
@@ -179,7 +181,7 @@ function caietPeRand(caiet, pasi, bifate, intrebare) {
               !facut && !clasa && h('button', { onclick: bifeaza(p) }, 'Am înțeles, mai departe', icon('inainte')),
               !facut && clasa && h('button', { class: 'aproba', onclick: bifeaza(p, true) }, icon('bifat'), 'L-am rezolvat singur'),
               !facut && clasa && h('button', { class: 'secundar', onclick: bifeaza(p, false) }, 'Am avut nevoie de ajutor'),
-              h('button', { class: 'secundar', onclick: () => intrebare.despre(p.id) }, icon('chat'), 'Întreabă'))));
+              h('button', { class: 'secundar', onclick: () => intrebare.despre(p.id) }, icon('chat'), 'Nu am înțeles, întreb'))));
       }),
       pasi.slice(vizibili.length).map((p, i) => h('li', { class: 'pas urmeaza' },
         h('span', { class: 'bulina' }, icon('lacat')),
@@ -234,7 +236,7 @@ function lectieProfesor(s, pasi, cati, solutii, caietCerut) {
       { nume: 'continut', eticheta: 'Explicația sau enunțul', tip: 'formule', randuri: 8, valoare: p.continut, maxim: 20000 },
       {
         nume: 'rezolvare', tip: 'formule', randuri: 5, maxim: 20000,
-        eticheta: 'Rezolvarea (la clasă o deschide elevul când vrea; la temă o vede abia după ce îi marchezi tema corectă)',
+        eticheta: 'Rezolvarea (la clasă o deschide elevul când vrea; la temă o vede abia după ce trimite tema)',
         valoare: p.caiet === 'tema' ? solutii.get(p.id) : p.rezolvare,
       },
     ],
@@ -286,7 +288,8 @@ function lectieProfesor(s, pasi, cati, solutii, caietCerut) {
             h('button', {
               class: 'pericol',
               onclick: actiune(async () => {
-                if (!confirm(`Ștergi „${p.titlu}”?${caiet === 'tema' ? ' Se șterg și temele trimise de elevi la el.' : ''}`)) return;
+                if (!confirm(`Ștergi „${p.titlu}”?${caiet === 'tema' ? ' Se șterg și temele și pozele trimise de elevi la el.' : ''}`)) return;
+                if (caiet === 'tema') await api.stergePoze([p.id]);
                 await api.stergePas(p.id);
                 await reimprospateaza();
               }),

@@ -430,7 +430,15 @@ summary { cursor: pointer; font-weight: 650; }
 .caiet > div > progress { margin-top: 10px; }
 .card.tema { border-left: 4px solid var(--caiet); }
 .card.tema h3 { margin-top: 10px; }
-.card.tema > .butoane:empty { display: none; }
+.poze { display: flex; flex-wrap: wrap; gap: 10px; margin: 8px 0; }
+.poze:empty { display: none; }
+.poze figure { display: flex; flex-direction: column; gap: 6px; margin: 0; }
+.poze img { display: block; width: 130px; height: 170px; object-fit: cover; border: 1px solid var(--linie); border-radius: 12px; background: #fff; }
+.poze figure button { padding: 5px 10px; font-size: .82rem; }
+.alege-poze { position: relative; display: flex; align-items: center; justify-content: center; gap: 10px; padding: 16px; border: 2px dashed var(--caiet); border-radius: 14px; background: color-mix(in srgb, var(--caiet) 8%, transparent); cursor: pointer; }
+.alege-poze .icon { font-size: 1.5rem; color: var(--caiet); }
+.alege-poze input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+.alege-poze:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
 .bula small { font-weight: 700; padding-top: 8px; }
 .bula + .bula.raspuns { margin-top: 10px; }
 details.corectate { margin-top: 28px; }

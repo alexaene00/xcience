@@ -53,6 +53,7 @@ const PICTOGRAME = {
   iesire: 'M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10',
   ceas: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2',
   teme: 'M9 3h6v4H9zM9 5H5v16h14V5h-4M8.5 14l2.5 2.5 4.5-4.5',
+  camera: 'M4 8h3l2-3h6l2 3h3v11H4zM12 16.5a3.3 3.3 0 1 0 0-6.6 3.3 3.3 0 0 0 0 6.6z',
 };
 
 export function icon(nume) {
