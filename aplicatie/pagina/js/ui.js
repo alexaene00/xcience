@@ -129,7 +129,10 @@ export function textBogat(sursa) {
     const linii = bloc.split('\n');
     const marcat = /^\s*-\s+/;
     const numerotat = /^\s*\d+[.)]\s+/;
-    if (linii.every((l) => marcat.test(l))) {
+    // un rând întreg îngroșat (eventual cu o precizare după el) e titlul unui grup
+    if (linii.length === 1 && /^\*\*[^*]+\*\*[^.!?]*$/.test(bloc.trim())) {
+      radacina.append(h('h4', { class: 'grup' }, inLinie(bloc.trim().replaceAll('**', ''))));
+    } else if (linii.every((l) => marcat.test(l))) {
       radacina.append(h('ul', null, linii.map((l) => h('li', null, inLinie(l.replace(marcat, ''))))));
     } else if (linii.every((l) => numerotat.test(l))) {
       radacina.append(h('ol', null, linii.map((l) => h('li', null, inLinie(l.replace(numerotat, ''))))));
