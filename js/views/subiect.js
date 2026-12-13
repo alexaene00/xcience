@@ -6,6 +6,9 @@ import { cartonasIntrebare } from './intrebari.js';
 import { temaElev, rezolvare } from './teme.js';
 import { CAIETE } from '../statistici.js';
 
+// Filele unei lecții: „La ce folosește” și apoi cele trei caiete.
+const FILE = { folos: 'La ce folosește', ...CAIETE };
+
 export function editeazaSubiect(s) {
   const profiluri = Object.entries(PROFILURI);
   formular({
@@ -37,8 +40,9 @@ export async function ecranSubiect(id, caietCerut) {
   const prof = esteProfesor();
   const s = await api.subiect(id);
   if (!s) return gol('cauta', 'Subiectul nu există.', null, h('a', { href: '#/' }, 'Înapoi la programă'));
-  const [pasi, notite, intrebari, progres, elevi, acces, teme] = await Promise.all([
+  const [pasi, aplicatie, notite, intrebari, progres, elevi, acces, teme] = await Promise.all([
     api.pasi(id),
+    api.aplicatie(id),
     api.notite(id),
     api.intrebari({ subiectId: id }),
     prof ? [] : api.progres(stare.eu.id),
@@ -81,8 +85,8 @@ export async function ecranSubiect(id, caietCerut) {
             location.hash = '#/';
           }),
         }, icon('cos'), 'Șterge'))),
-    prof ? lectieProfesor(s, pasi, cati, solutii, caietCerut)
-      : deschis ? lectieElev(s, pasi, progres, teme, solutii, formularIntrebare, caietCerut, legaturi)
+    prof ? lectieProfesor(s, pasi, aplicatie, cati, solutii, caietCerut)
+      : deschis ? lectieElev(s, pasi, aplicatie, progres, teme, solutii, formularIntrebare, caietCerut, legaturi)
         : lectieInchisa(formularIntrebare),
     sectiuneNotite(s, notite, elevi),
     h('section', null,
@@ -101,12 +105,12 @@ function lectieInchisa(intrebare) {
       h('button', { class: 'secundar', onclick: () => intrebare.despre('') }, icon('chat'), 'Întreabă profesorul')));
 }
 
-// Cele trei caiete ale lecției, ca niște file. panouri: caiet -> conținut; numar: caiet -> text mic.
+// Filele lecției. panouri: filă -> conținut, în ordinea în care apar; numar: filă -> text mic.
 function caiete(s, curent, panouri, numar) {
   const panou = h('div');
-  const file = Object.entries(CAIETE).map(([cheie, nume]) => h('button', {
+  const file = Object.keys(panouri).map((cheie) => h('button', {
     type: 'button', role: 'tab', class: cheie, 'data-caiet': cheie, onclick: () => arata(cheie),
-  }, h('strong', null, nume), h('small', null, numar[cheie])));
+  }, h('strong', null, FILE[cheie]), h('small', null, numar[cheie])));
   function arata(cheie) {
     for (const f of file) {
       const ales = f.dataset.caiet === cheie;
@@ -126,8 +130,13 @@ function tineMinte(s, caiet) {
   if (location.hash.startsWith(`#/subiect/${s.id}`)) history.replaceState(null, '', `#/subiect/${s.id}/${caiet}`);
 }
 
-function lectieElev(s, pasi, progres, teme, solutii, intrebare, caietCerut, legaturi) {
-  if (!pasi.length) {
+const folosElev = (aplicatie, intrebare) => h('div', { class: 'card' },
+  textBogat(aplicatie.text),
+  h('div', { class: 'butoane' },
+    h('button', { class: 'secundar', onclick: () => intrebare.despre('') }, icon('chat'), 'Am o întrebare')));
+
+function lectieElev(s, pasi, aplicatie, progres, teme, solutii, intrebare, caietCerut, legaturi) {
+  if (!pasi.length && !aplicatie) {
     return h('section', { class: 'card' }, gol('ceas', 'Lecția nu este gata încă', 'Revino curând.'));
   }
   const bifate = new Map(progres.map((p) => [p.pas_id, p]));
@@ -139,18 +148,27 @@ function lectieElev(s, pasi, progres, teme, solutii, intrebare, caietCerut, lega
     clasa: dinCaiet.clasa.filter((p) => bifate.has(p.id)).length,
     tema: dinCaiet.tema.filter(temaGata).length,
   };
-  // Fără alegere în adresă, se deschide primul caiet în care mai e ceva de făcut.
-  const curent = Object.hasOwn(CAIETE, caietCerut ?? '') ? caietCerut
-    : Object.keys(CAIETE).find((c) => gata[c] < dinCaiet[c].length) ?? 'teorie';
+  // Fără alegere în adresă: la o lecție neîncepută întâi „La ce folosește”,
+  // apoi primul caiet în care mai e ceva de făcut.
+  const inceputa = pasi.some((p) => bifate.has(p.id) || lucrari.has(p.id));
+  const exista = caietCerut === 'folos' ? Boolean(aplicatie) : Object.hasOwn(CAIETE, caietCerut ?? '');
+  const curent = exista ? caietCerut
+    : aplicatie && !inceputa ? 'folos'
+      : Object.keys(CAIETE).find((c) => gata[c] < dinCaiet[c].length) ?? 'teorie';
 
   return h('section', null,
     caiete(s, curent, {
+      // Elevul primește fila abia după ce textul e aprobat.
+      ...(aplicatie && { folos: folosElev(aplicatie, intrebare) }),
       teorie: caietPeRand('teorie', dinCaiet.teorie, bifate, intrebare),
       clasa: caietPeRand('clasa', dinCaiet.clasa, bifate, intrebare),
       tema: dinCaiet.tema.length
         ? h('div', null, dinCaiet.tema.map((p) => temaElev(p, lucrari.get(p.id), solutii.get(p.id), () => intrebare.despre(p.id), legaturi)))
         : h('div', { class: 'card' }, gol('teme', 'Nicio temă la lecția asta', null)),
-    }, Object.fromEntries(Object.keys(CAIETE).map((c) => [c, dinCaiet[c].length ? `${gata[c]} din ${dinCaiet[c].length}` : '–']))));
+    }, {
+      folos: 'de ce învăț asta',
+      ...Object.fromEntries(Object.keys(CAIETE).map((c) => [c, dinCaiet[c].length ? `${gata[c]} din ${dinCaiet[c].length}` : '–'])),
+    }));
 }
 
 // Teoria și exercițiile de la clasă: se văd pașii terminați și următorul.
@@ -197,14 +215,18 @@ const semnStare = (publicat) => publicat
   : h('span', { class: 'stare ciorna' }, icon('creion'), 'CIORNĂ');
 
 // Cartonașul de deasupra lecției: ce văd elevii acum și butonul de aprobare.
-function stareLectie(s, pasi, cati) {
-  if (!pasi.length) return null;
-  const ciorne = pasi.filter((p) => !p.publicat).length;
+function stareLectie(s, pasi, aplicatie, cati) {
+  const parti = aplicatie ? [...pasi, aplicatie] : pasi;
+  if (!parti.length) return null;
+  const ciorne = parti.filter((p) => !p.publicat).length;
+  const folosCiorna = aplicatie && !aplicatie.publicat;
   const elevi = cati === 0 ? 'Niciun elev nu are încă subiectul deschis (îl deschizi din Elevi → „Ce vede”).'
     : cati === 1 ? '1 elev are subiectul deschis.' : `${cati} elevi au subiectul deschis.`;
   const titlu = !ciorne ? 'Lecția e aprobată'
-    : ciorne === pasi.length ? 'Lecția e ciornă: elevii nu o văd'
-      : ciorne === 1 ? 'Un pas e ciornă: elevii nu îl văd' : `${ciorne} pași sunt ciornă: elevii nu îi văd`;
+    : ciorne === parti.length ? 'Lecția e ciornă: elevii nu o văd'
+      : folosCiorna && ciorne === 1 ? '„La ce folosește” e ciornă: elevii nu o văd'
+        : folosCiorna ? `${ciorne} părți sunt ciornă: elevii nu le văd`
+          : ciorne === 1 ? 'Un pas e ciornă: elevii nu îl văd' : `${ciorne} pași sunt ciornă: elevii nu îi văd`;
   const schimba = (publicat, intrebare) => actiune(async () => {
     if (!confirm(intrebare)) return;
     await api.publicaLectia(s.id, publicat);
@@ -217,7 +239,7 @@ function stareLectie(s, pasi, cati) {
     ciorne
       ? h('button', {
         class: 'aproba',
-        onclick: schimba(true, `Aprobi lecția „${s.titlu}”? Toți pașii devin vizibili elevilor cu subiectul deschis.`),
+        onclick: schimba(true, `Aprobi lecția „${s.titlu}”? Tot ce e în lecție devine vizibil elevilor cu subiectul deschis.`),
       }, icon('bifat'), 'Aprobă și publică')
       : h('button', {
         class: 'secundar',
@@ -227,7 +249,50 @@ function stareLectie(s, pasi, cati) {
 
 const NOU = { teorie: 'Pas nou de teorie', clasa: 'Exercițiu nou', tema: 'Temă nouă' };
 
-function lectieProfesor(s, pasi, cati, solutii, caietCerut) {
+function folosProfesor(s, aplicatie) {
+  const public_ = Boolean(aplicatie?.publicat);
+  const editeaza = () => formular({
+    titlu: 'La ce folosește',
+    campuri: [{
+      nume: 'text', eticheta: 'Unde se folosește în viața reală', tip: 'formule',
+      randuri: 12, necesar: true, valoare: aplicatie?.text, maxim: 8000,
+    }],
+    ok: public_ ? 'Salvează' : 'Salvează ciorna',
+    nota: h('span', { class: 'numarator' }, semnStare(public_),
+      public_ ? ' Modificările se văd imediat la elevi.' : ' Elevii nu o văd până nu aprobi.'),
+    salveaza: async ({ text }) => {
+      if (!text) throw new Error('Scrie mai întâi textul.');
+      await api.salveazaAplicatie(s.id, text);
+      mesaj('Salvat.');
+      await reimprospateaza();
+    },
+  });
+
+  if (!aplicatie) {
+    return h('div', null,
+      h('p', { class: 'discret' }, 'Aici vine unde se folosește lecția în viața reală. Elevii văd fila abia după ce aprobi textul.'),
+      h('button', { onclick: editeaza }, icon('plus'), 'Scrie la ce folosește'));
+  }
+  return h('div', { class: public_ ? 'card' : 'card nepublicat' },
+    semnStare(public_),
+    textBogat(aplicatie.text),
+    h('div', { class: 'butoane' },
+      h('button', {
+        class: public_ ? 'secundar' : 'aproba',
+        onclick: actiune(async () => { await api.publicaAplicatia(s.id, !public_); await reimprospateaza(); }),
+      }, !public_ && icon('bifat'), public_ ? 'Retrage' : 'Aprobă'),
+      h('button', { class: 'secundar', onclick: editeaza }, icon('creion'), 'Modifică'),
+      h('button', {
+        class: 'pericol',
+        onclick: actiune(async () => {
+          if (!confirm('Ștergi textul „La ce folosește” de la lecția asta?')) return;
+          await api.stergeAplicatie(s.id);
+          await reimprospateaza();
+        }),
+      }, icon('cos'), 'Șterge')));
+}
+
+function lectieProfesor(s, pasi, aplicatie, cati, solutii, caietCerut) {
   const editeaza = (p, caiet = p.caiet) => formular({
     titlu: p.id ? 'Modifică pasul' : NOU[caiet],
     campuri: [
@@ -300,13 +365,17 @@ function lectieProfesor(s, pasi, cati, solutii, caietCerut) {
   const cuCiorne = (c) => pasi.some((p) => p.caiet === c && !p.publicat);
   return h('section', null,
     h('h2', null, 'Lecția'),
-    stareLectie(s, pasi, cati),
-    caiete(s, Object.hasOwn(CAIETE, caietCerut ?? '') ? caietCerut : 'teorie',
-      Object.fromEntries(Object.keys(CAIETE).map((c) => [c, panou(c)])),
-      Object.fromEntries(Object.keys(CAIETE).map((c) => {
+    stareLectie(s, pasi, aplicatie, cati),
+    caiete(s, Object.hasOwn(FILE, caietCerut ?? '') ? caietCerut : 'teorie', {
+      folos: folosProfesor(s, aplicatie),
+      ...Object.fromEntries(Object.keys(CAIETE).map((c) => [c, panou(c)])),
+    }, {
+      folos: !aplicatie ? 'nescris' : aplicatie.publicat ? 'public' : 'ciornă',
+      ...Object.fromEntries(Object.keys(CAIETE).map((c) => {
         const n = pasi.filter((p) => p.caiet === c).length;
         return [c, cuCiorne(c) ? `${n} · are ciorne` : String(n)];
-      }))));
+      })),
+    }));
 }
 
 // ---------------------------------------------------------------- notițe
