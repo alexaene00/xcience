@@ -83,22 +83,17 @@ export function logo() {
   // Id diferit la fiecare desen: un degrade aflat într-un antet ascuns nu s-ar mai vedea.
   const id = `logo-${++numarLogo}`;
   const culoare = `url(#${id})`;
-  // Semnul radicalului acoperă x-ul din nume, apoi urmează „cience”.
-  return nod('svg', { class: 'logo-desen', viewBox: '0 0 153 29', role: 'img', 'aria-label': 'xcience' },
-    nod('linearGradient', { id, gradientUnits: 'userSpaceOnUse', x1: 0, y1: 4, x2: 32, y2: 28 },
+  // Semnul radicalului acoperă x-ul din nume, apoi urmează „cience”, din litere cu colțuri rotunjite.
+  const c = (x) => `M${x + 14} 10H${x + 6}a6 6 0 0 0-6 6v4a6 6 0 0 0 6 6h8`;
+  const e = (x) => `M${x} 18h14v-2a6 6 0 0 0-6-6h-2a6 6 0 0 0-6 6v4a6 6 0 0 0 6 6h8`;
+  const n = (x) => `M${x} 26V10h8a6 6 0 0 1 6 6v10`;
+  return nod('svg', { class: 'logo-desen', viewBox: '-1 0 153 29', role: 'img', 'aria-label': 'xcience' },
+    nod('linearGradient', { id, gradientUnits: 'userSpaceOnUse', x1: 0, y1: 26, x2: 33, y2: 2 },
       nod('stop', { offset: 0 }), nod('stop', { offset: 1 })),
-    nod('path', { class: 'radical', stroke: culoare, d: 'M2 19.5l4-2 5 9 5-22.5h18' }),
-    nod('path', { class: 'x', stroke: culoare, d: 'M18.5 10l13 16M31.5 10l-13 16' }),
-    nod('path', {
-      transform: 'translate(15)',
-      d: 'M37.7 12.3a8 8 0 1 0 0 11.4' // c
-        + 'M45.5 10v16' // i
-        + 'M53 18h16a8 8 0 1 0-2.3 5.7' // e
-        + 'M77 10v16M77 17a7 7 0 0 1 14 0v9' // n
-        + 'M112.2 12.3a8 8 0 1 0 0 11.4' // c
-        + 'M119 18h16a8 8 0 1 0-2.3 5.7', // e
-    }),
-    nod('circle', { cx: 60.5, cy: 3.4, r: 2.6, fill: culoare }));
+    nod('path', { class: 'radical', stroke: culoare, d: 'M2 19h4l5 8 6-23h17' }),
+    nod('path', { class: 'x', stroke: culoare, d: 'M19 10l13 16M32 10l-13 16' }),
+    nod('path', { d: c(39) + 'M61 10v16' + e(69) + n(91) + c(113) + e(135) }), // c i e n c e
+    nod('rect', { x: 58.9, y: 1.4, width: 4.2, height: 4.2, rx: .6, fill: culoare })); // punctul de pe i
 }
 
 // Cerc cu inițialele, cu o culoare care ține de nume.

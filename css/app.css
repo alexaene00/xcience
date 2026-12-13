@@ -10,6 +10,7 @@
   --linie: #e5e7f2;
   --accent: #574bf0;
   --accent-2: #9b5cf6;
+  --logo-turcoaz: #06b6d4;
   --accent-slab: #ecebfe;
   --pe-accent: #ffffff;
   --bac: #fef0c3;
@@ -38,6 +39,7 @@
     --linie: #2a2d42;
     --accent: #938bff;
     --accent-2: #c08bff;
+    --logo-turcoaz: #22d3ee;
     --accent-slab: #26234a;
     --pe-accent: #11111c;
     --bac: #3f2f08;
@@ -86,11 +88,11 @@ main { max-width: 1640px; margin: 0 auto; padding: 16px 24px 56px; }
 
 /* ------------------------------------------------ meniu */
 
-.logo { display: inline-flex; flex: none; margin: 0; color: var(--text); --logo-a: var(--accent); --logo-b: var(--accent-2); }
-.logo-desen { height: 22px; aspect-ratio: 153 / 29; overflow: visible; fill: none; stroke: currentColor; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
-.logo-desen .x { stroke-width: 4.8; }
-.logo-desen .radical { stroke-width: 3.4; }
-.logo-desen circle { stroke: none; }
+.logo { display: inline-flex; flex: none; margin: 0; color: var(--text); --logo-a: var(--accent); --logo-b: var(--logo-turcoaz); }
+.logo-desen { height: 22px; aspect-ratio: 153 / 29; overflow: visible; fill: none; stroke: currentColor; stroke-width: 4.2; stroke-linecap: butt; stroke-linejoin: miter; }
+.logo-desen .x { stroke-width: 4.6; }
+.logo-desen .radical { stroke-width: 3.6; }
+.logo-desen rect { stroke: none; }
 .logo-desen stop:first-child { stop-color: var(--logo-a); }
 .logo-desen stop:last-child { stop-color: var(--logo-b); }
 
@@ -316,7 +318,7 @@ progress::-moz-progress-bar { background: var(--accent); border-radius: 99px; }
   background: linear-gradient(140deg, #4a3fe0, #8b4ae8 60%, #c24fc0);
   color: #fff;
 }
-.vitrina .logo { position: absolute; top: 30px; left: 44px; color: #fff; --logo-a: #ffe58f; --logo-b: #ffc46b; }
+.vitrina .logo { position: absolute; top: 30px; left: 44px; color: #fff; --logo-a: #a5f3fc; --logo-b: #67e8f9; }
 .vitrina .logo-desen { height: 34px; }
 .vitrina h1 { font-size: clamp(2rem, 1rem + 2.6vw, 3.1rem); line-height: 1.08; margin: 40px 0 18px; }
 .vitrina ul { list-style: none; margin: 0; padding: 0; font-size: 1.02rem; }
