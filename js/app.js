@@ -1,6 +1,6 @@
 // Pornirea aplicației, meniul, navigarea și notificările.
 import { api, configurat, sb } from './api.js';
-import { h, eroare, mesaj, icon, avatar, gol } from './ui.js';
+import { h, eroare, mesaj, icon, avatar, gol, logo } from './ui.js';
 import { ecranIntrare, ecranAsteptare, ecranNeconfigurat } from './views/intrare.js';
 import { ecranPrograma } from './views/programa.js';
 import { ecranSubiect } from './views/subiect.js';
@@ -94,7 +94,7 @@ function deseneazaAntet() {
   const cont = link('cont', avatar(stare.eu.nume, 'mic'), stare.eu.nume.trim().split(' ').at(-1));
   cont.classList.add('link-cont');
   antet.replaceChildren(
-    h('a', { class: 'logo', href: '#/' }, h('span', { class: 'semn' }, 'x'), 'xcience'),
+    h('a', { class: 'logo', href: '#/' }, logo()),
     h('nav', { 'aria-label': 'Meniu' },
       link('', icon('carte'), 'Programa'),
       link('intrebari', icon('chat'), 'Întrebări', 'n-intrebari'),

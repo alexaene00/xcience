@@ -1,6 +1,6 @@
 // Login, cont nou și ecranele de așteptare.
 import { api } from '../api.js';
-import { h, actiune, mesaj, gol, formula, CLASE, PROFILURI } from '../ui.js';
+import { h, actiune, mesaj, gol, formula, logo, CLASE, PROFILURI } from '../ui.js';
 import { porneste } from '../app.js';
 
 function vitrina() {
@@ -8,7 +8,7 @@ function vitrina() {
     'a_n = a_1 + (n-1)\\,r', '\\int_a^b f(x)\\,dx', '\\sqrt{b^2 - 4ac}', '\\lim_{n \\to \\infty}', 'e^{i\\pi} + 1 = 0',
   ];
   return h('section', { class: 'vitrina' },
-    h('p', { class: 'logo' }, h('span', { class: 'semn' }, 'x'), 'xcience'),
+    h('p', { class: 'logo' }, logo()),
     h('h1', null, 'Matematică de liceu, pas cu pas.'),
     h('ul', null,
       h('li', null, 'Lecții împărțite în pași mici'),
