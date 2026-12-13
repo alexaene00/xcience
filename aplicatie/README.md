@@ -21,7 +21,8 @@ Cheia publishable e făcută să fie publică. **Cheia secret (service_role) nu 
 ## Cine ce vede
 
 - Un elev aprobat vede titlurile din programă, dar pașii unei lecții doar dacă profesorul i-a deschis subiectul (**Elevi → Ce vede**). Regula e în baza de date (tabelul `acces`), nu doar în pagină.
-- Temele trimise le vede doar elevul care le-a scris și profesorul (tabelul `teme`). Rezolvările temelor stau separat (`rezolvari_teme`), iar baza le dă elevului abia după ce tema lui e marcată corectă.
+- Temele trimise le vede doar elevul care le-a scris și profesorul (tabelul `teme`). Rezolvările temelor stau separat (`rezolvari_teme`), iar baza le dă elevului abia după ce și-a trimis tema. O temă trimisă se poate schimba doar dacă profesorul a marcat-o „De refăcut”.
+- Pozele stau în spațiul privat `teme` din Supabase Storage (`elev/pas/fișier.jpg`). Elevul adaugă și vede doar în folderul lui și nu poate înlocui un fișier. Pagina le micșorează înainte de trimitere (și scoate datele ascunse din fotografie) și le arată prin legături care expiră într-o oră.
 - Punctele și nivelul se calculează în pagină (`pagina/js/statistici.js`) din ce a bifat elevul. „L-am rezolvat singur” e spus de elev; temele sunt singurul lucru verificat de profesor.
 - Peste lecții și răspunsuri apare un filigran cu numele și emailul elevului (`pagina/js/filigran.js`). Descurajează distribuirea, dar cine se pricepe la browser îl poate scoate.
 - Lecțiile reale se scriu din aplicație. Nu le pune în fișiere din depozit: e public.
@@ -54,7 +55,7 @@ set encrypted_password = extensions.crypt('parola-noua', extensions.gen_salt('bf
 where email = 'emailul-elevului@exemplu.com';
 ```
 
-**Ștergerea completă a unui elev:** Authentication → Users → Delete. Din aplicație îi poți doar opri accesul.
+**Ștergerea completă a unui elev:** Authentication → Users → Delete. Pozele lui se șterg separat: Storage → teme → folderul cu id-ul elevului. Din aplicație îi poți doar opri accesul.
 
 ## Dezvoltare cu baza de probă (cere Docker Desktop)
 
@@ -75,7 +76,7 @@ npm run db:stop
 
 - Planul gratuit Supabase se oprește după o săptămână fără activitate; se repornește din panou.
 - [Regulile GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits) spun să nu fie folosit pentru parole sau pentru o afacere online. Dacă accesul devine plătit, mută folderul `pagina/` pe alt serviciu de pagini statice.
-- Elevii sunt minori: cere acordul părinților pentru conturi. Se păstrează doar numele, emailul, clasa, profilul, progresul și întrebările.
+- Elevii sunt minori: cere acordul părinților pentru conturi. Se păstrează doar numele, emailul, clasa, profilul, progresul, temele (cu pozele lor) și întrebările.
 
 ## Sursa programei
 

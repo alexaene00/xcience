@@ -1,6 +1,7 @@
 // Temele: elevul le trimite, profesorul le corectează.
 import { api } from '../api.js';
-import { h, actiune, formular, mesaj, textBogat, data, icon, avatar, gol, CLASE, PROFILURI_SCURT } from '../ui.js';
+import { h, actiune, formular, mesaj, eroare, textBogat, data, icon, avatar, gol, CLASE, PROFILURI_SCURT } from '../ui.js';
+import { micsoreaza, POZE_MAXIM } from '../poze.js';
 import { stare, esteProfesor, reimprospateaza } from '../app.js';
 
 export const rezolvare = (text) => (text
@@ -14,46 +15,109 @@ export function semnTema(t) {
   return h('span', { class: 'eticheta bac' }, 'trimisă, așteaptă corectarea');
 }
 
-// O temă, cum o vede elevul în lecție: enunțul, răspunsul lui și ce a zis profesorul.
-export function temaElev(pas, t, solutie, intreaba) {
+// Pozele unei teme trimise; atingerea deschide poza mare.
+function galerie(cai, legaturi) {
+  if (!cai?.length) return null;
+  return h('div', { class: 'poze' }, cai.map((cale, i) => {
+    const url = legaturi.get(cale);
+    return url
+      ? h('a', { href: url, target: '_blank', rel: 'noopener' },
+        h('img', { src: url, alt: `Poza ${i + 1} din temă`, loading: 'lazy' }))
+      : h('span', { class: 'discret' }, 'poza lipsește');
+  }));
+}
+
+const trimisul = (titlu, t, legaturi) => h('div', { class: 'bula' },
+  h('small', null, titlu),
+  galerie(t.poze, legaturi),
+  t.raspuns ? textBogat(t.raspuns) : null);
+
+// Formularul cu care elevul trimite tema: poze din caiet, text sau amândouă.
+function formularTema(pas, t) {
+  const alese = []; // { blob, url }
+  const vechi = t?.poze ?? [];
+  const miniaturi = h('div', { class: 'poze' });
+  const deseneaza = () => miniaturi.replaceChildren(...alese.map((p, i) => h('figure', null,
+    h('img', { src: p.url, alt: `Poza ${i + 1}` }),
+    h('button', {
+      type: 'button',
+      class: 'secundar',
+      onclick: () => { URL.revokeObjectURL(p.url); alese.splice(i, 1); deseneaza(); },
+    }, 'Scoate'))));
+
+  const alegere = h('input', {
+    type: 'file',
+    accept: 'image/*',
+    multiple: true,
+    onchange: async (ev) => {
+      const fisiere = [...ev.target.files];
+      ev.target.value = '';
+      for (const fisier of fisiere) {
+        if (alese.length >= POZE_MAXIM) {
+          mesaj(`Cel mult ${POZE_MAXIM} poze la o temă.`, 'eroare');
+          break;
+        }
+        try {
+          const blob = await micsoreaza(fisier);
+          alese.push({ blob, url: URL.createObjectURL(blob) });
+          deseneaza();
+        } catch (e) {
+          eroare(e);
+        }
+      }
+    },
+  });
   const casuta = h('textarea', {
-    rows: 3, maxlength: 4000, required: true, placeholder: 'Rezultatul și, pe scurt, cum ai ajuns la el…',
+    rows: 3, maxlength: 4000, placeholder: 'Rezultatul sau ce vrei să-i spui profesorului…',
   }, t?.raspuns || '');
-  const formularRaspuns = h('form', {
+
+  return h('form', {
     onsubmit: actiune(async () => {
       const text = casuta.value.trim();
-      if (!text) return;
-      if (t) await api.refaTema(stare.eu.id, pas.id, text);
-      else await api.trimiteTema(pas.id, text);
+      if (!text && !alese.length && !vechi.length) throw new Error('Adaugă o poză cu tema sau scrie răspunsul.');
+      if (!confirm('Trimiți tema? După ce o trimiți nu o mai poți schimba.')) return;
+      // Fără poze noi, la o temă refăcută rămân cele de dinainte.
+      let poze = vechi;
+      if (alese.length) {
+        mesaj('Se încarcă pozele…');
+        poze = [];
+        for (const [i, p] of alese.entries()) {
+          const cale = `${stare.eu.id}/${pas.id}/${Date.now()}-${i}.jpg`;
+          await api.incarcaPoza(cale, p.blob);
+          poze.push(cale);
+        }
+      }
+      if (t) await api.refaTema(stare.eu.id, pas.id, text, poze);
+      else await api.trimiteTema(pas.id, text, poze);
       mesaj('Tema a fost trimisă.');
       await reimprospateaza();
     }),
   },
-    h('label', null, 'Răspunsul tău', casuta),
-    h('small', null, 'Calculele le poți face pe hârtie. Formule între semne de dolar, de exemplu $x^2$.'),
+    h('label', { class: 'alege-poze' }, icon('camera'), 'Adaugă poze cu tema', alegere),
+    miniaturi,
+    vechi.length > 0 && h('small', null, 'Dacă nu adaugi poze noi, rămân cele de dinainte.'),
+    h('label', null, 'Răspunsul tău (poți lăsa gol dacă pui poză)', casuta),
+    !t && h('small', null, 'Rezolvarea apare după ce trimiți tema.'),
     h('div', { class: 'butoane' }, h('button', { type: 'submit' }, icon('bifat'), t ? 'Trimite din nou' : 'Trimite tema')));
+}
 
-  const cadru = h('div', null, (!t || t.verdict === 'refacut') && formularRaspuns);
-
+// O temă, cum o vede elevul în lecție. Rezolvarea vine de la server doar după trimitere.
+export function temaElev(pas, t, solutie, intreaba, legaturi) {
   return h('div', { class: 'card tema' },
     semnTema(t),
     h('h3', null, pas.titlu),
     textBogat(pas.continut),
-    t && t.verdict !== 'refacut' && h('div', { class: 'bula' }, h('small', null, 'Răspunsul tău'), textBogat(t.raspuns)),
+    t && trimisul('Ce ai trimis', t, legaturi),
     t?.comentariu && h('div', { class: 'bula raspuns' }, h('small', null, 'Profesorul'), textBogat(t.comentariu)),
-    t?.verdict === 'corect' && rezolvare(solutie),
-    cadru,
+    t && rezolvare(solutie),
+    t && !solutie && h('p', { class: 'discret' }, 'Profesorul nu a pus încă rezolvarea la tema asta.'),
+    (!t || t.verdict === 'refacut') && formularTema(pas, t),
     h('div', { class: 'butoane' },
-      t && !t.verdict && h('button', {
-        type: 'button',
-        class: 'secundar',
-        onclick: (ev) => { cadru.replaceChildren(formularRaspuns); ev.currentTarget.remove(); },
-      }, icon('creion'), 'Schimbă răspunsul'),
-      h('button', { type: 'button', class: 'secundar', onclick: intreaba }, icon('chat'), 'Întreabă despre această temă')));
+      h('button', { type: 'button', class: 'secundar', onclick: intreaba }, icon('chat'), 'Nu am înțeles, întreb')));
 }
 
 // Cardul de corectat al profesorului.
-function temaDeCorectat(t, pas, subiect, elev, solutie) {
+function temaDeCorectat(t, pas, subiect, elev, solutie, legaturi) {
   const nume = elev?.nume ?? 'Elev';
   const noteaza = async (verdict, comentariu, anunt) => {
     await api.corecteazaTema(t.elev_id, t.pas_id, verdict, comentariu);
@@ -78,13 +142,13 @@ function temaDeCorectat(t, pas, subiect, elev, solutie) {
       subiect && h('a', { href: `#/subiect/${subiect.id}/tema` }, `Clasa ${CLASE[subiect.clasa]} › ${subiect.domeniu} › ${subiect.titlu}`)),
     h('h3', null, pas.titlu),
     textBogat(pas.continut),
-    h('div', { class: 'bula' }, h('small', null, 'Răspunsul elevului'), textBogat(t.raspuns)),
+    trimisul('Ce a trimis elevul', t, legaturi),
     t.comentariu && h('div', { class: 'bula raspuns' }, h('small', null, 'Tu'), textBogat(t.comentariu)),
     rezolvare(solutie),
     h('div', { class: 'butoane' },
       t.verdict !== 'corect' && h('button', {
         class: 'aproba',
-        onclick: actiune(() => noteaza('corect', '', `Corect. ${nume} vede acum și rezolvarea.`)),
+        onclick: actiune(() => noteaza('corect', '', 'Tema a fost marcată corectă.')),
       }, icon('bifat'), 'Corect'),
       h('button', { class: 'secundar', onclick: inapoi }, icon('reincarca'), 'De refăcut')));
 }
@@ -112,9 +176,10 @@ export async function ecranTeme() {
     const trimise = teme.filter((t) => pas.has(t.pas_id));
     const solutii = new Map((trimise.length ? await api.rezolvariTeme([...pas.keys()]) : []).map((r) => [r.pas_id, r.text]));
     const elev = new Map(elevi.map((e) => [e.id, e]));
+    const legaturi = await api.legaturiPoze(trimise.flatMap((t) => t.poze ?? []));
     const card = (t) => {
       const p = pas.get(t.pas_id);
-      return temaDeCorectat(t, p, subiect.get(p.subiect_id), elev.get(t.elev_id), solutii.get(p.id));
+      return temaDeCorectat(t, p, subiect.get(p.subiect_id), elev.get(t.elev_id), solutii.get(p.id), legaturi);
     };
     const deCorectat = trimise.filter((t) => !t.verdict);
     const corectate = trimise.filter((t) => t.verdict).reverse();

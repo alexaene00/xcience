@@ -75,9 +75,27 @@ export const api = {
 
   // Temele: elevul primește doar ale lui, profesorul pe toate, în ordinea în care au venit.
   teme: () => q(sb.from('teme').select('*').order('trimis_la')),
-  trimiteTema: (pasId, raspuns) => q(sb.from('teme').insert({ pas_id: pasId, raspuns })),
-  refaTema: (elevId, pasId, raspuns) =>
-    q(sb.from('teme').update({ raspuns }).eq('elev_id', elevId).eq('pas_id', pasId)),
+  trimiteTema: (pasId, raspuns, poze) => q(sb.from('teme').insert({ pas_id: pasId, raspuns, poze })),
+  refaTema: (elevId, pasId, raspuns, poze) =>
+    q(sb.from('teme').update({ raspuns, poze }).eq('elev_id', elevId).eq('pas_id', pasId)),
+
+  // Pozele stau într-un spațiu privat; se văd prin legături care expiră într-o oră.
+  incarcaPoza: (cale, blob) => q(sb.storage.from('teme').upload(cale, blob, { contentType: 'image/jpeg' })),
+  async legaturiPoze(cai) {
+    if (!cai.length) return new Map();
+    const date = await q(sb.storage.from('teme').createSignedUrls(cai, 3600));
+    return new Map(date.map((d) => [d.path, d.signedUrl]));
+  },
+  // Profesorul șterge un pas cu temă: se duc și pozele trimise la el.
+  async stergePoze(pasIds) {
+    if (!pasIds.length) return;
+    const lucrari = await q(sb.from('teme').select('elev_id, pas_id').in('pas_id', pasIds));
+    for (const { elev_id, pas_id } of lucrari) {
+      const folder = `${elev_id}/${pas_id}`;
+      const fisiere = await q(sb.storage.from('teme').list(folder));
+      if (fisiere.length) await q(sb.storage.from('teme').remove(fisiere.map((x) => `${folder}/${x.name}`)));
+    }
+  },
   corecteazaTema: (elevId, pasId, verdict, comentariu = '') =>
     q(sb.from('teme').update({ verdict, comentariu }).eq('elev_id', elevId).eq('pas_id', pasId)),
   // Enunțurile tuturor temelor pe care le poate vedea cel autentificat.
