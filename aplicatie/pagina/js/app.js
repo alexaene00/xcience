@@ -103,8 +103,8 @@ function deseneazaAntet() {
       link('', icon('carte'), 'Programa'),
       link('teme', icon('teme'), 'Teme', 'n-teme'),
       link('intrebari', icon('chat'), 'Întrebări', 'n-intrebari'),
-      esteProfesor() && link('elevi', icon('elevi'), 'Elevi', 'n-elevi'),
       esteProfesor() && link('manuale', icon('manuale'), 'Materiale'),
+      esteProfesor() && link('elevi', icon('elevi'), 'Elevi', 'n-elevi'),
       cont));
   antet.hidden = false;
   document.body.classList.add('in-aplicatie');
