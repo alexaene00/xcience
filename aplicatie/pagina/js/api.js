@@ -51,8 +51,18 @@ export const api = {
     q(id ? sb.from('pasi').update(p).eq('id', id).select('id').single()
          : sb.from('pasi').insert(p).select('id').single()),
   stergePas: (id) => q(sb.from('pasi').delete().eq('id', id)),
-  // Aprobă (publicat = true) sau retrage în ciornă toți pașii unui subiect.
-  publicaLectia: (subiectId, publicat) => q(sb.from('pasi').update({ publicat }).eq('subiect_id', subiectId)),
+  // Aprobă (publicat = true) sau retrage în ciornă tot ce e într-o lecție.
+  async publicaLectia(subiectId, publicat) {
+    await q(sb.from('pasi').update({ publicat }).eq('subiect_id', subiectId));
+    await api.publicaAplicatia(subiectId, publicat);
+  },
+
+  // „La ce folosește”: un text pe lecție; null dacă nu e scris sau nu ai voie să-l vezi.
+  aplicatie: (subiectId) => q(sb.from('aplicatii').select('*').eq('subiect_id', subiectId).maybeSingle()),
+  salveazaAplicatie: (subiectId, text) =>
+    q(sb.from('aplicatii').upsert({ subiect_id: subiectId, text }, { onConflict: 'subiect_id' })),
+  publicaAplicatia: (subiectId, publicat) => q(sb.from('aplicatii').update({ publicat }).eq('subiect_id', subiectId)),
+  stergeAplicatie: (subiectId) => q(sb.from('aplicatii').delete().eq('subiect_id', subiectId)),
 
   // Ce subiecte sunt deschise fiecărui elev.
   acces: (elevId) => q(sb.from('acces').select('subiect_id').eq('elev_id', elevId)),

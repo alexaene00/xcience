@@ -21,6 +21,7 @@ Cheia publishable e făcută să fie publică. **Cheia secret (service_role) nu 
 ## Cine ce vede
 
 - Un elev aprobat vede titlurile din programă, dar pașii unei lecții doar dacă profesorul i-a deschis subiectul (**Elevi → Ce vede**). Regula e în baza de date (tabelul `acces`), nu doar în pagină.
+- Fiecare lecție are și fila „La ce folosește” (tabelul `aplicatii`, un text pe lecție). Ca pașii: e ciornă până o aprobă profesorul și o vede doar elevul cu subiectul deschis.
 - Temele trimise le vede doar elevul care le-a scris și profesorul (tabelul `teme`). Rezolvările temelor stau separat (`rezolvari_teme`), iar baza le dă elevului abia după ce și-a trimis tema. O temă trimisă se poate schimba doar dacă profesorul a marcat-o „De refăcut”.
 - Pozele stau în spațiul privat `teme` din Supabase Storage (`elev/pas/fișier.jpg`). Elevul adaugă și vede doar în folderul lui și nu poate înlocui un fișier. Pagina le micșorează înainte de trimitere (și scoate datele ascunse din fotografie) și le arată prin legături care expiră într-o oră.
 - Punctele și nivelul se calculează în pagină (`pagina/js/statistici.js`) din ce a bifat elevul. „L-am rezolvat singur” e spus de elev; temele sunt singurul lucru verificat de profesor.
