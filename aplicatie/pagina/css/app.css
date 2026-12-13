@@ -287,6 +287,8 @@ progress::-moz-progress-bar { background: var(--accent); border-radius: 99px; }
 .grila { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
 .carduri { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(420px, 100%), 1fr)); gap: 12px; align-items: start; }
 .carduri > .card { margin: 0; }
+/* Un singur cartonaș (sau mesajul de listă goală) ține toată lățimea. */
+.carduri > .card:only-child { grid-column: 1 / -1; }
 .coloane { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 0 14px; align-items: start; }
 .domenii { columns: 360px; column-gap: 12px; }
 .domenii > .card { break-inside: avoid; margin: 0 0 12px; }
