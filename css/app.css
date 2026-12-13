@@ -521,6 +521,11 @@ a.chemare .mergi { margin-left: auto; }
 
 .bogat { max-width: 90ch; }
 .bogat p { margin: 8px 0; overflow-wrap: anywhere; }
+/* grupurile dintr-un pas: titlu, linie deasupra, formulele aliniate la stânga */
+.bogat .grup { margin: 18px 0 8px; padding: 12px 0 0; border-top: 1px solid var(--linie); color: var(--accent); font-size: .98rem; }
+.bogat .grup:first-child { margin-top: 6px; padding-top: 0; border-top: 0; }
+.bogat .katex-display { margin: 8px 0; text-align: left; }
+.bogat .katex-display > .katex { text-align: left; }
 /* fracțiile din rânduri alăturate să nu se atingă */
 .bogat li + li { margin-top: 7px; }
 .formula-bloc { overflow-x: auto; overflow-y: hidden; padding: 4px 0; }
