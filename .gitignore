@@ -1,0 +1,11 @@
+# Note personale: nu ajung pe GitHub.
+CLAUDE.md
+.claude/
+programa_mate_M1.md
+surse/
+
+node_modules/
+supabase/.temp/
+supabase/.branches/
+supabase/.env*
+.env*
