@@ -19,6 +19,7 @@ function citesteFiltre() {
 }
 
 const faraDiacritice = (t) => t.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+const pasiText = (n) => (n === 1 ? '1 pas' : `${n} pași`);
 
 export async function ecranPrograma() {
   citesteFiltre();
@@ -55,7 +56,11 @@ export async function ecranPrograma() {
     const l = lectia(s);
     if (prof) {
       if (!l.total) return null;
-      return h('span', { class: 'eticheta' }, l.ciorne ? `${l.total} pași, ${l.ciorne} ciornă` : `${l.total} pași`);
+      const publice = l.total - l.ciorne;
+      return [
+        publice > 0 && h('span', { class: 'eticheta gata' }, `public: ${pasiText(publice)}`),
+        l.ciorne > 0 && h('span', { class: 'eticheta ciorna' }, `ciornă: ${pasiText(l.ciorne)}`),
+      ];
     }
     if (!deschise.has(s.id) || !l.total) return null;
     return h('span', { class: l.gata === l.total ? 'eticheta gata' : 'eticheta accent' }, `${l.gata}/${l.total} pași`);
@@ -117,7 +122,7 @@ export async function ecranPrograma() {
 
   deseneaza();
   return h('div', null,
-    prof ? antetProfesor(subiecte, pasi) : antetElev(subiecte, deschise, lectia),
+    prof ? antetProfesor(subiecte, pasi, lectia) : antetElev(subiecte, deschise, lectia),
     h('div', { class: 'filtre' },
       comutator('profil', Object.keys(PROFILURI).map((p) => [p, PROFILURI_SCURT[p]]), 'Profil'),
       comutator('clasa', [[0, 'Toate'], ...Object.keys(CLASE).map((v) => [Number(v), CLASE[v].replace('a ', '').replace('-a', '')])], 'Clasa'),
@@ -141,15 +146,30 @@ export async function ecranPrograma() {
 
 const cifra = (numar, text) => h('div', { class: 'cifra' }, h('strong', null, numar), h('span', null, text));
 
-function antetProfesor(subiecte, pasi) {
+function antetProfesor(subiecte, pasi, lectia) {
   const cuLectie = new Set(pasi.map((p) => p.subiect_id)).size;
   const ciorne = pasi.filter((p) => !p.publicat).length;
-  return h('header', { class: 'erou' },
-    h('div', null,
-      h('h1', null, 'Programa de matematică'),
-      h('p', null, 'Alege un subiect ca să scrii lecția.')),
-    h('div', { class: 'cifre' },
-      cifra(subiecte.length, 'subiecte'), cifra(cuLectie, 'cu lecție'), cifra(ciorne, 'pași ciornă')));
+  const deAprobat = subiecte.filter((s) => lectia(s).ciorne);
+  return [
+    h('header', { class: 'erou' },
+      h('div', null,
+        h('h1', null, 'Programa de matematică'),
+        h('p', null, 'Alege un subiect ca să scrii lecția.')),
+      h('div', { class: 'cifre' },
+        cifra(subiecte.length, 'subiecte'), cifra(cuLectie, 'cu lecție'), cifra(ciorne, 'pași ciornă'))),
+    deAprobat.length > 0 && h('section', null,
+      h('h2', null, 'Ciorne de aprobat'),
+      h('div', { class: 'grila' }, deAprobat.map((s) => {
+        const l = lectia(s);
+        return h('a', { class: 'card lectie ciorna', href: `#/subiect/${s.id}` },
+          h('small', null, `${s.domeniu} · clasa ${CLASE[s.clasa]}`),
+          h('strong', null, s.titlu),
+          h('span', { class: 'lectie-jos' },
+            h('span', { class: 'stare ciorna' }, `CIORNĂ: ${l.ciorne} din ${l.total}`),
+            h('span', { class: 'mergi' }, 'Vezi și aprobă', icon('inainte'))));
+      }))),
+    deAprobat.length > 0 && h('h2', { class: 'titlu-programa' }, 'Programa'),
+  ];
 }
 
 function antetElev(subiecte, deschise, lectia) {

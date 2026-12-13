@@ -17,6 +17,9 @@
   --bac-linie: #f59e0b;
   --bine: #0c8a5f;
   --bine-slab: #d9f7e8;
+  --ciorna: #cc4a0a;
+  --ciorna-slab: #fff0e6;
+  --pe-ciorna: #ffffff;
   --rau: #cf2947;
   --rau-slab: #fde7eb;
   --umbra: 0 1px 2px rgb(22 24 60 / .06), 0 10px 30px -18px rgb(46 38 130 / .35);
@@ -41,6 +44,9 @@
     --bac-linie: #b97a10;
     --bine: #45d69a;
     --bine-slab: #10352a;
+    --ciorna: #ff9a62;
+    --ciorna-slab: #3a2014;
+    --pe-ciorna: #1d0f08;
     --rau: #ff8296;
     --rau-slab: #3d1a23;
     --umbra: 0 1px 2px rgb(0 0 0 / .4);
@@ -375,7 +381,22 @@ a.lectie progress { margin-top: auto; }
 .pas.facut .bulina { border-color: var(--bine); background: var(--bine-slab); color: var(--bine); }
 .pas.curent .bulina { border-color: var(--accent); background: var(--accent); color: var(--pe-accent); box-shadow: 0 0 0 5px var(--accent-slab); }
 .pas.curent > .card { border-color: color-mix(in srgb, var(--accent) 45%, var(--linie)); box-shadow: var(--umbra-sus); }
-.pas.ciorna > .card { border-style: dashed; box-shadow: none; }
+.pas.ciorna > .card { border: 2px dashed var(--ciorna); background: color-mix(in srgb, var(--ciorna-slab) 60%, var(--card)); box-shadow: none; }
+.pas.ciorna .bulina { border-color: var(--ciorna); color: var(--ciorna); }
+.traseu-pasi .stare + h3 { margin-top: 10px; }
+
+/* Ciornă (portocaliu plin) sau public (verde): să se vadă dintr-o privire. */
+.stare { display: inline-flex; align-items: center; gap: 6px; padding: 2px 11px; border-radius: 99px; font-size: .74rem; font-weight: 800; letter-spacing: .05em; }
+.stare.ciorna, .eticheta.ciorna { background: var(--ciorna); color: var(--pe-ciorna); }
+.stare.public { background: var(--bine-slab); color: var(--bine); }
+.stare-lectie { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; border-width: 2px; }
+.stare-lectie strong { display: block; margin-top: 8px; font-size: 1.05rem; }
+.stare-lectie.ciorna { border: 2px dashed var(--ciorna); background: color-mix(in srgb, var(--ciorna-slab) 80%, var(--card)); }
+.stare-lectie.public { border-color: var(--bine); }
+a.lectie.ciorna { border: 2px dashed var(--ciorna); }
+button.aproba { background: var(--bine); color: var(--pe-accent); }
+button.aproba:hover { box-shadow: 0 8px 18px -10px var(--bine); }
+.stare-lectie button.aproba { padding: 12px 22px; font-size: 1rem; }
 .pas.urmeaza p { margin: 6px 0; color: var(--discret); font-size: .9rem; }
 
 details { margin-top: 12px; }
@@ -427,7 +448,7 @@ summary { cursor: pointer; font-weight: 650; }
 .fereastra::backdrop { background: rgb(10 10 24 / .5); backdrop-filter: blur(3px); }
 .fereastra form { display: flex; flex-direction: column; max-height: calc(90vh - 2px); }
 .fereastra h2 { margin: 0; padding: 18px 24px 10px; }
-.fereastra-corp { overflow: auto; padding: 0 24px 16px; }
+.fereastra-corp { overflow: auto; padding: 0 24px 16px; outline: none; }
 .fereastra-subsol { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; padding: 14px 24px; border-top: 1px solid var(--linie); background: var(--card); }
 .numarator { margin-right: auto; font-weight: 600; font-size: .9rem; }
 .previzualizare { min-height: 44px; max-height: 220px; overflow: auto; padding: 0 12px; border: 1px dashed var(--linie); border-radius: 12px; }

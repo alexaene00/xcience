@@ -221,7 +221,7 @@ export function fereastra({ titlu, corp, ok = 'Salvează', nota, salveaza }) {
 
 // Fereastră cu un formular. campuri: { nume, eticheta, tip, valoare, optiuni, necesar, ajutor }
 // tip: text | arie | formule | select | bife | bifa. "salveaza" primește valorile.
-export function formular({ titlu, campuri, ok, salveaza }) {
+export function formular({ titlu, campuri, ok, nota, salveaza }) {
   const citiri = [];
   const corp = campuri.map((c) => {
     let control;
@@ -258,5 +258,5 @@ export function formular({ titlu, campuri, ok, salveaza }) {
       h('small', null, 'Formule între $…$ sau $$…$$, **îngroșat**, liste cu „- ”. Mai jos vezi cum arată:'), vedere);
   });
 
-  fereastra({ titlu, corp, ok, salveaza: () => salveaza(Object.fromEntries(citiri.map((f) => f()))) });
+  fereastra({ titlu, corp, ok, nota, salveaza: () => salveaza(Object.fromEntries(citiri.map((f) => f()))) });
 }
