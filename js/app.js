@@ -1,0 +1,146 @@
+// Pornirea aplicației, meniul, navigarea și notificările.
+import { api, configurat, sb } from './api.js';
+import { h, eroare, mesaj } from './ui.js';
+import { ecranIntrare, ecranAsteptare, ecranNeconfigurat } from './views/intrare.js';
+import { ecranPrograma } from './views/programa.js';
+import { ecranSubiect } from './views/subiect.js';
+import { ecranIntrebari } from './views/intrebari.js';
+import { ecranElevi } from './views/elevi.js';
+import { ecranCont } from './views/cont.js';
+
+const antet = document.getElementById('antet');
+const continut = document.getElementById('continut');
+
+export const stare = { eu: null };
+export const esteProfesor = () => stare.eu?.rol === 'profesor';
+
+let numarCerere = 0;
+let ceas = null;
+let cunoscute = null; // întrebările deja văzute, ca să notificăm doar ce e nou
+
+export async function porneste() {
+  opresteVerificarea();
+  stare.eu = null;
+  antet.hidden = true;
+  if (!configurat) return afiseaza(ecranNeconfigurat());
+  try {
+    const sesiune = await api.sesiune();
+    if (!sesiune) return afiseaza(ecranIntrare());
+    stare.eu = await api.eu(sesiune.user.id);
+    if (!stare.eu) {
+      await api.iesire();
+      return afiseaza(ecranIntrare());
+    }
+    if (stare.eu.stare !== 'aprobat') return afiseaza(ecranAsteptare(stare.eu));
+    deseneazaAntet();
+    await navigheaza();
+    await verifica();
+    ceas = setInterval(verifica, 30_000);
+  } catch (e) {
+    eroare(e);
+    afiseaza(h('div', { class: 'card' },
+      h('p', null, 'Aplicația nu a putut porni.'),
+      h('button', { onclick: porneste }, 'Încearcă din nou')));
+  }
+}
+
+function afiseaza(nod) {
+  continut.replaceChildren(nod);
+}
+
+export async function navigheaza() {
+  if (!stare.eu || stare.eu.stare !== 'aprobat') return;
+  const cerere = ++numarCerere;
+  const [ruta = '', id] = location.hash.replace(/^#\/?/, '').split('/');
+  for (const a of antet.querySelectorAll('a[data-ruta]')) {
+    a.classList.toggle('activ', a.dataset.ruta === (ruta === 'subiect' ? '' : ruta));
+  }
+  try {
+    let nod;
+    if (ruta === 'subiect' && id) nod = await ecranSubiect(id);
+    else if (ruta === 'intrebari') nod = await ecranIntrebari();
+    else if (ruta === 'elevi' && esteProfesor()) nod = await ecranElevi();
+    else if (ruta === 'cont') nod = ecranCont();
+    else nod = await ecranPrograma();
+    // Dacă între timp utilizatorul a mers în altă parte, nu mai desenăm.
+    if (cerere === numarCerere) afiseaza(nod);
+  } catch (e) {
+    eroare(e);
+    if (cerere === numarCerere) afiseaza(h('p', { class: 'discret' }, 'Nu am putut încărca pagina.'));
+  }
+}
+
+// Redesenează ecranul curent fără să sară la începutul paginii.
+export async function reimprospateaza() {
+  const y = window.scrollY;
+  await navigheaza();
+  window.scrollTo(0, y);
+  await verifica();
+}
+
+function deseneazaAntet() {
+  const link = (ruta, text, insigna) =>
+    h('a', { href: `#/${ruta}`, 'data-ruta': ruta }, text, insigna && h('span', { class: 'insigna', id: insigna, hidden: true }));
+  antet.replaceChildren(
+    h('a', { class: 'logo', href: '#/' }, 'xcience'),
+    h('nav', null,
+      link('', 'Programa'),
+      link('intrebari', esteProfesor() ? 'Întrebări' : 'Întrebările mele', 'n-intrebari'),
+      esteProfesor() && link('elevi', 'Elevi', 'n-elevi'),
+      link('cont', stare.eu.nume)));
+  antet.hidden = false;
+}
+
+function insigna(id, numar) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.textContent = numar;
+  el.hidden = !numar;
+}
+
+// Profesor: întrebări fără răspuns și conturi de aprobat. Elev: răspunsuri necitite.
+export async function verifica() {
+  if (!stare.eu || stare.eu.stare !== 'aprobat') return;
+  try {
+    const intrebari = await api.intrebari();
+    if (esteProfesor()) {
+      const noi = intrebari.filter((i) => !i.raspuns);
+      const elevi = await api.elevi();
+      insigna('n-intrebari', noi.length);
+      insigna('n-elevi', elevi.filter((e) => e.stare === 'asteptare').length);
+      document.title = noi.length ? `(${noi.length}) xcience` : 'xcience';
+      if (cunoscute) for (const i of noi.filter((x) => !cunoscute.has(x.id))) anunta(i);
+      cunoscute = new Set(intrebari.map((i) => i.id));
+    } else {
+      const necitite = intrebari.filter((i) => i.raspuns && !i.citit_de_elev).length;
+      insigna('n-intrebari', necitite);
+      document.title = necitite ? `(${necitite}) xcience` : 'xcience';
+    }
+  } catch (e) {
+    console.warn('Verificarea întrebărilor a eșuat:', e.message);
+  }
+}
+
+function anunta(i) {
+  const titlu = `Întrebare de la ${i.utilizatori?.nume ?? 'un elev'}`;
+  const corp = `${i.subiecte?.titlu ?? ''}\n${i.text.slice(0, 140)}`;
+  mesaj(`${titlu}: ${i.subiecte?.titlu ?? ''}`);
+  if ('Notification' in window && Notification.permission === 'granted') {
+    const n = new Notification(titlu, { body: corp, tag: i.id });
+    n.onclick = () => { window.focus(); location.hash = '#/intrebari'; };
+  }
+}
+
+function opresteVerificarea() {
+  clearInterval(ceas);
+  ceas = null;
+  cunoscute = null;
+  document.title = 'xcience';
+}
+
+window.addEventListener('hashchange', () => { window.scrollTo(0, 0); navigheaza(); });
+sb?.auth.onAuthStateChange((eveniment) => {
+  if (eveniment === 'SIGNED_OUT' && stare.eu) { location.hash = ''; porneste(); }
+});
+
+porneste();
