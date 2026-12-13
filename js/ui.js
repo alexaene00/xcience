@@ -83,11 +83,14 @@ export function logo() {
   // Id diferit la fiecare desen: un degrade aflat într-un antet ascuns nu s-ar mai vedea.
   const id = `logo-${++numarLogo}`;
   const culoare = `url(#${id})`;
-  return nod('svg', { class: 'logo-desen', viewBox: '0 0 138 29', role: 'img', 'aria-label': 'xcience' },
-    nod('linearGradient', { id, gradientUnits: 'userSpaceOnUse', x1: 0, y1: 8, x2: 19, y2: 28 },
+  // Semnul radicalului acoperă x-ul din nume, apoi urmează „cience”.
+  return nod('svg', { class: 'logo-desen', viewBox: '0 0 153 29', role: 'img', 'aria-label': 'xcience' },
+    nod('linearGradient', { id, gradientUnits: 'userSpaceOnUse', x1: 0, y1: 4, x2: 32, y2: 28 },
       nod('stop', { offset: 0 }), nod('stop', { offset: 1 })),
-    nod('path', { class: 'x', stroke: culoare, d: 'M2.5 10l14 16M16.5 10l-14 16' }),
+    nod('path', { class: 'radical', stroke: culoare, d: 'M2 19.5l4-2 5 9 5-22.5h18' }),
+    nod('path', { class: 'x', stroke: culoare, d: 'M18.5 10l13 16M31.5 10l-13 16' }),
     nod('path', {
+      transform: 'translate(15)',
       d: 'M37.7 12.3a8 8 0 1 0 0 11.4' // c
         + 'M45.5 10v16' // i
         + 'M53 18h16a8 8 0 1 0-2.3 5.7' // e
@@ -95,7 +98,7 @@ export function logo() {
         + 'M112.2 12.3a8 8 0 1 0 0 11.4' // c
         + 'M119 18h16a8 8 0 1 0-2.3 5.7', // e
     }),
-    nod('circle', { cx: 45.5, cy: 3.4, r: 2.6, fill: culoare }));
+    nod('circle', { cx: 60.5, cy: 3.4, r: 2.6, fill: culoare }));
 }
 
 // Cerc cu inițialele, cu o culoare care ține de nume.
