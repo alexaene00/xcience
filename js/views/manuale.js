@@ -1,4 +1,4 @@
-// Manualele de consultat în timpul orei; pagina apare doar la profesor.
+// Manuale, subiecte de bac și culegeri de consultat în timpul orei; pagina apare doar la profesor.
 // Sunt doar linkuri (PDF-urile oficiale de pe manuale.edu.ro și lecții de pe
 // matepenet.ro pentru a X-a, unde ministerul nu are manual): aplicația nu ține copii.
 import { h, icon } from '../ui.js';
@@ -33,6 +33,20 @@ const MANUALE = [
   ]],
 ];
 
+// Subiecte de bac de la minister (arhive și pagini oficiale) și culegeri gratuite ale universităților.
+// [titlu, detalii, etichetă, adresa]
+const BAC = [
+  ['Modele de subiecte 2027', 'Matematică, toate profilurile, cu barem', 'ZIP · 2 MB', 'https://subiecte.edu.ro/2027/bacalaureat/modeledesubiecte/probescrise/Bac_2027_E_c_Matematica_modele.zip'],
+  ['Subiecte și bareme 2026', 'Toate sesiunile', 'Pagină web', 'http://subiecte2026.edu.ro/2026/bacalaureat/Subiecte_si_bareme/'],
+  ['Subiecte și bareme 2025', 'Toate sesiunile', 'Pagină web', 'http://subiecte2025.edu.ro/2025/bacalaureat/Subiecte_si_bareme/'],
+  ['Subiecte și bareme 2024', 'Toate sesiunile', 'Pagină web', 'http://subiecte2024.edu.ro/2024/bacalaureat/Subiecte_si_bareme/'],
+];
+const CULEGERI = [
+  ['Academia Tehnică Militară', 'Culegere 2025, pe programa M1', 'PDF · 2 MB', 'https://mta.ro/wp-content/uploads/2025/02/Culegere-mate-2025.pdf'],
+  ['UTCN Cluj', 'Teste grilă 2026', 'PDF · 1 MB', 'https://math.utcluj.ro/wp-content/uploads/2025/11/2026-Teste-Grila-UTCN-ALL.pdf'],
+  ['Politehnica Timișoara', 'Culegere de admitere 2022', 'PDF · 7 MB', 'https://www.upt.ro/img/files/2021-2022/Admitere/Licenta/Culegere_admitere_UPT_2022.pdf'],
+];
+
 const afara = (adresa, ...copii) =>
   h('a', { href: encodeURI(adresa), target: '_blank', rel: 'noopener noreferrer' }, ...copii);
 
@@ -56,6 +70,9 @@ export function ecranManuale() {
   sectiuni.splice(1, 0, sectiune('Clasa a X-a',
     LECTII_X.map(([titlu, capitol, cale]) => rand(titlu, capitol, 'Pagină web', LECTII + cale)),
     'Lecții de pe matepenet.ro, site privat: verifică-le înainte să le predai. Dreapta prin două puncte e și în Burtea de a XI-a, paginile 55–58.'));
+  sectiuni.push(
+    sectiune('Bac: subiecte oficiale', BAC.map((r) => rand(...r))),
+    sectiune('Culegeri', CULEGERI.map((r) => rand(...r)), 'Sunt culegeri de admitere, pe aceeași materie ca la bac.'));
   return h('div', null,
     h('h1', null, 'Materiale'),
     h('p', { class: 'discret' }, 'Se deschid într-o filă nouă.'),
