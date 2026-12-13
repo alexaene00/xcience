@@ -104,7 +104,7 @@ function deseneazaAntet() {
       link('teme', icon('teme'), 'Teme', 'n-teme'),
       link('intrebari', icon('chat'), 'Întrebări', 'n-intrebari'),
       esteProfesor() && link('elevi', icon('elevi'), 'Elevi', 'n-elevi'),
-      esteProfesor() && link('manuale', icon('manuale'), 'Manuale'),
+      esteProfesor() && link('manuale', icon('manuale'), 'Materiale'),
       cont));
   antet.hidden = false;
   document.body.classList.add('in-aplicatie');
