@@ -374,6 +374,9 @@ a.lectie progress { margin-top: auto; }
 .semn-rand { display: grid; place-items: center; flex: none; width: 28px; height: 28px; border-radius: 9px; background: var(--card-2); color: var(--discret); }
 .semn-rand.plin { background: var(--accent-slab); color: var(--accent); }
 .semn-rand.gata { background: var(--bine-slab); color: var(--bine); }
+.semn-rand.ordine { font-size: .84rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.incuiat { display: inline-flex; align-items: center; color: var(--discret); }
+.incuiat .icon { width: 15px; height: 15px; }
 .nota { margin-top: 24px; color: var(--discret); font-size: .86rem; text-align: center; }
 
 /* ------------------------------------------------ subiect */
