@@ -21,6 +21,8 @@ Cheia publishable e făcută să fie publică. **Cheia secret (service_role) nu 
 ## Cine ce vede
 
 - Un elev aprobat vede titlurile din programă, dar pașii unei lecții doar dacă profesorul i-a deschis subiectul (**Elevi → Ce vede**). Regula e în baza de date (tabelul `acces`), nu doar în pagină.
+- Temele trimise le vede doar elevul care le-a scris și profesorul (tabelul `teme`). Rezolvările temelor stau separat (`rezolvari_teme`), iar baza le dă elevului abia după ce tema lui e marcată corectă.
+- Punctele și nivelul se calculează în pagină (`pagina/js/statistici.js`) din ce a bifat elevul. „L-am rezolvat singur” e spus de elev; temele sunt singurul lucru verificat de profesor.
 - Peste lecții și răspunsuri apare un filigran cu numele și emailul elevului (`pagina/js/filigran.js`). Descurajează distribuirea, dar cine se pricepe la browser îl poate scoate.
 - Lecțiile reale se scriu din aplicație. Nu le pune în fișiere din depozit: e public.
 

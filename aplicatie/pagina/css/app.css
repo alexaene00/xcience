@@ -410,6 +410,50 @@ summary { cursor: pointer; font-weight: 650; }
 .notita.eu { border-style: dashed; border-left-style: solid; border-left-color: var(--discret); }
 .meta { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; font-size: .84rem; }
 
+/* ------------------------------------------------ caiete, teme, nivel */
+
+/* Fiecare caiet are culoarea lui, ca la școală. */
+.teorie { --caiet: var(--accent); }
+.clasa { --caiet: #0e8fb0; }
+.tema { --caiet: #c77700; }
+@media (prefers-color-scheme: dark) {
+  .clasa { --caiet: #4fc3e0; }
+  .tema { --caiet: #f2b14c; }
+}
+.caiete { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 18px; border-bottom: 3px solid var(--linie); }
+.caiete button { flex-direction: column; gap: 0; padding: 10px 6px 8px; color: var(--discret); background: var(--card-2); border: 0; border-top: 4px solid var(--caiet); border-radius: 12px 12px 0 0; line-height: 1.3; }
+.caiete button:hover { filter: none; box-shadow: none; color: var(--text); }
+.caiete button strong { font-size: .92rem; }
+.caiete button small { font-weight: 500; }
+.caiete button.ales { color: var(--text); background: color-mix(in srgb, var(--caiet) 16%, var(--card)); }
+.caiet { padding-top: 6px; }
+.caiet > div > progress { margin-top: 10px; }
+.card.tema { border-left: 4px solid var(--caiet); }
+.card.tema h3 { margin-top: 10px; }
+.card.tema > .butoane:empty { display: none; }
+.bula small { font-weight: 700; padding-top: 8px; }
+.bula + .bula.raspuns { margin-top: 10px; }
+details.corectate { margin-top: 28px; }
+details.corectate > summary { padding: 8px 0; }
+
+.caiete-mic { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0; font-size: .82rem; color: var(--discret); }
+.caiete-mic span::before { content: ""; display: inline-block; width: 9px; height: 9px; margin-right: 6px; border-radius: 3px; background: var(--caiet); }
+
+.nivel { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 18px; }
+.nivel-numar { display: grid; place-items: center; width: 68px; height: 68px; border-radius: 22px; background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: var(--pe-accent); font-size: 1.9rem; font-weight: 800; }
+.nivel strong { font-size: 1.15rem; }
+.nivel progress { margin: 8px 0 6px; }
+
+a.chemare { display: flex; align-items: center; gap: 12px; color: var(--text); text-decoration: none; border-color: color-mix(in srgb, var(--bac-linie) 60%, var(--linie)); }
+a.chemare > .icon { color: var(--bac-linie); font-size: 1.4rem; }
+a.chemare .mergi { margin-left: auto; }
+.subiecte .titlu small { font-weight: 400; }
+
+.situatie { padding: 12px 0; border-bottom: 1px solid var(--linie); }
+.situatie:last-child { border-bottom: 0; }
+.situatie-titlu { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; margin-bottom: 8px; font-weight: 650; }
+.situatie .caiete-mic { margin-top: 8px; }
+
 /* ------------------------------------------------ întrebări, elevi, cont */
 
 .intrebare .persoana { margin-bottom: 8px; }
@@ -515,6 +559,11 @@ body.cu-filigran::after {
   .subiecte a > .icon { display: none; }
   .subiecte .titlu { flex: 1 1 calc(100% - 50px); }
   .subiecte .etichete { justify-content: flex-start; padding-left: 46px; }
+  .nivel { grid-template-columns: auto minmax(0, 1fr); gap: 14px; }
+  .nivel .cifre { grid-column: 1 / -1; }
+  .nivel .cifra { flex: 1; }
+  .nivel-numar { width: 52px; height: 52px; border-radius: 16px; font-size: 1.45rem; }
+  .caiete button strong { font-size: .8rem; }
   .traseu-pasi .pas { grid-template-columns: 26px minmax(0, 1fr); gap: 10px; }
   .traseu-pasi .pas::before { top: 26px; left: 12px; }
   .bulina { width: 26px; height: 26px; font-size: .75rem; }

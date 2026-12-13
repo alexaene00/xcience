@@ -3,6 +3,8 @@ import { api } from '../api.js';
 import { h, actiune, formular, mesaj, textBogat, data, icon, gol, baraProgres, CLASE, PROFILURI, PROFILURI_SCURT } from '../ui.js';
 import { stare, esteProfesor, reimprospateaza, verifica } from '../app.js';
 import { cartonasIntrebare } from './intrebari.js';
+import { temaElev, rezolvare } from './teme.js';
+import { CAIETE } from '../statistici.js';
 
 export function editeazaSubiect(s) {
   const profiluri = Object.entries(PROFILURI);
@@ -31,18 +33,21 @@ export function editeazaSubiect(s) {
   });
 }
 
-export async function ecranSubiect(id) {
+export async function ecranSubiect(id, caietCerut) {
   const prof = esteProfesor();
   const s = await api.subiect(id);
   if (!s) return gol('cauta', 'Subiectul nu există.', null, h('a', { href: '#/' }, 'Înapoi la programă'));
-  const [pasi, notite, intrebari, progres, elevi, acces] = await Promise.all([
+  const [pasi, notite, intrebari, progres, elevi, acces, teme] = await Promise.all([
     api.pasi(id),
     api.notite(id),
     api.intrebari({ subiectId: id }),
     prof ? [] : api.progres(stare.eu.id),
     prof ? api.elevi() : [],
     prof ? api.accesSubiect(id) : api.acces(stare.eu.id),
+    prof ? [] : api.teme(),
   ]);
+  const pasiCuTema = pasi.filter((p) => p.caiet === 'tema').map((p) => p.id);
+  const solutii = new Map((pasiCuTema.length ? await api.rezolvariTeme(pasiCuTema) : []).map((r) => [r.pas_id, r.text]));
   const deschis = prof || acces.some((a) => a.subiect_id === s.id);
   // Pentru profesor: câți elevi aprobați au subiectul deschis, deci ar vedea lecția.
   const cati = prof ? acces.filter((a) => elevi.some((e) => e.id === a.elev_id && e.stare === 'aprobat')).length : 0;
@@ -74,8 +79,8 @@ export async function ecranSubiect(id) {
             location.hash = '#/';
           }),
         }, icon('cos'), 'Șterge'))),
-    prof ? lectieProfesor(s, pasi, cati)
-      : deschis ? lectieElev(pasi, new Set(progres.map((p) => p.pas_id)), formularIntrebare)
+    prof ? lectieProfesor(s, pasi, cati, solutii, caietCerut)
+      : deschis ? lectieElev(s, pasi, progres, teme, solutii, formularIntrebare, caietCerut)
         : lectieInchisa(formularIntrebare),
     sectiuneNotite(s, notite, elevi),
     h('section', null,
@@ -94,49 +99,93 @@ function lectieInchisa(intrebare) {
       h('button', { class: 'secundar', onclick: () => intrebare.despre('') }, icon('chat'), 'Întreabă profesorul')));
 }
 
-function lectieElev(pasi, facute, intrebare) {
+// Cele trei caiete ale lecției, ca niște file. panouri: caiet -> conținut; numar: caiet -> text mic.
+function caiete(s, curent, panouri, numar) {
+  const panou = h('div');
+  const file = Object.entries(CAIETE).map(([cheie, nume]) => h('button', {
+    type: 'button', role: 'tab', class: cheie, 'data-caiet': cheie, onclick: () => arata(cheie),
+  }, h('strong', null, nume), h('small', null, numar[cheie])));
+  function arata(cheie) {
+    for (const f of file) {
+      const ales = f.dataset.caiet === cheie;
+      f.classList.toggle('ales', ales);
+      f.setAttribute('aria-selected', ales);
+    }
+    panou.className = `caiet ${cheie}`;
+    panou.replaceChildren(panouri[cheie]);
+    tineMinte(s, cheie);
+  }
+  arata(curent);
+  return h('div', null, h('div', { class: 'caiete', role: 'tablist' }, file), panou);
+}
+
+// Caietul deschis stă în adresă, ca să rămână același după o reîmprospătare.
+function tineMinte(s, caiet) {
+  if (location.hash.startsWith(`#/subiect/${s.id}`)) history.replaceState(null, '', `#/subiect/${s.id}/${caiet}`);
+}
+
+function lectieElev(s, pasi, progres, teme, solutii, intrebare, caietCerut) {
   if (!pasi.length) {
     return h('section', { class: 'card' }, gol('ceas', 'Lecția nu este gata încă', 'Revino curând.'));
   }
-  // Se văd pașii terminați și următorul. Restul apar pe rând.
-  const primulNefacut = pasi.findIndex((p) => !facute.has(p.id));
-  const vizibili = primulNefacut === -1 ? pasi : pasi.slice(0, primulNefacut + 1);
-  const gata = pasi.filter((p) => facute.has(p.id)).length;
+  const bifate = new Map(progres.map((p) => [p.pas_id, p]));
+  const lucrari = new Map(teme.map((t) => [t.pas_id, t]));
+  const dinCaiet = Object.fromEntries(Object.keys(CAIETE).map((c) => [c, pasi.filter((p) => p.caiet === c)]));
+  const temaGata = (p) => lucrari.has(p.id) && lucrari.get(p.id).verdict !== 'refacut';
+  const gata = {
+    teorie: dinCaiet.teorie.filter((p) => bifate.has(p.id)).length,
+    clasa: dinCaiet.clasa.filter((p) => bifate.has(p.id)).length,
+    tema: dinCaiet.tema.filter(temaGata).length,
+  };
+  // Fără alegere în adresă, se deschide primul caiet în care mai e ceva de făcut.
+  const curent = Object.hasOwn(CAIETE, caietCerut ?? '') ? caietCerut
+    : Object.keys(CAIETE).find((c) => gata[c] < dinCaiet[c].length) ?? 'teorie';
 
   return h('section', null,
-    h('div', { class: 'cap-lectie' },
-      h('h2', null, 'Lecția, pas cu pas'),
-      h('span', { class: 'discret' }, `${gata} din ${pasi.length}`)),
+    caiete(s, curent, {
+      teorie: caietPeRand('teorie', dinCaiet.teorie, bifate, intrebare),
+      clasa: caietPeRand('clasa', dinCaiet.clasa, bifate, intrebare),
+      tema: dinCaiet.tema.length
+        ? h('div', null, dinCaiet.tema.map((p) => temaElev(p, lucrari.get(p.id), solutii.get(p.id), () => intrebare.despre(p.id))))
+        : h('div', { class: 'card' }, gol('teme', 'Nicio temă la lecția asta', null)),
+    }, Object.fromEntries(Object.keys(CAIETE).map((c) => [c, dinCaiet[c].length ? `${gata[c]} din ${dinCaiet[c].length}` : '–']))));
+}
+
+// Teoria și exercițiile de la clasă: se văd pașii terminați și următorul.
+function caietPeRand(caiet, pasi, bifate, intrebare) {
+  const clasa = caiet === 'clasa';
+  if (!pasi.length) {
+    return h('div', { class: 'card' }, gol('carte', clasa ? 'Niciun exercițiu la clasă încă' : 'Nimic în caietul de teorie încă', null));
+  }
+  const primulNefacut = pasi.findIndex((p) => !bifate.has(p.id));
+  const vizibili = primulNefacut === -1 ? pasi : pasi.slice(0, primulNefacut + 1);
+  const gata = pasi.filter((p) => bifate.has(p.id)).length;
+  const bifeaza = (p, singur) => actiune(async () => { await api.bifeaza(p.id, singur); await reimprospateaza(); });
+
+  return h('div', null,
     baraProgres(gata, pasi.length),
     h('ol', { class: 'traseu-pasi' },
       vizibili.map((p, i) => {
-        const facut = facute.has(p.id);
+        const facut = bifate.has(p.id);
         return h('li', { class: facut ? 'pas facut' : 'pas curent' },
           h('span', { class: 'bulina' }, facut ? icon('bifat') : i + 1),
           h('div', { class: 'card' },
+            facut && clasa && h('span', { class: bifate.get(p.id).singur ? 'eticheta gata' : 'eticheta bac' },
+              bifate.get(p.id).singur ? 'rezolvat singur' : 'rezolvat cu ajutor'),
             h('h3', null, p.titlu),
             textBogat(p.continut),
-            rezolvare(p),
+            rezolvare(p.rezolvare),
             h('div', { class: 'butoane' },
-              !facut && h('button', {
-                onclick: actiune(async () => { await api.bifeaza(p.id); await reimprospateaza(); }),
-              }, 'Am înțeles, mai departe', icon('inainte')),
-              h('button', { class: 'secundar', onclick: () => intrebare.despre(p.id) }, icon('chat'), 'Întreabă despre acest pas'))));
+              !facut && !clasa && h('button', { onclick: bifeaza(p) }, 'Am înțeles, mai departe', icon('inainte')),
+              !facut && clasa && h('button', { class: 'aproba', onclick: bifeaza(p, true) }, icon('bifat'), 'L-am rezolvat singur'),
+              !facut && clasa && h('button', { class: 'secundar', onclick: bifeaza(p, false) }, 'Am avut nevoie de ajutor'),
+              h('button', { class: 'secundar', onclick: () => intrebare.despre(p.id) }, icon('chat'), 'Întreabă'))));
       }),
       pasi.slice(vizibili.length).map((p, i) => h('li', { class: 'pas urmeaza' },
         h('span', { class: 'bulina' }, icon('lacat')),
-        h('p', null, `Pasul ${vizibili.length + i + 1} se deschide după cel de dinainte.`)))),
+        h('p', null, `${clasa ? 'Exercițiul' : 'Pasul'} ${vizibili.length + i + 1} se deschide după cel de dinainte.`)))),
     primulNefacut === -1 && h('div', { class: 'card' },
-      gol('bifat', 'Ai terminat lecția. Bravo!', null,
-        h('button', {
-          class: 'secundar',
-          onclick: actiune(async () => { await api.debifeaza(stare.eu.id, pasi.map((p) => p.id)); await reimprospateaza(); }),
-        }, icon('reincarca'), 'Reia de la început'))));
-}
-
-function rezolvare(p) {
-  if (!p.rezolvare) return null;
-  return h('details', null, h('summary', null, icon('ochi'), 'Rezolvarea'), textBogat(p.rezolvare));
+      gol('bifat', clasa ? 'Ai făcut toate exercițiile. Bravo!' : 'Ai parcurs toată teoria. Bravo!', null)));
 }
 
 // ---------------------------------------------------------------- lecția, pentru profesor
@@ -174,60 +223,87 @@ function stareLectie(s, pasi, cati) {
       }, 'Retrage toată lecția'));
 }
 
-function lectieProfesor(s, pasi, cati) {
-  const editeaza = (p = {}) => formular({
-    titlu: p.id ? 'Modifică pasul' : 'Pas nou',
+const NOU = { teorie: 'Pas nou de teorie', clasa: 'Exercițiu nou', tema: 'Temă nouă' };
+
+function lectieProfesor(s, pasi, cati, solutii, caietCerut) {
+  const editeaza = (p, caiet = p.caiet) => formular({
+    titlu: p.id ? 'Modifică pasul' : NOU[caiet],
     campuri: [
-      { nume: 'titlu', eticheta: 'Titlul pasului', necesar: true, valoare: p.titlu, maxim: 200 },
-      { nume: 'continut', eticheta: 'Explicația și exercițiul', tip: 'formule', randuri: 8, valoare: p.continut, maxim: 20000 },
-      { nume: 'rezolvare', eticheta: 'Rezolvarea (ascunsă până o cere elevul)', tip: 'formule', randuri: 5, valoare: p.rezolvare, maxim: 20000 },
+      { nume: 'caiet', eticheta: 'În ce caiet', tip: 'select', valoare: caiet, optiuni: Object.entries(CAIETE) },
+      { nume: 'titlu', eticheta: 'Titlu', necesar: true, valoare: p.titlu, maxim: 200 },
+      { nume: 'continut', eticheta: 'Explicația sau enunțul', tip: 'formule', randuri: 8, valoare: p.continut, maxim: 20000 },
+      {
+        nume: 'rezolvare', tip: 'formule', randuri: 5, maxim: 20000,
+        eticheta: 'Rezolvarea (la clasă o deschide elevul când vrea; la temă o vede abia după ce îi marchezi tema corectă)',
+        valoare: p.caiet === 'tema' ? solutii.get(p.id) : p.rezolvare,
+      },
     ],
     ok: p.publicat ? 'Salvează' : 'Salvează ciorna',
     nota: h('span', { class: 'numarator' }, semnStare(p.publicat),
       p.publicat ? ' Modificările se văd imediat la elevi.' : ' Elevii nu o văd până nu aprobi.'),
     salveaza: async (v) => {
+      const tema = v.caiet === 'tema';
+      const date = { caiet: v.caiet, titlu: v.titlu, continut: v.continut, rezolvare: tema ? '' : v.rezolvare };
       const pozitie = pasi.length ? Math.max(...pasi.map((x) => x.pozitie)) + 10 : 10;
-      await api.salveazaPas(p.id ? { id: p.id, ...v } : { subiect_id: s.id, pozitie, ...v });
-      mesaj('Pas salvat.');
+      const salvat = await api.salveazaPas(p.id ? { id: p.id, ...date } : { subiect_id: s.id, pozitie, ...date });
+      p = { ...p, id: salvat.id }; // dacă pasul următor eșuează, a doua apăsare nu creează încă unul
+      // Rezolvarea temei stă separat, ca elevul să n-o primească odată cu enunțul.
+      if (tema || solutii.has(p.id)) await api.salveazaRezolvareTema(p.id, tema ? v.rezolvare : '');
+      mesaj('Salvat.');
+      tineMinte(s, v.caiet);
       await reimprospateaza();
     },
   });
 
-  const muta = (i, pas) => actiune(async () => {
-    const ordine = [...pasi];
-    [ordine[i], ordine[i + pas]] = [ordine[i + pas], ordine[i]];
-    await Promise.all(ordine.map((p, k) => api.salveazaPas({ id: p.id, pozitie: (k + 1) * 10 })));
+  // Schimbă între ele locurile a doi pași vecini din același caiet.
+  const muta = (a, b) => actiune(async () => {
+    await Promise.all([
+      api.salveazaPas({ id: a.id, pozitie: b.pozitie }),
+      api.salveazaPas({ id: b.id, pozitie: a.pozitie }),
+    ]);
     await reimprospateaza();
   });
 
+  const panou = (caiet) => {
+    const ale = pasi.filter((p) => p.caiet === caiet);
+    return h('div', null,
+      !ale.length && h('p', { class: 'discret' }, 'Caietul e gol. Ce adaugi pornește ca ciornă.'),
+      h('ol', { class: 'traseu-pasi' }, ale.map((p, i) => h('li', { class: p.publicat ? 'pas facut' : 'pas ciorna' },
+        h('span', { class: 'bulina' }, i + 1),
+        h('div', { class: 'card' },
+          semnStare(p.publicat),
+          h('h3', null, p.titlu),
+          textBogat(p.continut),
+          rezolvare(caiet === 'tema' ? solutii.get(p.id) : p.rezolvare),
+          h('div', { class: 'butoane' },
+            h('button', {
+              class: p.publicat ? 'secundar' : 'aproba',
+              onclick: actiune(async () => { await api.salveazaPas({ id: p.id, publicat: !p.publicat }); await reimprospateaza(); }),
+            }, !p.publicat && icon('bifat'), p.publicat ? 'Retrage' : 'Aprobă'),
+            h('button', { class: 'secundar', onclick: () => editeaza(p) }, icon('creion'), 'Modifică'),
+            i > 0 && h('button', { class: 'secundar numai-icon', onclick: muta(p, ale[i - 1]), 'aria-label': 'Mută mai sus' }, icon('sus')),
+            i < ale.length - 1 && h('button', { class: 'secundar numai-icon', onclick: muta(p, ale[i + 1]), 'aria-label': 'Mută mai jos' }, icon('jos')),
+            h('button', {
+              class: 'pericol',
+              onclick: actiune(async () => {
+                if (!confirm(`Ștergi „${p.titlu}”?${caiet === 'tema' ? ' Se șterg și temele trimise de elevi la el.' : ''}`)) return;
+                await api.stergePas(p.id);
+                await reimprospateaza();
+              }),
+            }, icon('cos'), 'Șterge')))))),
+      h('button', { onclick: () => editeaza({}, caiet) }, icon('plus'), NOU[caiet]));
+  };
+
+  const cuCiorne = (c) => pasi.some((p) => p.caiet === c && !p.publicat);
   return h('section', null,
-    h('h2', null, 'Lecția, pas cu pas'),
-    !pasi.length && h('p', { class: 'discret' }, 'Niciun pas încă. Ce adaugi pornește ca ciornă.'),
+    h('h2', null, 'Lecția'),
     stareLectie(s, pasi, cati),
-    h('ol', { class: 'traseu-pasi' }, pasi.map((p, i) => h('li', { class: p.publicat ? 'pas facut' : 'pas ciorna' },
-      h('span', { class: 'bulina' }, i + 1),
-      h('div', { class: 'card' },
-        semnStare(p.publicat),
-        h('h3', null, p.titlu),
-        textBogat(p.continut),
-        rezolvare(p),
-        h('div', { class: 'butoane' },
-          h('button', {
-            class: p.publicat ? 'secundar' : 'aproba',
-            onclick: actiune(async () => { await api.salveazaPas({ id: p.id, publicat: !p.publicat }); await reimprospateaza(); }),
-          }, !p.publicat && icon('bifat'), p.publicat ? 'Retrage' : 'Aprobă'),
-          h('button', { class: 'secundar', onclick: () => editeaza(p) }, icon('creion'), 'Modifică'),
-          i > 0 && h('button', { class: 'secundar numai-icon', onclick: muta(i, -1), 'aria-label': 'Mută mai sus' }, icon('sus')),
-          i < pasi.length - 1 && h('button', { class: 'secundar numai-icon', onclick: muta(i, 1), 'aria-label': 'Mută mai jos' }, icon('jos')),
-          h('button', {
-            class: 'pericol',
-            onclick: actiune(async () => {
-              if (!confirm(`Ștergi pasul „${p.titlu}”?`)) return;
-              await api.stergePas(p.id);
-              await reimprospateaza();
-            }),
-          }, icon('cos'), 'Șterge')))))),
-    h('button', { onclick: () => editeaza() }, icon('plus'), 'Pas nou'));
+    caiete(s, Object.hasOwn(CAIETE, caietCerut ?? '') ? caietCerut : 'teorie',
+      Object.fromEntries(Object.keys(CAIETE).map((c) => [c, panou(c)])),
+      Object.fromEntries(Object.keys(CAIETE).map((c) => {
+        const n = pasi.filter((p) => p.caiet === c).length;
+        return [c, cuCiorne(c) ? `${n} · are ciorne` : String(n)];
+      }))));
 }
 
 // ---------------------------------------------------------------- notițe
@@ -283,9 +359,11 @@ function sectiuneNotite(s, notite, elevi) {
 // ---------------------------------------------------------------- întrebare nouă
 
 function casetaIntrebare(s, pasi) {
+  const numar = { teorie: 0, clasa: 0, tema: 0 };
+  const fel = { teorie: 'Teorie', clasa: 'Exercițiul', tema: 'Tema' };
   const select = h('select', { name: 'pas' },
     h('option', { value: '' }, 'Despre tot subiectul'),
-    pasi.map((p, i) => h('option', { value: p.id }, `Pasul ${i + 1}: ${p.titlu}`)));
+    pasi.map((p) => h('option', { value: p.id }, `${fel[p.caiet]} ${++numar[p.caiet]}: ${p.titlu}`)));
   const text = h('textarea', { name: 'text', rows: 4, required: true, maxlength: 2000, placeholder: 'Scrie ce nu ai înțeles…' });
   const el = h('form', {
     class: 'card',
@@ -298,7 +376,7 @@ function casetaIntrebare(s, pasi) {
     }),
   },
     h('h3', null, 'Întreabă profesorul'),
-    pasi.length ? h('label', null, 'La ce pas?', select) : null,
+    pasi.length ? h('label', null, 'Despre ce?', select) : null,
     h('label', null, 'Întrebarea ta', text),
     h('small', null, 'Poți scrie formule între semne de dolar, de exemplu $x^2$.'),
     h('div', { class: 'butoane' }, h('button', { type: 'submit' }, icon('chat'), 'Trimite')));

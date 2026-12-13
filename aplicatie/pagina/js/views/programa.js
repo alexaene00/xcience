@@ -4,6 +4,7 @@ import { api } from '../api.js';
 import { h, icon, baraProgres, gol, CLASE, PROFILURI, PROFILURI_SCURT } from '../ui.js';
 import { stare, esteProfesor } from '../app.js';
 import { editeazaSubiect } from './subiect.js';
+import { CAIETE, peSubiect, aduna, goala, mers, calificativ, puncte, nivel, zileLaRand } from '../statistici.js';
 
 const filtre = {};
 
@@ -24,22 +25,21 @@ const pasiText = (n) => (n === 1 ? '1 pas' : `${n} pași`);
 export async function ecranPrograma() {
   citesteFiltre();
   const prof = esteProfesor();
-  const [subiecte, pasi, progres, acces] = await Promise.all([
+  const [subiecte, pasi, progres, acces, teme] = await Promise.all([
     api.subiecte(),
     api.toatePasii(),
     prof ? [] : api.progres(stare.eu.id),
     prof ? [] : api.acces(stare.eu.id),
+    api.teme(),
   ]);
-  const facute = new Set(progres.map((p) => p.pas_id));
   const deschise = new Set(acces.map((a) => a.subiect_id));
-  const pasiPeSubiect = new Map();
-  for (const p of pasi) {
-    if (!pasiPeSubiect.has(p.subiect_id)) pasiPeSubiect.set(p.subiect_id, []);
-    pasiPeSubiect.get(p.subiect_id).push(p);
-  }
+  const situatii = peSubiect(pasi, progres, teme);
+  const ciorne = new Map();
+  for (const p of pasi) if (!p.publicat) ciorne.set(p.subiect_id, (ciorne.get(p.subiect_id) || 0) + 1);
   const lectia = (s) => {
-    const ale = pasiPeSubiect.get(s.id) || [];
-    return { total: ale.length, gata: ale.filter((p) => facute.has(p.id)).length, ciorne: ale.filter((p) => !p.publicat).length };
+    const situatie = situatii.get(s.id) || goala();
+    const { facut, total } = mers(situatie);
+    return { situatie, total, gata: facut, ciorne: ciorne.get(s.id) || 0 };
   };
 
   const lista = h('div');
@@ -122,7 +122,7 @@ export async function ecranPrograma() {
 
   deseneaza();
   return h('div', null,
-    prof ? antetProfesor(subiecte, pasi, lectia) : antetElev(subiecte, deschise, lectia),
+    prof ? antetProfesor(subiecte, pasi, teme, lectia) : antetElev(subiecte, deschise, lectia, progres, teme),
     h('div', { class: 'filtre' },
       comutator('profil', Object.keys(PROFILURI).map((p) => [p, PROFILURI_SCURT[p]]), 'Profil'),
       comutator('clasa', [[0, 'Toate'], ...Object.keys(CLASE).map((v) => [Number(v), CLASE[v].replace('a ', '').replace('-a', '')])], 'Clasa'),
@@ -146,10 +146,11 @@ export async function ecranPrograma() {
 
 const cifra = (numar, text) => h('div', { class: 'cifra' }, h('strong', null, numar), h('span', null, text));
 
-function antetProfesor(subiecte, pasi, lectia) {
+function antetProfesor(subiecte, pasi, teme, lectia) {
   const cuLectie = new Set(pasi.map((p) => p.subiect_id)).size;
   const ciorne = pasi.filter((p) => !p.publicat).length;
   const deAprobat = subiecte.filter((s) => lectia(s).ciorne);
+  const deCorectat = teme.filter((x) => !x.verdict).length;
   return [
     h('header', { class: 'erou' },
       h('div', null,
@@ -157,6 +158,7 @@ function antetProfesor(subiecte, pasi, lectia) {
         h('p', null, 'Alege un subiect ca să scrii lecția.')),
       h('div', { class: 'cifre' },
         cifra(subiecte.length, 'subiecte'), cifra(cuLectie, 'cu lecție'), cifra(ciorne, 'pași ciornă'))),
+    deCorectat > 0 && chemare(deCorectat === 1 ? 'O temă de corectat' : `${deCorectat} teme de corectat`, 'Corectează'),
     deAprobat.length > 0 && h('section', null,
       h('h2', null, 'Ciorne de aprobat'),
       h('div', { class: 'grila' }, deAprobat.map((s) => {
@@ -172,11 +174,39 @@ function antetProfesor(subiecte, pasi, lectia) {
   ];
 }
 
-function antetElev(subiecte, deschise, lectia) {
+const chemare = (text, buton) => h('a', { class: 'card chemare', href: '#/teme' },
+  icon('teme'), h('strong', null, text), h('span', { class: 'mergi' }, buton, icon('inainte')));
+
+// Nivelul și șirul de zile, ca elevul să vadă că a avansat.
+function cardNivel(suma, progres, teme) {
+  const n = nivel(puncte(suma));
+  const { zile, azi } = zileLaRand(progres, teme);
+  const indemn = azi ? 'Ai lucrat azi. Bravo!'
+    : zile ? 'Lucrează și azi ca să nu rupi șirul.' : 'Fă un pas azi și începi un șir nou.';
+  return h('div', { class: 'card nivel' },
+    h('span', { class: 'nivel-numar', 'aria-hidden': 'true' }, n.numar),
+    h('div', null,
+      h('strong', null, `Nivelul ${n.numar}`),
+      h('small', null, `${n.puncte} puncte${n.ramase ? ` · încă ${n.ramase} până la nivelul ${n.numar + 1}` : ''}`),
+      baraProgres(n.facut, n.total),
+      h('small', null, indemn)),
+    h('div', { class: 'cifre' },
+      cifra(zile, zile === 1 ? 'zi la rând' : 'zile la rând'),
+      cifra(`${suma.tema.corecte}/${suma.tema.total}`, 'teme corecte')));
+}
+
+// Cele trei caiete ale unei lecții, pe scurt.
+const caieteMic = (situatie) => h('span', { class: 'caiete-mic' },
+  Object.entries(CAIETE).map(([cheie, nume]) => {
+    const c = situatie[cheie];
+    const facut = cheie === 'tema' ? c.corecte + c.asteapta : c.facut;
+    return c.total > 0 && h('span', { class: cheie }, `${nume} ${facut}/${c.total}`);
+  }));
+
+function antetElev(subiecte, deschise, lectia, progres, teme) {
   const ale = subiecte.filter((s) => deschise.has(s.id));
-  const sume = ale.map(lectia);
-  const total = sume.reduce((n, l) => n + l.total, 0);
-  const gata = sume.reduce((n, l) => n + l.gata, 0);
+  const suma = aduna(ale.map((s) => lectia(s).situatie));
+  const deFacut = suma.tema.total - suma.tema.corecte - suma.tema.asteapta;
   const despre = [stare.eu.clasa && `clasa ${CLASE[stare.eu.clasa]}`, PROFILURI[stare.eu.profil]].filter(Boolean).join(' · ');
 
   // Întâi lecțiile începute, apoi cele neîncepute, la urmă cele terminate.
@@ -187,19 +217,24 @@ function antetElev(subiecte, deschise, lectia) {
     h('header', { class: 'erou' },
       h('div', null,
         h('h1', null, `Salut, ${stare.eu.nume.split(' ').at(-1)}!`),
-        h('p', null, despre || 'Matematică de liceu, pas cu pas.')),
-      h('div', { class: 'cifre' }, cifra(ale.length, 'deschise'), cifra(`${gata}/${total}`, 'pași făcuți'))),
+        h('p', null, despre || 'Matematică de liceu, pas cu pas.'))),
+    cardNivel(suma, progres, teme),
+    deFacut > 0 && chemare(deFacut === 1 ? 'Ai o temă de făcut' : `Ai ${deFacut} teme de făcut`, 'Deschide'),
     h('section', null,
       h('h2', null, 'Lecțiile tale'),
       ordonate.length
         ? h('div', { class: 'grila' }, ordonate.map((s) => {
           const l = lectia(s);
+          const c = calificativ(l.situatie);
           const buton = !l.total ? 'În pregătire' : l.gata === l.total ? 'Recitește' : l.gata ? 'Continuă' : 'Începe';
           return h('a', { class: 'card lectie', href: `#/subiect/${s.id}` },
             h('small', null, `${s.domeniu} · clasa ${CLASE[s.clasa]}`),
             h('strong', null, s.titlu),
+            l.total ? caieteMic(l.situatie) : h('span', { class: 'discret' }, 'fără pași încă'),
             baraProgres(l.gata, l.total),
-            h('span', { class: 'lectie-jos' }, h('span', null, l.total ? `${l.gata} din ${l.total} pași` : 'fără pași încă'), h('span', { class: 'mergi' }, buton, icon('inainte'))));
+            h('span', { class: 'lectie-jos' },
+              c ? h('span', { class: `eticheta ${c.fel}` }, c.alTau) : h('span'),
+              h('span', { class: 'mergi' }, buton, icon('inainte'))));
         }))
         : h('div', { class: 'card' }, gol('lacat', 'Încă nu ai lecții deschise', 'Profesorul ți le deschide pe rând. Mai jos vezi toată programa.'))),
     h('h2', { class: 'titlu-programa' }, 'Programa'),

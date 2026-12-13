@@ -4,7 +4,7 @@ import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { clientAdmin, clientPublic, ok } from '../unelte/local.mjs';
 
-const TABELE = ['utilizatori', 'subiecte', 'pasi', 'notite', 'intrebari', 'progres', 'acces'];
+const TABELE = ['utilizatori', 'subiecte', 'pasi', 'notite', 'intrebari', 'progres', 'acces', 'teme', 'rezolvari_teme'];
 const admin = clientAdmin();
 const marca = `t${Date.now()}`;
 const conturi = [];
