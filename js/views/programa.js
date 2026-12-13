@@ -3,7 +3,6 @@
 import { api } from '../api.js';
 import { h, icon, baraProgres, gol, CLASE, PROFILURI, PROFILURI_SCURT } from '../ui.js';
 import { stare, esteProfesor } from '../app.js';
-import { editeazaSubiect } from './subiect.js';
 import { CAIETE, peSubiect, aduna, goala, mers, calificativ, puncte, nivel, zileLaRand } from '../statistici.js';
 
 const filtre = {};
@@ -83,12 +82,14 @@ export async function ecranPrograma() {
 
     const noduri = [];
     let clasa = null;
+    let domenii = null; // coloanele cu domeniile clasei curente
     for (const ale of grupe.values()) {
       if (ale[0].clasa !== clasa) {
         clasa = ale[0].clasa;
-        noduri.push(h('h2', null, `Clasa ${CLASE[clasa]}`));
+        domenii = h('div', { class: 'domenii' });
+        noduri.push(h('h2', null, `Clasa ${CLASE[clasa]}`), domenii);
       }
-      noduri.push(h('section', { class: 'card grup' },
+      domenii.append(h('section', { class: 'card grup' },
         h('h3', null, ale[0].domeniu, h('span', { class: 'numar' }, ale.length)),
         h('ul', { class: 'subiecte' }, ale.map((s) => {
           const laBac = s.bac.includes(filtre.profil);
@@ -134,11 +135,7 @@ export async function ecranPrograma() {
           })),
         h('label', { class: 'intrerupator' },
           h('input', { type: 'checkbox', checked: filtre.doarBac, onchange: (ev) => { filtre.doarBac = ev.target.checked; deseneaza(); } }),
-          'Doar la bac'),
-        prof && h('button', {
-          type: 'button',
-          onclick: () => editeazaSubiect({ clasa: filtre.clasa || 9, profiluri: [filtre.profil], bac: [filtre.profil] }),
-        }, icon('plus'), 'Subiect nou'))),
+          'Doar la bac'))),
     lista,
     h('p', { class: 'nota' },
       'Programa de bacalaureat 2027. Elevii care sunt în clasa a IX-a în 2026-2027 învață după programa nouă și dau bacul pe ea în 2030.'));

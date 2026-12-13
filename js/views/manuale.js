@@ -32,13 +32,12 @@ function rand([autor, detalii, mb, cale]) {
 }
 
 export function ecranManuale() {
-  return h('div', { class: 'ingust-mediu' },
+  return h('div', null,
     h('h1', null, 'Manuale'),
     h('p', { class: 'discret' }, 'Se deschid într-o filă nouă, de pe site-ul ministerului.'),
-    MANUALE.map(([clasa, carti]) => [
+    h('div', { class: 'coloane' }, MANUALE.map(([clasa, carti]) => h('section', null,
       h('h2', null, clasa),
-      h('div', { class: 'card grup' }, h('ul', { class: 'subiecte' }, carti.map(rand))),
-    ]),
+      h('div', { class: 'card grup' }, h('ul', { class: 'subiecte' }, carti.map(rand)))))),
     h('p', { class: 'nota' }, afara(SITE, 'Toate manualele pe manuale.edu.ro'),
       '. La clasa a X-a nu e niciunul de matematică.'));
 }

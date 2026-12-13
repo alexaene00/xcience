@@ -183,15 +183,15 @@ export async function ecranTeme() {
     };
     const deCorectat = trimise.filter((t) => !t.verdict);
     const corectate = trimise.filter((t) => t.verdict).reverse();
-    return h('div', { class: 'ingust-mediu' },
+    return h('div', null,
       h('h1', null, 'Teme'),
       h('h2', null, `De corectat (${deCorectat.length})`),
       deCorectat.length
-        ? deCorectat.map(card)
+        ? h('div', { class: 'carduri' }, deCorectat.map(card))
         : h('div', { class: 'card' }, gol('bifat', 'Nimic de corectat', 'Temele trimise de elevi apar aici.')),
       corectate.length > 0 && h('details', { class: 'corectate' },
         h('summary', null, `Corectate (${corectate.length})`),
-        corectate.map(card)));
+        h('div', { class: 'carduri' }, corectate.map(card))));
   }
 
   const lucrare = new Map(teme.map((t) => [t.pas_id, t]));
@@ -202,11 +202,15 @@ export async function ecranTeme() {
   const laCorectat = pasi.filter((p) => lucrare.has(p.id) && !lucrare.get(p.id).verdict);
   const corecte = pasi.filter((p) => lucrare.get(p.id)?.verdict === 'corect');
 
-  return h('div', { class: 'ingust-mediu' },
+  const coloana = (titlu, ale) => ale.length > 0
+    && h('section', null, h('h2', null, `${titlu} (${ale.length})`), lista(ale.map(rand)));
+
+  return h('div', null,
     h('h1', null, 'Caietul de teme'),
     !pasi.length && h('div', { class: 'card' }, gol('teme', 'Nicio temă deocamdată', 'Când primești teme, le găsești aici.')),
-    deFacut.length > 0 && [h('h2', null, `De făcut (${deFacut.length})`), lista(deFacut.map(rand))],
     pasi.length > 0 && !deFacut.length && h('div', { class: 'card' }, gol('bifat', 'Ai făcut toate temele', null)),
-    laCorectat.length > 0 && [h('h2', null, `La corectat (${laCorectat.length})`), lista(laCorectat.map(rand))],
-    corecte.length > 0 && [h('h2', null, `Corecte (${corecte.length})`), lista(corecte.map(rand))]);
+    h('div', { class: 'coloane' },
+      coloana('De făcut', deFacut),
+      coloana('La corectat', laCorectat),
+      coloana('Corecte', corecte)));
 }

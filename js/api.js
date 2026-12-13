@@ -40,10 +40,6 @@ export const api = {
 
   subiecte: () => q(sb.from('subiecte').select('*').order('clasa').order('pozitie')),
   subiect: (id) => q(sb.from('subiecte').select('*').eq('id', id).maybeSingle()),
-  salveazaSubiect: ({ id, ...s }) =>
-    q(id ? sb.from('subiecte').update(s).eq('id', id).select().single()
-         : sb.from('subiecte').insert(s).select().single()),
-  stergeSubiect: (id) => q(sb.from('subiecte').delete().eq('id', id)),
 
   toatePasii: () => q(sb.from('pasi').select('id, subiect_id, publicat, caiet')),
   pasi: (subiectId) => q(sb.from('pasi').select('*').eq('subiect_id', subiectId).order('pozitie').order('id')),
