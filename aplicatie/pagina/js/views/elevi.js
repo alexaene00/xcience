@@ -1,7 +1,8 @@
-// Doar pentru profesor: aprobă conturi și vede cât a lucrat fiecare.
+// Doar pentru profesor: aprobă conturi, alege ce vede fiecare și cât a lucrat.
 import { api } from '../api.js';
-import { h, actiune, formular, mesaj, data, CLASE, PROFILURI, PROFILURI_SCURT } from '../ui.js';
+import { h, actiune, formular, mesaj, data, icon, avatar, gol, CLASE, PROFILURI, PROFILURI_SCURT } from '../ui.js';
 import { reimprospateaza } from '../app.js';
+import { alegeAccesul } from './acces.js';
 
 function numara(randuri) {
   const n = new Map();
@@ -10,14 +11,17 @@ function numara(randuri) {
 }
 
 export async function ecranElevi() {
-  const [elevi, progres, intrebari] = await Promise.all([api.elevi(), api.toatProgresul(), api.intrebari()]);
+  const [elevi, progres, intrebari, acces] = await Promise.all([
+    api.elevi(), api.toatProgresul(), api.intrebari(), api.toatAccesul(),
+  ]);
   const pasi = numara(progres);
   const puse = numara(intrebari);
+  const deschise = numara(acces);
 
   const schimbaStare = (e, stareNoua) => actiune(async () => {
     if (stareNoua === 'blocat' && !confirm(`Oprești accesul pentru ${e.nume}?`)) return;
     await api.modificaElev(e.id, { stare: stareNoua });
-    mesaj(stareNoua === 'aprobat' ? `${e.nume} are acum acces.` : `Accesul pentru ${e.nume} este oprit.`);
+    mesaj(stareNoua === 'aprobat' ? `${e.nume} are acum cont activ.` : `Accesul pentru ${e.nume} este oprit.`);
     await reimprospateaza();
   });
 
@@ -34,26 +38,36 @@ export async function ecranElevi() {
     },
   });
 
-  const card = (e) => h('div', { class: e.stare === 'asteptare' ? 'card deschisa' : 'card' },
-    h('h3', null, e.nume),
-    h('p', { class: 'discret' },
-      [e.email, e.clasa && `clasa ${CLASE[e.clasa]}`, PROFILURI_SCURT[e.profil], `cont din ${data(e.creat_la)}`]
-        .filter(Boolean).join(' · ')),
-    e.stare === 'aprobat' && h('p', null, `Pași terminați: ${pasi.get(e.id) || 0} · Întrebări puse: ${puse.get(e.id) || 0}`),
+  const cifra = (numar, text) => h('div', { class: 'cifra' }, h('strong', null, numar), h('span', null, text));
+
+  const card = (e) => h('div', { class: e.stare === 'asteptare' ? 'card elev deschisa' : 'card elev' },
+    h('div', { class: 'persoana' },
+      avatar(e.nume),
+      h('div', null, h('strong', null, e.nume), h('small', null, e.email))),
+    h('p', { class: 'etichete' },
+      e.clasa && h('span', { class: 'eticheta' }, `clasa ${CLASE[e.clasa]}`),
+      e.profil && h('span', { class: 'eticheta' }, PROFILURI_SCURT[e.profil]),
+      h('span', { class: 'eticheta' }, `cont din ${data(e.creat_la)}`)),
+    e.stare === 'aprobat' && h('div', { class: 'cifre' },
+      cifra(deschise.get(e.id) || 0, 'subiecte deschise'),
+      cifra(pasi.get(e.id) || 0, 'pași făcuți'),
+      cifra(puse.get(e.id) || 0, 'întrebări')),
     h('div', { class: 'butoane' },
-      e.stare !== 'aprobat' && h('button', { onclick: schimbaStare(e, 'aprobat') }, e.stare === 'blocat' ? 'Redă accesul' : 'Aprobă'),
+      e.stare !== 'aprobat' && h('button', { onclick: schimbaStare(e, 'aprobat') }, icon('bifat'), e.stare === 'blocat' ? 'Redă accesul' : 'Aprobă'),
+      e.stare === 'aprobat' && h('button', { onclick: actiune(() => alegeAccesul(e)) }, icon('ochi'), 'Ce vede'),
+      h('button', { class: 'secundar', onclick: () => editeaza(e) }, icon('creion'), 'Modifică'),
       e.stare === 'asteptare' && h('button', { class: 'pericol', onclick: schimbaStare(e, 'blocat') }, 'Respinge'),
-      e.stare === 'aprobat' && h('button', { class: 'pericol', onclick: schimbaStare(e, 'blocat') }, 'Oprește accesul'),
-      h('button', { class: 'secundar', onclick: () => editeaza(e) }, 'Modifică')));
+      e.stare === 'aprobat' && h('button', { class: 'pericol', onclick: schimbaStare(e, 'blocat') }, 'Oprește accesul')));
 
   const grup = (titlu, stareElev) => {
     const ai = elevi.filter((e) => e.stare === stareElev);
-    return ai.length ? h('section', null, h('h2', null, `${titlu} (${ai.length})`), ai.map(card)) : null;
+    return ai.length ? h('section', null, h('h2', null, `${titlu} (${ai.length})`), h('div', { class: 'grila larga' }, ai.map(card))) : null;
   };
 
   return h('div', null,
     h('h1', null, 'Elevi'),
-    elevi.length === 0 && h('p', { class: 'discret' }, 'Niciun elev încă. Trimite-le linkul aplicației și îi vei vedea aici.'),
+    elevi.length === 0 && h('div', { class: 'card' },
+      gol('elevi', 'Niciun elev încă', 'Trimite-le linkul aplicației și îi vei vedea aici.')),
     grup('Așteaptă aprobarea', 'asteptare'),
     grup('Cu acces', 'aprobat'),
     grup('Fără acces', 'blocat'));

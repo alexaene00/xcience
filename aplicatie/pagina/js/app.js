@@ -1,12 +1,13 @@
 // Pornirea aplicației, meniul, navigarea și notificările.
 import { api, configurat, sb } from './api.js';
-import { h, eroare, mesaj } from './ui.js';
+import { h, eroare, mesaj, icon, avatar, gol } from './ui.js';
 import { ecranIntrare, ecranAsteptare, ecranNeconfigurat } from './views/intrare.js';
 import { ecranPrograma } from './views/programa.js';
 import { ecranSubiect } from './views/subiect.js';
 import { ecranIntrebari } from './views/intrebari.js';
 import { ecranElevi } from './views/elevi.js';
 import { ecranCont } from './views/cont.js';
+import { puneFiligran } from './filigran.js';
 
 const antet = document.getElementById('antet');
 const continut = document.getElementById('continut');
@@ -22,6 +23,8 @@ export async function porneste() {
   opresteVerificarea();
   stare.eu = null;
   antet.hidden = true;
+  document.body.classList.remove('in-aplicatie');
+  puneFiligran(null);
   if (!configurat) return afiseaza(ecranNeconfigurat());
   try {
     const sesiune = await api.sesiune();
@@ -38,8 +41,7 @@ export async function porneste() {
     ceas = setInterval(verifica, 30_000);
   } catch (e) {
     eroare(e);
-    afiseaza(h('div', { class: 'card' },
-      h('p', null, 'Aplicația nu a putut porni.'),
+    afiseaza(gol('reincarca', 'Aplicația nu a putut porni.', 'Verifică internetul.',
       h('button', { onclick: porneste }, 'Încearcă din nou')));
   }
 }
@@ -53,8 +55,13 @@ export async function navigheaza() {
   const cerere = ++numarCerere;
   const [ruta = '', id] = location.hash.replace(/^#\/?/, '').split('/');
   for (const a of antet.querySelectorAll('a[data-ruta]')) {
-    a.classList.toggle('activ', a.dataset.ruta === (ruta === 'subiect' ? '' : ruta));
+    const activ = a.dataset.ruta === (ruta === 'subiect' ? '' : ruta);
+    a.classList.toggle('activ', activ);
+    if (activ) a.setAttribute('aria-current', 'page');
+    else a.removeAttribute('aria-current');
   }
+  // Lecțiile și răspunsurile poartă numele elevului care le vede.
+  puneFiligran(!esteProfesor() && (ruta === 'subiect' || ruta === 'intrebari') ? stare.eu : null);
   try {
     let nod;
     if (ruta === 'subiect' && id) nod = await ecranSubiect(id);
@@ -66,7 +73,7 @@ export async function navigheaza() {
     if (cerere === numarCerere) afiseaza(nod);
   } catch (e) {
     eroare(e);
-    if (cerere === numarCerere) afiseaza(h('p', { class: 'discret' }, 'Nu am putut încărca pagina.'));
+    if (cerere === numarCerere) afiseaza(gol('reincarca', 'Nu am putut încărca pagina.'));
   }
 }
 
@@ -79,16 +86,22 @@ export async function reimprospateaza() {
 }
 
 function deseneazaAntet() {
-  const link = (ruta, text, insigna) =>
-    h('a', { href: `#/${ruta}`, 'data-ruta': ruta }, text, insigna && h('span', { class: 'insigna', id: insigna, hidden: true }));
+  const link = (ruta, pictograma, text, insigna) =>
+    h('a', { href: `#/${ruta}`, 'data-ruta': ruta },
+      pictograma, h('span', { class: 'nume-link' }, text),
+      insigna && h('span', { class: 'insigna', id: insigna, hidden: true }));
+  // Numele se scrie „Popescu Ana”, deci ultimul cuvânt e prenumele.
+  const cont = link('cont', avatar(stare.eu.nume, 'mic'), stare.eu.nume.trim().split(' ').at(-1));
+  cont.classList.add('link-cont');
   antet.replaceChildren(
-    h('a', { class: 'logo', href: '#/' }, 'xcience'),
-    h('nav', null,
-      link('', 'Programa'),
-      link('intrebari', esteProfesor() ? 'Întrebări' : 'Întrebările mele', 'n-intrebari'),
-      esteProfesor() && link('elevi', 'Elevi', 'n-elevi'),
-      link('cont', stare.eu.nume)));
+    h('a', { class: 'logo', href: '#/' }, h('span', { class: 'semn' }, 'x'), 'xcience'),
+    h('nav', { 'aria-label': 'Meniu' },
+      link('', icon('carte'), 'Programa'),
+      link('intrebari', icon('chat'), 'Întrebări', 'n-intrebari'),
+      esteProfesor() && link('elevi', icon('elevi'), 'Elevi', 'n-elevi'),
+      cont));
   antet.hidden = false;
+  document.body.classList.add('in-aplicatie');
 }
 
 function insigna(id, numar) {

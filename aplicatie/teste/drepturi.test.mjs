@@ -4,7 +4,7 @@ import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { clientAdmin, clientPublic, ok } from '../unelte/local.mjs';
 
-const TABELE = ['utilizatori', 'subiecte', 'pasi', 'notite', 'intrebari', 'progres'];
+const TABELE = ['utilizatori', 'subiecte', 'pasi', 'notite', 'intrebari', 'progres', 'acces'];
 const admin = clientAdmin();
 const marca = `t${Date.now()}`;
 const conturi = [];
@@ -42,6 +42,30 @@ before(async () => {
     { subiect_id: subiect.id, text: 'pentru ana', vizibil: 'unul', elev_id: ana.id },
     { subiect_id: subiect.id, text: 'pentru bogdan', vizibil: 'unul', elev_id: bogdan.id },
   ]));
+  ok(await prof.client.from('acces').insert([
+    { elev_id: ana.id, subiect_id: subiect.id },
+    { elev_id: bogdan.id, subiect_id: subiect.id },
+  ]));
+});
+
+test('fără subiectul deschis, elevul nu vede lecția și nu își poate deschide singur', async () => {
+  const carina = await cont('carina');
+  const pasi = async () => ok(await carina.client.from('pasi').select('titlu').eq('subiect_id', subiect.id));
+  const notite = async () => ok(await carina.client.from('notite').select('text').eq('subiect_id', subiect.id));
+  assert.deepEqual(await pasi(), []);
+  assert.deepEqual(await notite(), []);
+  assert.ok((await carina.client.from('acces').insert({ elev_id: carina.id, subiect_id: subiect.id })).error);
+  assert.ok((await carina.client.from('progres').insert({ pas_id: pasPublic.id })).error);
+  assert.deepEqual(ok(await carina.client.from('acces').select('*')), [], 'vede accesul altora');
+
+  ok(await prof.client.from('acces').insert({ elev_id: carina.id, subiect_id: subiect.id }));
+  assert.deepEqual((await pasi()).map((p) => p.titlu), ['public']);
+  assert.deepEqual((await notite()).map((n) => n.text), ['toti']);
+  await carina.client.from('acces').delete().eq('elev_id', carina.id);
+  assert.equal((await pasi()).length, 1, 'elevul a șters accesul');
+
+  ok(await prof.client.from('acces').delete().eq('elev_id', carina.id));
+  assert.deepEqual(await pasi(), []);
 });
 
 after(async () => {

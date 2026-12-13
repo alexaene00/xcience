@@ -51,7 +51,15 @@ export const api = {
     q(id ? sb.from('pasi').update(p).eq('id', id) : sb.from('pasi').insert(p)),
   stergePas: (id) => q(sb.from('pasi').delete().eq('id', id)),
 
-  notite: (subiectId) => q(sb.from('notite').select('*').eq('subiect_id', subiectId).order('creat_la')),
+  // Ce subiecte sunt deschise fiecărui elev.
+  acces: (elevId) => q(sb.from('acces').select('subiect_id').eq('elev_id', elevId)),
+  toatAccesul: () => q(sb.from('acces').select('elev_id')),
+  deschide: (elevId, subiectIds) => q(sb.from('acces').upsert(
+    subiectIds.map((subiect_id) => ({ elev_id: elevId, subiect_id })),
+    { onConflict: 'elev_id,subiect_id', ignoreDuplicates: true })),
+  inchide: (elevId, subiectIds) => q(sb.from('acces').delete().eq('elev_id', elevId).in('subiect_id', subiectIds)),
+
+  notite: (subiectId) =>q(sb.from('notite').select('*').eq('subiect_id', subiectId).order('creat_la')),
   salveazaNotita: ({ id, ...n }) =>
     q(id ? sb.from('notite').update(n).eq('id', id) : sb.from('notite').insert(n)),
   stergeNotita: (id) => q(sb.from('notite').delete().eq('id', id)),

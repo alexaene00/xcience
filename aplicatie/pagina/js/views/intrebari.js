@@ -1,12 +1,13 @@
 // Întrebările: profesorul vede de la cine și unde, elevul vede răspunsurile.
 import { api } from '../api.js';
-import { h, actiune, formular, mesaj, textBogat, data, CLASE, PROFILURI_SCURT } from '../ui.js';
-import { esteProfesor, reimprospateaza, verifica } from '../app.js';
+import { h, actiune, formular, mesaj, textBogat, data, icon, avatar, gol, CLASE, PROFILURI_SCURT } from '../ui.js';
+import { stare, esteProfesor, reimprospateaza, verifica } from '../app.js';
 
 export function cartonasIntrebare(i, { peSubiect = false } = {}) {
   const prof = esteProfesor();
   const elev = i.utilizatori;
-  const despreElev = elev && [elev.clasa && `clasa ${CLASE[elev.clasa]}`, PROFILURI_SCURT[elev.profil]].filter(Boolean).join(', ');
+  const nume = prof ? elev?.nume ?? 'Elev' : stare.eu.nume;
+  const despreElev = prof && elev && [elev.clasa && `clasa ${CLASE[elev.clasa]}`, PROFILURI_SCURT[elev.profil]].filter(Boolean).join(', ');
 
   const raspunde = () => formular({
     titlu: `Răspuns pentru ${elev?.nume ?? 'elev'}`,
@@ -20,21 +21,21 @@ export function cartonasIntrebare(i, { peSubiect = false } = {}) {
   });
 
   return h('div', { class: i.raspuns ? 'card intrebare' : 'card intrebare deschisa' },
-    h('p', { class: 'discret' },
-      prof && h('strong', null, elev?.nume ?? 'Elev'),
-      prof && despreElev ? ` (${despreElev})` : null,
-      prof ? ' · ' : null,
-      data(i.creat_la),
-      !i.raspuns && h('span', { class: 'eticheta' }, 'fără răspuns'),
+    h('div', { class: 'persoana' },
+      avatar(nume),
+      h('div', null,
+        h('strong', null, prof ? nume : 'Tu'),
+        h('small', null, [despreElev, data(i.creat_la)].filter(Boolean).join(' · '))),
+      !i.raspuns && h('span', { class: 'eticheta asteapta' }, 'fără răspuns'),
       !prof && i.raspuns && !i.citit_de_elev && h('span', { class: 'eticheta bac' }, 'răspuns nou')),
     h('p', { class: 'unde' },
       !peSubiect && i.subiecte && h('a', { href: `#/subiect/${i.subiect_id}` },
         `Clasa ${CLASE[i.subiecte.clasa]} › ${i.subiecte.domeniu} › ${i.subiecte.titlu}`),
       i.pasi && `${peSubiect ? '' : ' › '}pasul „${i.pasi.titlu}”`),
-    textBogat(i.text),
-    i.raspuns && h('div', { class: 'raspuns' }, h('strong', null, 'Răspunsul profesorului'), textBogat(i.raspuns)),
+    h('div', { class: 'bula' }, textBogat(i.text)),
+    i.raspuns && h('div', { class: 'bula raspuns' }, h('small', null, 'Profesorul'), textBogat(i.raspuns)),
     prof && h('div', { class: 'butoane' },
-      h('button', { class: i.raspuns ? 'secundar' : '', onclick: raspunde }, i.raspuns ? 'Modifică răspunsul' : 'Răspunde'),
+      h('button', { class: i.raspuns ? 'secundar' : '', onclick: raspunde }, icon('chat'), i.raspuns ? 'Modifică răspunsul' : 'Răspunde'),
       h('button', {
         class: 'pericol',
         onclick: actiune(async () => {
@@ -42,35 +43,55 @@ export function cartonasIntrebare(i, { peSubiect = false } = {}) {
           await api.stergeIntrebare(i.id);
           await reimprospateaza();
         }),
-      }, 'Șterge')));
+      }, icon('cos'), 'Șterge')));
 }
+
+let doarFaraRaspuns = false;
 
 export async function ecranIntrebari() {
   const prof = esteProfesor();
   const toate = await api.intrebari(); // cele mai noi întâi
 
   // Profesorul: întâi cele fără răspuns, în ordinea în care au venit.
-  const lista = prof
-    ? [...toate.filter((i) => !i.raspuns).reverse(), ...toate.filter((i) => i.raspuns)]
-    : toate;
-  const noduri = lista.map((i) => cartonasIntrebare(i));
+  const faraRaspuns = toate.filter((i) => !i.raspuns);
+  const ordonate = prof ? [...faraRaspuns].reverse().concat(toate.filter((i) => i.raspuns)) : toate;
+
+  const lista = h('div');
+  const deseneaza = () => {
+    const alese = prof && doarFaraRaspuns ? ordonate.filter((i) => !i.raspuns) : ordonate;
+    lista.replaceChildren(...(alese.length
+      ? alese.map((i) => cartonasIntrebare(i))
+      : [h('div', { class: 'card' }, gol('chat',
+        prof ? (doarFaraRaspuns ? 'Ai răspuns la tot' : 'Nicio întrebare deocamdată') : 'Nu ai întrebat încă nimic',
+        !prof && 'Poți întreba din pagina oricărui subiect.'))]));
+  };
+  deseneaza();
 
   if (!prof && toate.some((i) => i.raspuns && !i.citit_de_elev)) {
     await api.marcheazaCitite();
     verifica();
   }
 
+  const filtru = (valoare, text) => h('button', {
+    type: 'button',
+    class: doarFaraRaspuns === valoare ? 'ales' : '',
+    onclick: (ev) => {
+      doarFaraRaspuns = valoare;
+      for (const b of ev.currentTarget.parentNode.children) b.classList.toggle('ales', b === ev.currentTarget);
+      deseneaza();
+    },
+  }, text);
+
   const potNotifica = prof && 'Notification' in window && Notification.permission === 'default';
-  return h('div', null,
-    h('div', { class: 'bara' },
+  return h('div', { class: 'ingust-mediu' },
+    h('div', { class: 'bara titlu-pagina' },
       h('h1', null, prof ? 'Întrebări' : 'Întrebările mele'),
-      h('button', { class: 'secundar', onclick: actiune(reimprospateaza) }, 'Actualizează'),
+      h('button', { class: 'secundar', onclick: actiune(reimprospateaza) }, icon('reincarca'), 'Actualizează'),
       potNotifica && h('button', {
         class: 'secundar',
         onclick: actiune(async () => { await Notification.requestPermission(); await reimprospateaza(); }),
-      }, 'Pornește notificările în browser')),
+      }, icon('clopot'), 'Pornește notificările')),
     prof && h('p', { class: 'discret' }, 'Notificările apar cât timp aplicația este deschisă într-o filă.'),
-    noduri.length ? noduri : h('p', { class: 'discret' }, prof
-      ? 'Nicio întrebare deocamdată.'
-      : 'Nu ai întrebat încă nimic. Poți întreba din pagina oricărui subiect.'));
+    prof && h('div', { class: 'comutator' }, filtru(false, `Toate (${toate.length})`), filtru(true, `Fără răspuns (${faraRaspuns.length})`)),
+    lista);
 }

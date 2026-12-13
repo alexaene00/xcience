@@ -29,6 +29,67 @@ export function data(iso) {
   return iso ? new Date(iso).toLocaleString('ro-RO', { dateStyle: 'medium', timeStyle: 'short' }) : '';
 }
 
+// ---------------------------------------------------------------- pictograme și mici piese
+
+const PICTOGRAME = {
+  carte: 'M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5v14A2.5 2.5 0 0 0 6.5 22H20v-5',
+  chat: 'M21 12a8 8 0 0 1-8 8H4l2-3.2A8 8 0 1 1 21 12z',
+  elevi: 'M16 20v-1a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v1M9.5 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM21 20v-1a4 4 0 0 0-3-3.9M16 4.1a3.5 3.5 0 0 1 0 6.8',
+  lacat: 'M6 11h12a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-8a1 1 0 0 1 1-1zM8 11V7a4 4 0 0 1 8 0v4',
+  bifat: 'M20 6 9 17l-5-5',
+  start: 'M8 5.5v13l10.5-6.5z',
+  cauta: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4',
+  inainte: 'M9 6l6 6-6 6',
+  inapoi: 'M15 6l-6 6 6 6',
+  plus: 'M12 5v14M5 12h14',
+  creion: 'M4 20h4L19.5 8.5a2.1 2.1 0 0 0-3-3L5 17v3z',
+  notita: 'M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h5',
+  ochi: 'M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',
+  clopot: 'M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 21h4',
+  reincarca: 'M20 11a8 8 0 1 0-2.3 5.7M20 5v6h-6',
+  sus: 'M12 19V5M6 11l6-6 6 6',
+  jos: 'M12 5v14M6 13l6 6 6-6',
+  cos: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5',
+  iesire: 'M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10',
+  ceas: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2',
+};
+
+export function icon(nume) {
+  const NS = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(NS, 'svg');
+  for (const [k, v] of Object.entries({
+    viewBox: '0 0 24 24', class: 'icon', fill: 'none', stroke: 'currentColor',
+    'stroke-width': '1.8', 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true',
+  })) svg.setAttribute(k, v);
+  const cale = document.createElementNS(NS, 'path');
+  cale.setAttribute('d', PICTOGRAME[nume] || '');
+  svg.append(cale);
+  return svg;
+}
+
+// Cerc cu inițialele, cu o culoare care ține de nume.
+export function avatar(nume, clasa = '') {
+  const cuvinte = String(nume || '?').trim().split(/\s+/);
+  const initiale = (cuvinte[0][0] + (cuvinte.length > 1 ? cuvinte.at(-1)[0] : '')).toUpperCase();
+  const el = h('span', { class: `avatar ${clasa}`, 'aria-hidden': 'true' }, initiale);
+  const nuanta = [...String(nume)].reduce((n, c) => (n * 31 + c.codePointAt(0)) % 360, 7);
+  el.style.setProperty('--nuanta', nuanta);
+  return el;
+}
+
+export function baraProgres(facut, total) {
+  return h('progress', { max: total || 1, value: facut, 'aria-label': `Progres: ${facut} din ${total}` });
+}
+
+// Ce se vede când nu e nimic de arătat.
+export function gol(pictograma, titlu, text, ...actiuni) {
+  return h('div', { class: 'gol' },
+    h('span', { class: 'gol-icon' }, icon(pictograma)),
+    h('strong', null, titlu),
+    text && h('p', null, text),
+    actiuni);
+}
+
 // ---------------------------------------------------------------- text cu formule
 
 // Acceptă: paragrafe, liste cu "- " sau "1. ", **îngroșat**, $formulă$ și $$formulă$$.
@@ -68,7 +129,7 @@ export function inLinie(text) {
   return noduri;
 }
 
-function formula(tex, bloc) {
+export function formula(tex, bloc = false) {
   const el = h(bloc ? 'div' : 'span', { class: bloc ? 'formula-bloc' : 'formula' });
   if (window.katex) {
     window.katex.render(tex, el, { displayMode: bloc, throwOnError: false, maxSize: 20, maxExpand: 200 });
@@ -108,9 +169,31 @@ export function actiune(fn) {
   };
 }
 
+// Fereastră peste pagină. "salveaza" rulează la butonul principal; dacă reușește, se închide.
+export function fereastra({ titlu, corp, ok = 'Salvează', nota, salveaza }) {
+  const el = h('dialog', { class: 'fereastra' });
+  const inchide = () => { el.close(); el.remove(); };
+  el.append(h('form', {
+    onsubmit: actiune(async () => {
+      await salveaza();
+      inchide();
+    }),
+  },
+    h('h2', null, titlu),
+    h('div', { class: 'fereastra-corp' }, corp),
+    h('div', { class: 'fereastra-subsol' },
+      nota,
+      h('button', { type: 'button', class: 'secundar', onclick: inchide }, 'Renunță'),
+      h('button', { type: 'submit' }, ok))));
+  el.addEventListener('cancel', () => el.remove());
+  document.body.append(el);
+  el.showModal();
+  return el;
+}
+
 // Fereastră cu un formular. campuri: { nume, eticheta, tip, valoare, optiuni, necesar, ajutor }
 // tip: text | arie | formule | select | bife | bifa. "salveaza" primește valorile.
-export function formular({ titlu, campuri, ok = 'Salvează', salveaza }) {
+export function formular({ titlu, campuri, ok, salveaza }) {
   const citiri = [];
   const corp = campuri.map((c) => {
     let control;
@@ -147,20 +230,5 @@ export function formular({ titlu, campuri, ok = 'Salvează', salveaza }) {
       h('small', null, 'Formule între $…$ sau $$…$$, **îngroșat**, liste cu „- ”. Mai jos vezi cum arată:'), vedere);
   });
 
-  const fereastra = h('dialog', { class: 'fereastra' });
-  const inchide = () => { fereastra.close(); fereastra.remove(); };
-  fereastra.append(h('form', {
-    onsubmit: actiune(async () => {
-      await salveaza(Object.fromEntries(citiri.map((f) => f())));
-      inchide();
-    }),
-  },
-    h('h2', null, titlu),
-    corp,
-    h('div', { class: 'butoane' },
-      h('button', { type: 'submit' }, ok),
-      h('button', { type: 'button', class: 'secundar', onclick: inchide }, 'Renunță'))));
-  fereastra.addEventListener('cancel', () => fereastra.remove());
-  document.body.append(fereastra);
-  fereastra.showModal();
+  fereastra({ titlu, corp, ok, salveaza: () => salveaza(Object.fromEntries(citiri.map((f) => f()))) });
 }

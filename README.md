@@ -2,8 +2,8 @@
 
 Matematică de liceu pas cu pas, pentru elevi care au cont aprobat de profesor.
 
-- **Elevul** vede programa de bac (mate-info, științele naturii, tehnologic), parcurge lecțiile pas cu pas și pune întrebări.
-- **Profesorul** modifică subiectele și lecțiile, scrie notițe (doar pentru sine, pentru toți sau pentru un elev), aprobă conturi și răspunde la întrebări.
+- **Elevul** vede programa de bac (mate-info, științele naturii, tehnologic), parcurge pas cu pas lecțiile care i-au fost deschise și pune întrebări.
+- **Profesorul** modifică subiectele și lecțiile, scrie notițe (doar pentru sine, pentru toți sau pentru un elev), aprobă conturi, alege ce vede fiecare elev și răspunde la întrebări.
 
 ## Pornire pe calculator
 

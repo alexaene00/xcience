@@ -18,6 +18,12 @@ Conturile și datele sunt în Supabase, iar drepturile sunt impuse de baza de da
 
 Cheia publishable e făcută să fie publică. **Cheia secret (service_role) nu se pune niciodată în pagină sau pe GitHub.**
 
+## Cine ce vede
+
+- Un elev aprobat vede titlurile din programă, dar pașii unei lecții doar dacă profesorul i-a deschis subiectul (**Elevi → Ce vede**). Regula e în baza de date (tabelul `acces`), nu doar în pagină.
+- Peste lecții și răspunsuri apare un filigran cu numele și emailul elevului (`pagina/js/filigran.js`). Descurajează distribuirea, dar cine se pricepe la browser îl poate scoate.
+- Lecțiile reale se scriu din aplicație. Nu le pune în fișiere din depozit: e public.
+
 ## Publicare
 
 Codul stă pe ramura `main`, iar GitHub Pages servește ramura `gh-pages`, care conține doar folderul `pagina/`. Din folderul de sus al proiectului:

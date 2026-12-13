@@ -1,6 +1,7 @@
 // Programa: subiectele pe clase și domenii, cu ce intră la bac evidențiat.
+// Elevul vede sus lecțiile care i s-au deschis; restul subiectelor au lacăt.
 import { api } from '../api.js';
-import { h, CLASE, PROFILURI, PROFILURI_SCURT } from '../ui.js';
+import { h, icon, baraProgres, gol, CLASE, PROFILURI, PROFILURI_SCURT } from '../ui.js';
 import { stare, esteProfesor } from '../app.js';
 import { editeazaSubiect } from './subiect.js';
 
@@ -21,30 +22,43 @@ const faraDiacritice = (t) => t.normalize('NFD').replace(/\p{M}/gu, '').toLowerC
 
 export async function ecranPrograma() {
   citesteFiltre();
-  const [subiecte, pasi, progres] = await Promise.all([
+  const prof = esteProfesor();
+  const [subiecte, pasi, progres, acces] = await Promise.all([
     api.subiecte(),
     api.toatePasii(),
-    esteProfesor() ? [] : api.progres(stare.eu.id),
+    prof ? [] : api.progres(stare.eu.id),
+    prof ? [] : api.acces(stare.eu.id),
   ]);
   const facute = new Set(progres.map((p) => p.pas_id));
+  const deschise = new Set(acces.map((a) => a.subiect_id));
   const pasiPeSubiect = new Map();
   for (const p of pasi) {
     if (!pasiPeSubiect.has(p.subiect_id)) pasiPeSubiect.set(p.subiect_id, []);
     pasiPeSubiect.get(p.subiect_id).push(p);
   }
+  const lectia = (s) => {
+    const ale = pasiPeSubiect.get(s.id) || [];
+    return { total: ale.length, gata: ale.filter((p) => facute.has(p.id)).length, ciorne: ale.filter((p) => !p.publicat).length };
+  };
 
   const lista = h('div');
 
-  const lectie = (s) => {
-    const ale = pasiPeSubiect.get(s.id) || [];
-    if (!ale.length) return null;
-    if (esteProfesor()) {
-      const ciorne = ale.filter((p) => !p.publicat).length;
-      return h('span', { class: 'eticheta' }, ciorne ? `lecție: ${ale.length} pași, ${ciorne} ciornă` : `lecție: ${ale.length} pași`);
+  const semn = (s) => {
+    const l = lectia(s);
+    if (prof) return h('span', { class: l.total ? 'semn-rand plin' : 'semn-rand' }, icon(l.total ? 'carte' : 'creion'));
+    if (!deschise.has(s.id)) return h('span', { class: 'semn-rand', title: 'Închis' }, icon('lacat'));
+    const gata = l.total && l.gata === l.total;
+    return h('span', { class: gata ? 'semn-rand gata' : 'semn-rand plin' }, icon(gata ? 'bifat' : 'start'));
+  };
+
+  const stareRand = (s) => {
+    const l = lectia(s);
+    if (prof) {
+      if (!l.total) return null;
+      return h('span', { class: 'eticheta' }, l.ciorne ? `${l.total} pași, ${l.ciorne} ciornă` : `${l.total} pași`);
     }
-    const gata = ale.filter((p) => facute.has(p.id)).length;
-    return h('span', { class: gata === ale.length ? 'eticheta gata' : 'eticheta' },
-      gata === ale.length ? '✓ lecție terminată' : `lecție: ${gata}/${ale.length} pași`);
+    if (!deschise.has(s.id) || !l.total) return null;
+    return h('span', { class: l.gata === l.total ? 'eticheta gata' : 'eticheta accent' }, `${l.gata}/${l.total} pași`);
   };
 
   const deseneaza = () => {
@@ -55,34 +69,40 @@ export async function ecranPrograma() {
       && (!filtre.doarBac || s.bac.includes(filtre.profil))
       && (!cautat || faraDiacritice(`${s.titlu} ${s.domeniu} ${s.detalii}`).includes(cautat)));
 
+    const grupe = new Map();
+    for (const s of alese) {
+      const cheie = `${s.clasa}|${s.domeniu}`;
+      if (!grupe.has(cheie)) grupe.set(cheie, []);
+      grupe.get(cheie).push(s);
+    }
+
     const noduri = [];
     let clasa = null;
-    let domeniu = null;
-    let grup = null;
-    for (const s of alese) {
-      if (s.clasa !== clasa) {
-        clasa = s.clasa;
-        domeniu = null;
+    for (const ale of grupe.values()) {
+      if (ale[0].clasa !== clasa) {
+        clasa = ale[0].clasa;
         noduri.push(h('h2', null, `Clasa ${CLASE[clasa]}`));
       }
-      if (s.domeniu !== domeniu) {
-        domeniu = s.domeniu;
-        grup = h('ul', { class: 'subiecte' });
-        noduri.push(h('h3', null, domeniu), grup);
-      }
-      const laBac = s.bac.includes(filtre.profil);
-      grup.append(h('li', { class: laBac ? 'la-bac' : 'fara-bac' },
-        h('a', { href: `#/subiect/${s.id}` }, s.titlu),
-        h('span', { class: 'etichete' },
-          lectie(s),
-          h('span', { class: laBac ? 'eticheta bac' : 'eticheta' }, laBac ? 'BAC' : 'doar la școală'))));
+      noduri.push(h('section', { class: 'card grup' },
+        h('h3', null, ale[0].domeniu, h('span', { class: 'numar' }, ale.length)),
+        h('ul', { class: 'subiecte' }, ale.map((s) => {
+          const laBac = s.bac.includes(filtre.profil);
+          const inchis = !prof && !deschise.has(s.id);
+          return h('li', null, h('a', { href: `#/subiect/${s.id}`, class: inchis ? 'inchis' : '' },
+            semn(s),
+            h('span', { class: 'titlu' }, s.titlu),
+            h('span', { class: 'etichete' },
+              stareRand(s),
+              h('span', { class: laBac ? 'eticheta bac' : 'eticheta' }, laBac ? 'BAC' : 'la școală')),
+            icon('inainte')));
+        }))));
     }
-    if (!noduri.length) noduri.push(h('p', { class: 'discret' }, 'Nimic găsit cu filtrele alese.'));
+    if (!noduri.length) noduri.push(gol('cauta', 'Nimic găsit', 'Schimbă filtrele sau caută altceva.'));
     lista.replaceChildren(...noduri);
   };
 
-  const comutator = (cheie, optiuni) => {
-    const rand = h('div', { class: 'comutator' });
+  const comutator = (cheie, optiuni, eticheta) => {
+    const rand = h('div', { class: 'comutator', role: 'group', 'aria-label': eticheta });
     rand.append(...optiuni.map(([valoare, text]) => h('button', {
       type: 'button',
       class: filtre[cheie] === valoare ? 'ales' : '',
@@ -97,23 +117,71 @@ export async function ecranPrograma() {
 
   deseneaza();
   return h('div', null,
-    h('h1', null, 'Programa de matematică'),
+    prof ? antetProfesor(subiecte, pasi) : antetElev(subiecte, deschise, lectia),
+    h('div', { class: 'filtre' },
+      comutator('profil', Object.keys(PROFILURI).map((p) => [p, PROFILURI_SCURT[p]]), 'Profil'),
+      comutator('clasa', [[0, 'Toate'], ...Object.keys(CLASE).map((v) => [Number(v), CLASE[v].replace('a ', '').replace('-a', '')])], 'Clasa'),
+      h('div', { class: 'bara' },
+        h('label', { class: 'cautare' }, icon('cauta'),
+          h('input', {
+            type: 'search', placeholder: 'Caută un subiect…', 'aria-label': 'Caută un subiect', value: filtre.cauta,
+            oninput: (ev) => { filtre.cauta = ev.target.value; deseneaza(); },
+          })),
+        h('label', { class: 'intrerupator' },
+          h('input', { type: 'checkbox', checked: filtre.doarBac, onchange: (ev) => { filtre.doarBac = ev.target.checked; deseneaza(); } }),
+          'Doar la bac'),
+        prof && h('button', {
+          type: 'button',
+          onclick: () => editeazaSubiect({ clasa: filtre.clasa || 9, profiluri: [filtre.profil], bac: [filtre.profil] }),
+        }, icon('plus'), 'Subiect nou'))),
+    lista,
     h('p', { class: 'nota' },
-      'Programa de bacalaureat 2027. Ce intră la bac e marcat cu galben. ',
-      'Elevii care sunt în clasa a IX-a în 2026-2027 învață după programa nouă și dau bacul pe ea în 2030.'),
-    comutator('profil', Object.keys(PROFILURI).map((p) => [p, PROFILURI_SCURT[p]])),
-    comutator('clasa', [[0, 'Toate clasele'], ...Object.entries(CLASE).map(([v, t]) => [Number(v), t])]),
-    h('div', { class: 'bara' },
-      h('input', {
-        type: 'search', placeholder: 'Caută un subiect…', 'aria-label': 'Caută un subiect', value: filtre.cauta,
-        oninput: (ev) => { filtre.cauta = ev.target.value; deseneaza(); },
-      }),
-      h('label', { class: 'bifa' },
-        h('input', { type: 'checkbox', checked: filtre.doarBac, onchange: (ev) => { filtre.doarBac = ev.target.checked; deseneaza(); } }),
-        'Doar ce intră la bac'),
-      esteProfesor() && h('button', {
-        type: 'button',
-        onclick: () => editeazaSubiect({ clasa: filtre.clasa || 9, profiluri: [filtre.profil], bac: [filtre.profil] }),
-      }, '+ Subiect nou')),
-    lista);
+      'Programa de bacalaureat 2027. Elevii care sunt în clasa a IX-a în 2026-2027 învață după programa nouă și dau bacul pe ea în 2030.'));
+}
+
+const cifra = (numar, text) => h('div', { class: 'cifra' }, h('strong', null, numar), h('span', null, text));
+
+function antetProfesor(subiecte, pasi) {
+  const cuLectie = new Set(pasi.map((p) => p.subiect_id)).size;
+  const ciorne = pasi.filter((p) => !p.publicat).length;
+  return h('header', { class: 'erou' },
+    h('div', null,
+      h('h1', null, 'Programa de matematică'),
+      h('p', null, 'Alege un subiect ca să scrii lecția.')),
+    h('div', { class: 'cifre' },
+      cifra(subiecte.length, 'subiecte'), cifra(cuLectie, 'cu lecție'), cifra(ciorne, 'pași ciornă')));
+}
+
+function antetElev(subiecte, deschise, lectia) {
+  const ale = subiecte.filter((s) => deschise.has(s.id));
+  const sume = ale.map(lectia);
+  const total = sume.reduce((n, l) => n + l.total, 0);
+  const gata = sume.reduce((n, l) => n + l.gata, 0);
+  const despre = [stare.eu.clasa && `clasa ${CLASE[stare.eu.clasa]}`, PROFILURI[stare.eu.profil]].filter(Boolean).join(' · ');
+
+  // Întâi lecțiile începute, apoi cele neîncepute, la urmă cele terminate.
+  const rang = (l) => (!l.total ? 3 : l.gata === l.total ? 2 : l.gata ? 0 : 1);
+  const ordonate = [...ale].sort((a, b) => rang(lectia(a)) - rang(lectia(b)));
+
+  return [
+    h('header', { class: 'erou' },
+      h('div', null,
+        h('h1', null, `Salut, ${stare.eu.nume.split(' ').at(-1)}!`),
+        h('p', null, despre || 'Matematică de liceu, pas cu pas.')),
+      h('div', { class: 'cifre' }, cifra(ale.length, 'deschise'), cifra(`${gata}/${total}`, 'pași făcuți'))),
+    h('section', null,
+      h('h2', null, 'Lecțiile tale'),
+      ordonate.length
+        ? h('div', { class: 'grila' }, ordonate.map((s) => {
+          const l = lectia(s);
+          const buton = !l.total ? 'În pregătire' : l.gata === l.total ? 'Recitește' : l.gata ? 'Continuă' : 'Începe';
+          return h('a', { class: 'card lectie', href: `#/subiect/${s.id}` },
+            h('small', null, `${s.domeniu} · clasa ${CLASE[s.clasa]}`),
+            h('strong', null, s.titlu),
+            baraProgres(l.gata, l.total),
+            h('span', { class: 'lectie-jos' }, h('span', null, l.total ? `${l.gata} din ${l.total} pași` : 'fără pași încă'), h('span', { class: 'mergi' }, buton, icon('inainte'))));
+        }))
+        : h('div', { class: 'card' }, gol('lacat', 'Încă nu ai lecții deschise', 'Profesorul ți le deschide pe rând. Mai jos vezi toată programa.'))),
+    h('h2', { class: 'titlu-programa' }, 'Programa'),
+  ];
 }
