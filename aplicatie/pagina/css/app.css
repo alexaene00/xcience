@@ -99,17 +99,12 @@ header#antet::before {
   backdrop-filter: blur(14px) saturate(1.4);
 }
 
-.logo { display: inline-flex; align-items: center; gap: 10px; margin: 0; font-weight: 800; font-size: 1.2rem; letter-spacing: -.02em; color: var(--text); text-decoration: none; }
-.semn {
-  display: inline-grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 10px;
-  background: linear-gradient(135deg, var(--accent), var(--accent-2));
-  color: #fff;
-  font: italic 700 20px/1 Georgia, serif;
-}
+.logo { display: inline-flex; flex: none; margin: 0; color: var(--text); --logo-a: var(--accent); --logo-b: var(--accent-2); }
+.logo-desen { height: 22px; aspect-ratio: 138 / 29; overflow: visible; fill: none; stroke: currentColor; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.logo-desen .x { stroke-width: 4.8; }
+.logo-desen circle { stroke: none; }
+.logo-desen stop:first-child { stop-color: var(--logo-a); }
+.logo-desen stop:last-child { stop-color: var(--logo-b); }
 
 #antet nav { display: flex; flex: 1; align-items: center; gap: 4px; }
 #antet nav a {
@@ -299,8 +294,8 @@ progress::-moz-progress-bar { background: var(--accent); border-radius: 99px; }
   background: linear-gradient(140deg, #4a3fe0, #8b4ae8 60%, #c24fc0);
   color: #fff;
 }
-.vitrina .logo { position: absolute; top: 28px; left: 44px; color: #fff; }
-.vitrina .semn { background: rgb(255 255 255 / .18); }
+.vitrina .logo { position: absolute; top: 30px; left: 44px; color: #fff; --logo-a: #ffe58f; --logo-b: #ffc46b; }
+.vitrina .logo-desen { height: 34px; }
 .vitrina h1 { font-size: clamp(2rem, 1rem + 2.6vw, 3.1rem); line-height: 1.08; margin: 40px 0 18px; }
 .vitrina ul { list-style: none; margin: 0; padding: 0; font-size: 1.02rem; }
 .vitrina li { display: flex; gap: 12px; margin: 10px 0; }
