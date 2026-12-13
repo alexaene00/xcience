@@ -57,7 +57,7 @@ export function ecranManuale() {
     LECTII_X.map(([titlu, capitol, cale]) => rand(titlu, capitol, 'Pagină web', LECTII + cale)),
     'Lecții de pe matepenet.ro, site privat: verifică-le înainte să le predai. Dreapta prin două puncte e și în Burtea de a XI-a, paginile 55–58.'));
   return h('div', null,
-    h('h1', null, 'Manuale'),
+    h('h1', null, 'Materiale'),
     h('p', { class: 'discret' }, 'Se deschid într-o filă nouă.'),
     h('div', { class: 'coloane' }, sectiuni),
     h('p', { class: 'nota' }, afara(SITE, 'Toate manualele pe manuale.edu.ro'),
