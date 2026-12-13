@@ -45,6 +45,7 @@ const PICTOGRAME = {
   creion: 'M4 20h4L19.5 8.5a2.1 2.1 0 0 0-3-3L5 17v3z',
   notita: 'M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h5',
   ochi: 'M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',
+  ochiTaiat: 'M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM4 4l16 16',
   clopot: 'M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 21h4',
   reincarca: 'M20 11a8 8 0 1 0-2.3 5.7M20 5v6h-6',
   sus: 'M12 19V5M6 11l6-6 6 6',
@@ -68,6 +69,22 @@ export function icon(nume) {
   cale.setAttribute('d', PICTOGRAME[nume] || '');
   svg.append(cale);
   return svg;
+}
+
+// Câmp de parolă cu buton care arată sau ascunde ce ai scris.
+export function campParola(atribute) {
+  const camp = h('input', { type: 'password', autocapitalize: 'off', spellcheck: 'false', ...atribute });
+  const buton = h('button', {
+    type: 'button', class: 'ochi', title: 'Arată parola', 'aria-label': 'Arată parola',
+    onclick: () => {
+      const arata = camp.type === 'password';
+      camp.type = arata ? 'text' : 'password';
+      buton.title = arata ? 'Ascunde parola' : 'Arată parola';
+      buton.setAttribute('aria-label', buton.title);
+      buton.replaceChildren(icon(arata ? 'ochiTaiat' : 'ochi'));
+    },
+  }, icon('ochi'));
+  return h('span', { class: 'parola' }, camp, buton);
 }
 
 // Numele, desenat ca un singur cuvânt în care primul x e semnul aplicației.

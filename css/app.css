@@ -199,6 +199,14 @@ input:focus, select:focus, textarea:focus {
   box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 18%, transparent);
 }
 textarea { resize: vertical; }
+/* ochiul din câmpul de parolă */
+.parola { display: block; position: relative; margin-top: 6px; }
+.parola input { margin-top: 0; padding-right: 46px; }
+.parola .ochi { position: absolute; top: 50%; right: 5px; transform: translateY(-50%); width: 36px; height: 36px; padding: 0;
+  color: var(--discret); background: none; border: 0; border-radius: 8px; box-shadow: none; }
+.parola .ochi:hover { color: var(--accent); background: var(--accent-slab); filter: none; box-shadow: none; }
+.parola .ochi:active { transform: translateY(-50%); }
+.parola .ochi .icon { font-size: 1.25rem; }
 button:focus-visible, a:focus-visible, summary:focus-visible, input[type="checkbox"]:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;

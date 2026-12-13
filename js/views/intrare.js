@@ -1,6 +1,6 @@
 // Login, cont nou și ecranele de așteptare.
 import { api } from '../api.js';
-import { h, actiune, mesaj, gol, formula, logo, CLASE, PROFILURI } from '../ui.js';
+import { h, actiune, mesaj, gol, formula, logo, campParola, CLASE, PROFILURI } from '../ui.js';
 import { porneste } from '../app.js';
 
 function vitrina() {
@@ -36,7 +36,7 @@ export function ecranIntrare() {
         }),
       },
         h('label', null, 'Email', h('input', { type: 'email', name: 'email', required: true, autocomplete: 'username' })),
-        h('label', null, 'Parola', h('input', { type: 'password', name: 'parola', required: true, autocomplete: 'current-password' })),
+        h('label', null, 'Parola', campParola({ name: 'parola', required: true, autocomplete: 'current-password' })),
         h('button', { type: 'submit', class: 'mare' }, 'Intră')));
   }
 
@@ -61,7 +61,7 @@ export function ecranIntrare() {
       },
         h('label', null, 'Nume și prenume', h('input', { name: 'nume', required: true, maxlength: 80, autocomplete: 'name' })),
         h('label', null, 'Email', h('input', { type: 'email', name: 'email', required: true, autocomplete: 'username' })),
-        h('label', null, 'Parola (minimum 8 caractere)', h('input', { type: 'password', name: 'parola', required: true, minlength: 8, autocomplete: 'new-password' })),
+        h('label', null, 'Parola (minimum 8 caractere)', campParola({ name: 'parola', required: true, minlength: 8, autocomplete: 'new-password' })),
         h('div', { class: 'doua' },
           h('label', null, 'Profil', h('select', { name: 'profil' },
             Object.entries(PROFILURI).map(([v, t]) => h('option', { value: v }, t)))),
