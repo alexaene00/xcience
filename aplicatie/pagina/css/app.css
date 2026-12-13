@@ -87,8 +87,9 @@ main { max-width: 1640px; margin: 0 auto; padding: 16px 24px 56px; }
 /* ------------------------------------------------ meniu */
 
 .logo { display: inline-flex; flex: none; margin: 0; color: var(--text); --logo-a: var(--accent); --logo-b: var(--accent-2); }
-.logo-desen { height: 22px; aspect-ratio: 138 / 29; overflow: visible; fill: none; stroke: currentColor; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.logo-desen { height: 22px; aspect-ratio: 153 / 29; overflow: visible; fill: none; stroke: currentColor; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
 .logo-desen .x { stroke-width: 4.8; }
+.logo-desen .radical { stroke-width: 3.4; }
 .logo-desen circle { stroke: none; }
 .logo-desen stop:first-child { stop-color: var(--logo-a); }
 .logo-desen stop:last-child { stop-color: var(--logo-b); }
