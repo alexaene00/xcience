@@ -529,6 +529,18 @@ a.chemare .mergi { margin-left: auto; }
 /* fracțiile din rânduri alăturate să nu se atingă */
 .bogat li + li { margin-top: 7px; }
 .formula-bloc { overflow-x: auto; overflow-y: hidden; padding: 4px 0; }
+/* casete colorate: scheme de reținut */
+.casete { display: flex; flex-wrap: wrap; gap: 10px; margin: 12px 0; }
+.caseta { --c: var(--accent); flex: 1 1 260px; min-width: 0; padding: 10px 12px 12px; text-align: center; overflow-wrap: anywhere;
+  border: 1px solid color-mix(in srgb, var(--c) 35%, transparent); border-top: 4px solid var(--c); border-radius: var(--raza);
+  background: color-mix(in srgb, var(--c) 8%, var(--card)); }
+.caseta h5 { margin: 0 0 8px; color: var(--c); font-size: .95rem; }
+.caseta > div + div { margin-top: 5px; }
+.caseta.verde { --c: var(--bine); }
+.caseta.portocaliu { --c: var(--ciorna); }
+.caseta.rosu { --c: var(--rau); }
+.caseta.albastru { --c: #2f7de1; }
+.bogat .caseta .katex-display, .bogat .caseta .katex-display > .katex { text-align: center; }
 
 /* ------------------------------------------------ fereastră și mesaje */
 
