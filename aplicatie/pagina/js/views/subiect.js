@@ -1,6 +1,6 @@
 // Pagina unui subiect: lecția pas cu pas, notițele și întrebările.
 import { api } from '../api.js';
-import { h, actiune, formular, mesaj, textBogat, data, icon, gol, baraProgres, CLASE, PROFILURI, PROFILURI_SCURT } from '../ui.js';
+import { h, actiune, formular, mesaj, textBogat, data, icon, gol, baraProgres, CLASE, PROFILURI_SCURT } from '../ui.js';
 import { stare, esteProfesor, reimprospateaza, verifica } from '../app.js';
 import { cartonasIntrebare } from './intrebari.js';
 import { temaElev, rezolvare } from './teme.js';
@@ -8,33 +8,6 @@ import { CAIETE } from '../statistici.js';
 
 // Filele unei lecții: „La ce folosește” și apoi cele trei caiete.
 const FILE = { folos: 'La ce folosește', ...CAIETE };
-
-export function editeazaSubiect(s) {
-  const profiluri = Object.entries(PROFILURI);
-  formular({
-    titlu: s.id ? 'Modifică subiectul' : 'Subiect nou',
-    campuri: [
-      { nume: 'titlu', eticheta: 'Titlu', necesar: true, valoare: s.titlu, maxim: 200 },
-      { nume: 'clasa', eticheta: 'Clasa', tip: 'select', valoare: s.clasa, optiuni: Object.entries(CLASE).map(([v, t]) => [v, `Clasa ${t}`]) },
-      { nume: 'domeniu', eticheta: 'Domeniu (ex. Algebră, Analiză)', necesar: true, valoare: s.domeniu, maxim: 60 },
-      { nume: 'detalii', eticheta: 'Detalii', tip: 'formule', randuri: 3, valoare: s.detalii, maxim: 4000 },
-      { nume: 'profiluri', eticheta: 'Se face la profilurile', tip: 'bife', valoare: s.profiluri, optiuni: profiluri },
-      { nume: 'bac', eticheta: 'Intră la bac la profilurile', tip: 'bife', valoare: s.bac, optiuni: profiluri },
-    ],
-    salveaza: async (v) => {
-      if (!v.profiluri.length && !v.bac.length) throw new Error('Alege cel puțin un profil.');
-      const salvat = await api.salveazaSubiect({
-        ...(s.id ? { id: s.id } : { pozitie: 1000 }),
-        ...v,
-        clasa: Number(v.clasa),
-        profiluri: [...new Set([...v.profiluri, ...v.bac])], // ce intră la bac se și face
-      });
-      mesaj('Subiect salvat.');
-      if (s.id) await reimprospateaza();
-      else location.hash = `#/subiect/${salvat.id}`;
-    },
-  });
-}
 
 export async function ecranSubiect(id, caietCerut) {
   const prof = esteProfesor();
@@ -65,36 +38,32 @@ export async function ecranSubiect(id, caietCerut) {
 
   const formularIntrebare = prof ? null : casetaIntrebare(s, pasi);
 
+  const lectie = prof ? lectieProfesor(s, pasi, aplicatie, cati, solutii, caietCerut)
+    : deschis ? lectieElev(s, pasi, aplicatie, progres, teme, solutii, formularIntrebare, caietCerut, legaturi)
+      : lectieInchisa(formularIntrebare);
+
+  // Sus titlul, apoi lecția în stânga și notițele cu întrebările în dreapta.
   return h('article', { class: 'pagina-subiect' },
-    h('a', { class: 'inapoi', href: '#/' }, icon('inapoi'), 'Programa'),
     h('header', { class: 'card cap-subiect' },
-      h('p', { class: 'traseu' }, `Clasa ${CLASE[s.clasa]} · ${s.domeniu}`),
-      h('h1', null, s.titlu),
-      h('p', { class: 'etichete' }, s.profiluri.map((p) =>
-        h('span', { class: s.bac.includes(p) ? 'eticheta bac' : 'eticheta' },
-          `${PROFILURI_SCURT[p]}: ${s.bac.includes(p) ? 'intră la bac' : 'doar la școală'}`))),
-      s.detalii && textBogat(s.detalii),
-      prof && h('div', { class: 'butoane' },
-        h('button', { class: 'secundar', onclick: () => editeazaSubiect(s) }, icon('creion'), 'Modifică subiectul'),
-        h('button', {
-          class: 'pericol',
-          onclick: actiune(async () => {
-            if (!confirm(`Ștergi „${s.titlu}” cu tot cu pași, notițe și întrebări?`)) return;
-            await api.stergePoze(pasiCuTema);
-            await api.stergeSubiect(s.id);
-            location.hash = '#/';
-          }),
-        }, icon('cos'), 'Șterge'))),
-    prof ? lectieProfesor(s, pasi, aplicatie, cati, solutii, caietCerut)
-      : deschis ? lectieElev(s, pasi, aplicatie, progres, teme, solutii, formularIntrebare, caietCerut, legaturi)
-        : lectieInchisa(formularIntrebare),
-    sectiuneNotite(s, notite, elevi),
-    h('section', null,
-      h('h2', null, 'Întrebări'),
-      intrebari.length
-        ? intrebari.map((i) => cartonasIntrebare(i, { peSubiect: true }))
-        : h('p', { class: 'discret' }, prof ? 'Nicio întrebare la acest subiect.' : 'Nu ai întrebat încă nimic aici.'),
-      formularIntrebare?.el));
+      h('p', { class: 'traseu' },
+        h('a', { class: 'inapoi', href: '#/' }, icon('inapoi'), 'Programa'),
+        `Clasa ${CLASE[s.clasa]} · ${s.domeniu}`),
+      h('div', { class: 'cap-titlu' },
+        h('h1', null, s.titlu),
+        h('p', { class: 'etichete' }, s.profiluri.map((p) =>
+          h('span', { class: s.bac.includes(p) ? 'eticheta bac' : 'eticheta' },
+            `${PROFILURI_SCURT[p]}: ${s.bac.includes(p) ? 'intră la bac' : 'doar la școală'}`)))),
+      s.detalii && textBogat(s.detalii)),
+    h('div', { class: 'subiect-grila' },
+      h('div', null, lectie),
+      h('aside', { class: 'subiect-lateral' },
+        sectiuneNotite(s, notite, elevi),
+        h('section', null,
+          h('h2', null, 'Întrebări'),
+          intrebari.length
+            ? intrebari.map((i) => cartonasIntrebare(i, { peSubiect: true }))
+            : h('p', { class: 'discret' }, prof ? 'Nicio întrebare la acest subiect.' : 'Nu ai întrebat încă nimic aici.'),
+          formularIntrebare?.el))));
 }
 
 // ---------------------------------------------------------------- lecția, pentru elev
@@ -364,7 +333,6 @@ function lectieProfesor(s, pasi, aplicatie, cati, solutii, caietCerut) {
 
   const cuCiorne = (c) => pasi.some((p) => p.caiet === c && !p.publicat);
   return h('section', null,
-    h('h2', null, 'Lecția'),
     stareLectie(s, pasi, aplicatie, cati),
     caiete(s, Object.hasOwn(FILE, caietCerut ?? '') ? caietCerut : 'teorie', {
       folos: folosProfesor(s, aplicatie),

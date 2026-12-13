@@ -56,7 +56,7 @@ export async function ecranIntrebari() {
   const faraRaspuns = toate.filter((i) => !i.raspuns);
   const ordonate = prof ? [...faraRaspuns].reverse().concat(toate.filter((i) => i.raspuns)) : toate;
 
-  const lista = h('div');
+  const lista = h('div', { class: 'carduri' });
   const deseneaza = () => {
     const alese = prof && doarFaraRaspuns ? ordonate.filter((i) => !i.raspuns) : ordonate;
     lista.replaceChildren(...(alese.length
@@ -83,7 +83,7 @@ export async function ecranIntrebari() {
   }, text);
 
   const potNotifica = prof && 'Notification' in window && Notification.permission === 'default';
-  return h('div', { class: 'ingust-mediu' },
+  return h('div', null,
     h('div', { class: 'bara titlu-pagina' },
       h('h1', null, prof ? 'Întrebări' : 'Întrebările mele'),
       h('button', { class: 'secundar', onclick: actiune(reimprospateaza) }, icon('reincarca'), 'Actualizează'),

@@ -7,7 +7,8 @@ export function ecranCont() {
   const eu = stare.eu;
   const despre = [eu.rol === 'profesor' ? 'profesor' : null,
     eu.clasa && `clasa ${CLASE[eu.clasa]}`, PROFILURI[eu.profil]].filter(Boolean).join(' · ');
-  return h('div', { class: 'ingust-mediu' },
+  return h('div', null,
+    h('div', { class: 'coloane' },
     h('div', { class: 'card profil' },
       avatar(eu.nume, 'mare'),
       h('h1', null, eu.nume),
@@ -26,7 +27,7 @@ export function ecranCont() {
       h('h2', null, 'Schimbă parola'),
       h('label', null, 'Parola nouă', h('input', { type: 'password', name: 'parola', minlength: 8, required: true, autocomplete: 'new-password' })),
       h('label', null, 'Parola nouă, încă o dată', h('input', { type: 'password', name: 'repeta', minlength: 8, required: true, autocomplete: 'new-password' })),
-      h('div', { class: 'butoane' }, h('button', { type: 'submit' }, 'Schimbă parola'))),
+      h('div', { class: 'butoane' }, h('button', { type: 'submit' }, 'Schimbă parola')))),
     h('div', { class: 'butoane centru' }, h('button', {
       class: 'secundar',
       onclick: async () => { await api.iesire(); location.hash = ''; porneste(); },
