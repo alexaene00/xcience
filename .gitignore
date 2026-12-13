@@ -1,11 +1,11 @@
-# Note personale: nu ajung pe GitHub.
+# Note si fisiere private: raman doar pe calculator
 CLAUDE.md
 .claude/
-programa_mate_M1.md
-surse/
+materiale/
 
+# Generate sau secrete
 node_modules/
-supabase/.temp/
-supabase/.branches/
-supabase/.env*
+aplicatie/supabase/.temp/
+aplicatie/supabase/.branches/
+aplicatie/supabase/snippets/
 .env*

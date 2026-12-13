@@ -66,5 +66,5 @@ export function ecranAsteptare(eu) {
 export function ecranNeconfigurat() {
   return h('div', { class: 'card intrare' },
     h('h1', null, 'xcience'),
-    h('p', null, 'Aplicația nu este încă legată la baza de date. Completează adresa și cheia publică în fișierul docs/js/config.js (pașii sunt în README).'));
+    h('p', null, 'Aplicația nu este încă legată la baza de date. Revino puțin mai târziu.'));
 }

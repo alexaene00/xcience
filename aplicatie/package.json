@@ -6,9 +6,9 @@
     "db:start": "supabase start",
     "db:stop": "supabase stop",
     "db:reset": "supabase db reset",
-    "conturi-test": "node tools/conturi_test.mjs",
-    "server": "node tools/server.mjs",
-    "test": "node --test tests/drepturi.test.mjs"
+    "conturi-test": "node unelte/conturi_test.mjs",
+    "server": "node unelte/server.mjs",
+    "test": "node --test teste/drepturi.test.mjs"
   },
   "devDependencies": {
     "@supabase/supabase-js": "^2.120.0",

@@ -2,7 +2,7 @@
 // Rulează doar pe Supabase local: npm test
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { clientAdmin, clientPublic, ok } from '../tools/local.mjs';
+import { clientAdmin, clientPublic, ok } from '../unelte/local.mjs';
 
 const TABELE = ['utilizatori', 'subiecte', 'pasi', 'notite', 'intrebari', 'progres'];
 const admin = clientAdmin();
