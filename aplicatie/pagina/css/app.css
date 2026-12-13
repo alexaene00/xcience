@@ -518,6 +518,8 @@ a.chemare .mergi { margin-left: auto; }
 
 .bogat { max-width: 90ch; }
 .bogat p { margin: 8px 0; overflow-wrap: anywhere; }
+/* fracțiile din rânduri alăturate să nu se atingă */
+.bogat li + li { margin-top: 7px; }
 .formula-bloc { overflow-x: auto; overflow-y: hidden; padding: 4px 0; }
 
 /* ------------------------------------------------ fereastră și mesaje */
