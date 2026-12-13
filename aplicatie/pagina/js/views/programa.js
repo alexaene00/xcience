@@ -43,12 +43,13 @@ export async function ecranPrograma() {
 
   const lista = h('div');
 
-  const semn = (s) => {
+  // Numărul lecției din clasa ei; culoarea spune unde s-a ajuns cu ea.
+  const semn = (s, nr) => {
     const l = lectia(s);
-    if (prof) return h('span', { class: l.total ? 'semn-rand plin' : 'semn-rand' }, icon(l.total ? 'carte' : 'creion'));
-    if (!deschise.has(s.id)) return h('span', { class: 'semn-rand', title: 'Închis' }, icon('lacat'));
-    const gata = l.total && l.gata === l.total;
-    return h('span', { class: gata ? 'semn-rand gata' : 'semn-rand plin' }, icon(gata ? 'bifat' : 'start'));
+    let fel = '';
+    if (prof) fel = l.total ? 'plin' : '';
+    else if (deschise.has(s.id)) fel = l.total && l.gata === l.total ? 'gata' : 'plin';
+    return h('span', { class: `semn-rand ordine ${fel}` }, nr);
   };
 
   const stareRand = (s) => {
@@ -73,6 +74,14 @@ export async function ecranPrograma() {
       && (!filtre.doarBac || s.bac.includes(filtre.profil))
       && (!cautat || faraDiacritice(`${s.titlu} ${s.domeniu} ${s.detalii}`).includes(cautat)));
 
+    // Numărătoarea ține de profil, nu de filtre: la căutare numerele rămân aceleași.
+    const numere = new Map();
+    const cate = {};
+    for (const s of subiecte.filter((x) => x.profiluri.includes(filtre.profil))) {
+      cate[s.clasa] = (cate[s.clasa] || 0) + 1;
+      numere.set(s.id, cate[s.clasa]);
+    }
+
     const grupe = new Map();
     for (const s of alese) {
       const cheie = `${s.clasa}|${s.domeniu}`;
@@ -89,16 +98,20 @@ export async function ecranPrograma() {
         domenii = h('div', { class: 'domenii' });
         noduri.push(h('h2', null, `Clasa ${CLASE[clasa]}`), domenii);
       }
+      const prima = numere.get(ale[0].id);
+      const ultima = numere.get(ale.at(-1).id);
       domenii.append(h('section', { class: 'card grup' },
-        h('h3', null, ale[0].domeniu, h('span', { class: 'numar' }, ale.length)),
+        h('h3', null, ale[0].domeniu,
+          h('span', { class: 'numar' }, prima === ultima ? `lecția ${prima}` : `lecțiile ${prima}–${ultima}`)),
         h('ul', { class: 'subiecte' }, ale.map((s) => {
           const laBac = s.bac.includes(filtre.profil);
           const inchis = !prof && !deschise.has(s.id);
           return h('li', null, h('a', { href: `#/subiect/${s.id}`, class: inchis ? 'inchis' : '' },
-            semn(s),
+            semn(s, numere.get(s.id)),
             h('span', { class: 'titlu' }, s.titlu),
             h('span', { class: 'etichete' },
               stareRand(s),
+              inchis && h('span', { class: 'incuiat', title: 'Închis' }, icon('lacat')),
               h('span', { class: laBac ? 'eticheta bac' : 'eticheta' }, laBac ? 'BAC' : 'la școală')),
             icon('inainte')));
         }))));
@@ -136,6 +149,7 @@ export async function ecranPrograma() {
         h('label', { class: 'intrerupator' },
           h('input', { type: 'checkbox', checked: filtre.doarBac, onchange: (ev) => { filtre.doarBac = ev.target.checked; deseneaza(); } }),
           'Doar la bac'))),
+    h('p', { class: 'discret' }, 'Numerele arată ordinea în care se fac lecțiile, în fiecare clasă.'),
     lista,
     h('p', { class: 'nota' },
       'Programa de bacalaureat 2027. Elevii care sunt în clasa a IX-a în 2026-2027 învață după programa nouă și dau bacul pe ea în 2030.'));
