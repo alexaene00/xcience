@@ -6,6 +6,7 @@ import { ecranPrograma } from './views/programa.js';
 import { ecranSubiect } from './views/subiect.js';
 import { ecranIntrebari } from './views/intrebari.js';
 import { ecranElevi } from './views/elevi.js';
+import { ecranTeme } from './views/teme.js';
 import { ecranCont } from './views/cont.js';
 import { puneFiligran } from './filigran.js';
 
@@ -53,7 +54,7 @@ function afiseaza(nod) {
 export async function navigheaza() {
   if (!stare.eu || stare.eu.stare !== 'aprobat') return;
   const cerere = ++numarCerere;
-  const [ruta = '', id] = location.hash.replace(/^#\/?/, '').split('/');
+  const [ruta = '', id, caiet] = location.hash.replace(/^#\/?/, '').split('/');
   for (const a of antet.querySelectorAll('a[data-ruta]')) {
     const activ = a.dataset.ruta === (ruta === 'subiect' ? '' : ruta);
     a.classList.toggle('activ', activ);
@@ -64,7 +65,8 @@ export async function navigheaza() {
   puneFiligran(!esteProfesor() && (ruta === 'subiect' || ruta === 'intrebari') ? stare.eu : null);
   try {
     let nod;
-    if (ruta === 'subiect' && id) nod = await ecranSubiect(id);
+    if (ruta === 'subiect' && id) nod = await ecranSubiect(id, caiet);
+    else if (ruta === 'teme') nod = await ecranTeme();
     else if (ruta === 'intrebari') nod = await ecranIntrebari();
     else if (ruta === 'elevi' && esteProfesor()) nod = await ecranElevi();
     else if (ruta === 'cont') nod = ecranCont();
@@ -97,6 +99,7 @@ function deseneazaAntet() {
     h('a', { class: 'logo', href: '#/' }, logo()),
     h('nav', { 'aria-label': 'Meniu' },
       link('', icon('carte'), 'Programa'),
+      link('teme', icon('teme'), 'Teme', 'n-teme'),
       link('intrebari', icon('chat'), 'Întrebări', 'n-intrebari'),
       esteProfesor() && link('elevi', icon('elevi'), 'Elevi', 'n-elevi'),
       cont));
@@ -111,22 +114,28 @@ function insigna(id, numar) {
   el.hidden = !numar;
 }
 
-// Profesor: întrebări fără răspuns și conturi de aprobat. Elev: răspunsuri necitite.
+// Profesor: întrebări fără răspuns, teme de corectat, conturi de aprobat.
+// Elev: răspunsuri necitite și teme de făcut.
 export async function verifica() {
   if (!stare.eu || stare.eu.stare !== 'aprobat') return;
   try {
-    const intrebari = await api.intrebari();
+    const [intrebari, teme] = await Promise.all([api.intrebari(), api.teme()]);
     if (esteProfesor()) {
       const noi = intrebari.filter((i) => !i.raspuns);
       const elevi = await api.elevi();
+      const deCorectat = teme.filter((t) => !t.verdict).length;
       insigna('n-intrebari', noi.length);
+      insigna('n-teme', deCorectat);
       insigna('n-elevi', elevi.filter((e) => e.stare === 'asteptare').length);
-      document.title = noi.length ? `(${noi.length}) xcience` : 'xcience';
+      document.title = noi.length + deCorectat ? `(${noi.length + deCorectat}) xcience` : 'xcience';
       if (cunoscute) for (const i of noi.filter((x) => !cunoscute.has(x.id))) anunta(i);
       cunoscute = new Set(intrebari.map((i) => i.id));
     } else {
       const necitite = intrebari.filter((i) => i.raspuns && !i.citit_de_elev).length;
       insigna('n-intrebari', necitite);
+      const facute = new Set(teme.filter((t) => t.verdict !== 'refacut').map((t) => t.pas_id));
+      const pasi = await api.toatePasii();
+      insigna('n-teme', pasi.filter((p) => p.caiet === 'tema' && p.publicat && !facute.has(p.id)).length);
       document.title = necitite ? `(${necitite}) xcience` : 'xcience';
     }
   } catch (e) {

@@ -52,6 +52,7 @@ const PICTOGRAME = {
   cos: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5',
   iesire: 'M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10',
   ceas: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2',
+  teme: 'M9 3h6v4H9zM9 5H5v16h14V5h-4M8.5 14l2.5 2.5 4.5-4.5',
 };
 
 export function icon(nume) {
@@ -198,6 +199,7 @@ export function actiune(fn) {
 }
 
 // Fereastră peste pagină. "salveaza" rulează la butonul principal; dacă reușește, se închide.
+// Cu ok = null fereastra e doar de citit.
 export function fereastra({ titlu, corp, ok = 'Salvează', nota, salveaza }) {
   const el = h('dialog', { class: 'fereastra' });
   const inchide = () => { el.close(); el.remove(); };
@@ -211,8 +213,8 @@ export function fereastra({ titlu, corp, ok = 'Salvează', nota, salveaza }) {
     h('div', { class: 'fereastra-corp' }, corp),
     h('div', { class: 'fereastra-subsol' },
       nota,
-      h('button', { type: 'button', class: 'secundar', onclick: inchide }, 'Renunță'),
-      h('button', { type: 'submit' }, ok))));
+      h('button', { type: 'button', class: 'secundar', autofocus: !ok, onclick: inchide }, ok ? 'Renunță' : 'Închide'),
+      ok && h('button', { type: 'submit' }, ok))));
   el.addEventListener('cancel', () => el.remove());
   document.body.append(el);
   el.showModal();

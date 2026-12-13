@@ -45,17 +45,18 @@ export const api = {
          : sb.from('subiecte').insert(s).select().single()),
   stergeSubiect: (id) => q(sb.from('subiecte').delete().eq('id', id)),
 
-  toatePasii: () => q(sb.from('pasi').select('id, subiect_id, publicat')),
+  toatePasii: () => q(sb.from('pasi').select('id, subiect_id, publicat, caiet')),
   pasi: (subiectId) => q(sb.from('pasi').select('*').eq('subiect_id', subiectId).order('pozitie').order('id')),
   salveazaPas: ({ id, ...p }) =>
-    q(id ? sb.from('pasi').update(p).eq('id', id) : sb.from('pasi').insert(p)),
+    q(id ? sb.from('pasi').update(p).eq('id', id).select('id').single()
+         : sb.from('pasi').insert(p).select('id').single()),
   stergePas: (id) => q(sb.from('pasi').delete().eq('id', id)),
   // Aprobă (publicat = true) sau retrage în ciornă toți pașii unui subiect.
   publicaLectia: (subiectId, publicat) => q(sb.from('pasi').update({ publicat }).eq('subiect_id', subiectId)),
 
   // Ce subiecte sunt deschise fiecărui elev.
   acces: (elevId) => q(sb.from('acces').select('subiect_id').eq('elev_id', elevId)),
-  toatAccesul: () => q(sb.from('acces').select('elev_id')),
+  toatAccesul: () => q(sb.from('acces').select('*')),
   accesSubiect: (subiectId) => q(sb.from('acces').select('elev_id').eq('subiect_id', subiectId)),
   deschide: (elevId, subiectIds) => q(sb.from('acces').upsert(
     subiectIds.map((subiect_id) => ({ elev_id: elevId, subiect_id })),
@@ -67,10 +68,24 @@ export const api = {
     q(id ? sb.from('notite').update(n).eq('id', id) : sb.from('notite').insert(n)),
   stergeNotita: (id) => q(sb.from('notite').delete().eq('id', id)),
 
-  progres: (elevId) => q(sb.from('progres').select('pas_id').eq('elev_id', elevId)),
-  toatProgresul: () => q(sb.from('progres').select('elev_id')),
-  bifeaza: (pasId) => q(sb.from('progres').insert({ pas_id: pasId })),
-  debifeaza: (elevId, pasIds) => q(sb.from('progres').delete().eq('elev_id', elevId).in('pas_id', pasIds)),
+  progres: (elevId) => q(sb.from('progres').select('*').eq('elev_id', elevId)),
+  toatProgresul: () => q(sb.from('progres').select('*')),
+  // singur: doar la exercițiile din clasă (scos fără ajutor sau nu).
+  bifeaza: (pasId, singur) => q(sb.from('progres').insert(singur === undefined ? { pas_id: pasId } : { pas_id: pasId, singur })),
+
+  // Temele: elevul primește doar ale lui, profesorul pe toate, în ordinea în care au venit.
+  teme: () => q(sb.from('teme').select('*').order('trimis_la')),
+  trimiteTema: (pasId, raspuns) => q(sb.from('teme').insert({ pas_id: pasId, raspuns })),
+  refaTema: (elevId, pasId, raspuns) =>
+    q(sb.from('teme').update({ raspuns }).eq('elev_id', elevId).eq('pas_id', pasId)),
+  corecteazaTema: (elevId, pasId, verdict, comentariu = '') =>
+    q(sb.from('teme').update({ verdict, comentariu }).eq('elev_id', elevId).eq('pas_id', pasId)),
+  // Enunțurile tuturor temelor pe care le poate vedea cel autentificat.
+  pasiTeme: () => q(sb.from('pasi').select('*').eq('caiet', 'tema').order('pozitie').order('id')),
+  rezolvariTeme: (pasIds) => q(sb.from('rezolvari_teme').select('*').in('pas_id', pasIds)),
+  salveazaRezolvareTema: (pasId, text) =>
+    q(text ? sb.from('rezolvari_teme').upsert({ pas_id: pasId, text }, { onConflict: 'pas_id' })
+           : sb.from('rezolvari_teme').delete().eq('pas_id', pasId)),
 
   intrebari({ subiectId } = {}) {
     let cerere = sb.from('intrebari')

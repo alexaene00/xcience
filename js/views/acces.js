@@ -57,7 +57,7 @@ export async function alegeAccesul(elev) {
     corp: [
       h('p', { class: 'discret' },
         elev.profil ? `Subiectele de la profilul ${PROFILURI_SCURT[elev.profil]}. ` : '',
-        'Elevul vede pașii publicați doar la ce bifezi aici.'),
+        'Elevul vede pașii și temele publicate doar la ce bifezi aici.'),
       corp,
     ],
     nota: numar,
