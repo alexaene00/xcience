@@ -3,8 +3,8 @@
 
 // Baza de date online: aceeași pentru pagina publicată și pentru cea de pe calculator.
 const online = {
-  url: '',
-  cheie: '',
+  url: 'https://jdggkyjlnxoetijvgvvp.supabase.co',
+  cheie: 'sb_publishable_cllBJVWG04nNeO-CtBSC6g_8ocL1Tfh',
 };
 
 // Baza de probă din Docker, doar pentru dezvoltare: http://127.0.0.1:8080/?baza=proba

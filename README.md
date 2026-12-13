@@ -18,3 +18,6 @@ Pagina de pe calculator folosește aceeași bază de date ca pagina publicată, 
 | `PORNESTE.bat` | pornește aplicația |
 | `aplicatie/` | codul aplicației; detaliile tehnice sunt în [aplicatie/README.md](aplicatie/README.md) |
 | `materiale/` | programele de matematică (rămân doar pe calculator, nu se urcă pe GitHub) |
+| `privat/` | parolele, de exemplu cea a bazei de date (`privat/parole.txt`, nu se urcă pe GitHub) |
+
+Proiectul din Supabase se numește `xcience`. Parolele nu se scriu în fișierul ăsta, pentru că e public.
