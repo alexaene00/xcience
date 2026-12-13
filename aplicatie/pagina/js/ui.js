@@ -121,14 +121,29 @@ export function gol(pictograma, titlu, text, ...actiuni) {
 
 // ---------------------------------------------------------------- text cu formule
 
-// Acceptă: paragrafe, liste cu "- " sau "1. ", **îngroșat**, $formulă$ și $$formulă$$.
+// O casetă colorată: rândurile încep cu "> ", primul e titlul, cu culoarea în față: "> [verde] Titlu".
+function caseta(linii) {
+  const [cap, ...rest] = linii.map((l) => l.replace(/^\s*>\s?/, ''));
+  const [, culoare = 'violet', titlu] = cap.match(/^(?:\[(verde|albastru|portocaliu|rosu|violet)\]\s*)?(.*)$/);
+  return h('div', { class: `caseta ${culoare}` },
+    h('h5', null, inLinie(titlu)), rest.map((l) => h('div', null, inLinie(l))));
+}
+
+// Acceptă: paragrafe, liste cu "- " sau "1. ", casete cu "> ", **îngroșat**, $formulă$ și $$formulă$$.
 export function textBogat(sursa) {
   const radacina = h('div', { class: 'bogat' });
+  let grup = null; // casetele vecine stau una lângă alta
   for (const bloc of String(sursa || '').replace(/\r\n/g, '\n').split(/\n\s*\n/)) {
     if (!bloc.trim()) continue;
     const linii = bloc.split('\n');
     const marcat = /^\s*-\s+/;
     const numerotat = /^\s*\d+[.)]\s+/;
+    if (linii.every((l) => /^\s*>/.test(l))) {
+      if (!grup) radacina.append(grup = h('div', { class: 'casete' }));
+      grup.append(caseta(linii));
+      continue;
+    }
+    grup = null;
     // un rând întreg îngroșat (eventual cu o precizare după el) e titlul unui grup
     if (linii.length === 1 && /^\*\*[^*]+\*\*[^.!?]*$/.test(bloc.trim())) {
       radacina.append(h('h4', { class: 'grup' }, inLinie(bloc.trim().replaceAll('**', ''))));
@@ -260,7 +275,7 @@ export function formular({ titlu, campuri, ok, nota, salveaza }) {
     control.addEventListener('input', arata);
     arata();
     return h('div', null, eticheta,
-      h('small', null, 'Formule între $…$ sau $$…$$, **îngroșat**, liste cu „- ”. Mai jos vezi cum arată:'), vedere);
+      h('small', null, 'Formule între $…$ sau $$…$$, **îngroșat**, liste cu „- ”, casete colorate cu „> [verde] Titlu” și apoi „> text”. Mai jos vezi cum arată:'), vedere);
   });
 
   fereastra({ titlu, corp, ok, nota, salveaza: () => salveaza(Object.fromEntries(citiri.map((f) => f()))) });
