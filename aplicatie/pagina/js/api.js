@@ -53,7 +53,7 @@ export const api = {
     await api.publicaAplicatia(subiectId, publicat);
   },
 
-  // „La ce folosește”: un text pe lecție; null dacă nu e scris sau nu ai voie să-l vezi.
+  // „Curiozități”: un text pe lecție; null dacă nu e scris sau nu ai voie să-l vezi.
   aplicatie: (subiectId) => q(sb.from('aplicatii').select('*').eq('subiect_id', subiectId).maybeSingle()),
   salveazaAplicatie: (subiectId, text) =>
     q(sb.from('aplicatii').upsert({ subiect_id: subiectId, text }, { onConflict: 'subiect_id' })),

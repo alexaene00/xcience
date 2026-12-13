@@ -6,8 +6,8 @@ import { cartonasIntrebare } from './intrebari.js';
 import { temaElev, rezolvare } from './teme.js';
 import { CAIETE } from '../statistici.js';
 
-// Filele unei lecții: cele trei caiete și, la urmă, „La ce folosește”.
-const FILE = { ...CAIETE, folos: 'La ce folosește' };
+// Filele unei lecții: cele trei caiete și, la urmă, „Curiozități”.
+const FILE = { ...CAIETE, folos: 'Curiozități' };
 
 export async function ecranSubiect(id, caietCerut) {
   const prof = esteProfesor();
@@ -118,7 +118,7 @@ function lectieElev(s, pasi, aplicatie, progres, teme, solutii, intrebare, caiet
     tema: dinCaiet.tema.filter(temaGata).length,
   };
   // Fără alegere în adresă: primul caiet în care mai e ceva de făcut.
-  // O lecție care are doar „La ce folosește” se deschide pe fila aceea.
+  // O lecție care are doar „Curiozități” se deschide pe fila aceea.
   const exista = caietCerut === 'folos' ? Boolean(aplicatie) : Object.hasOwn(CAIETE, caietCerut ?? '');
   const curent = exista ? caietCerut
     : !pasi.length ? 'folos'
@@ -192,7 +192,7 @@ function stareLectie(s, pasi, aplicatie, cati) {
     : cati === 1 ? '1 elev are subiectul deschis.' : `${cati} elevi au subiectul deschis.`;
   const titlu = !ciorne ? 'Lecția e aprobată'
     : ciorne === parti.length ? 'Lecția e ciornă: elevii nu o văd'
-      : folosCiorna && ciorne === 1 ? '„La ce folosește” e ciornă: elevii nu o văd'
+      : folosCiorna && ciorne === 1 ? 'Fila „Curiozități” e ciornă: elevii nu o văd'
         : folosCiorna ? `${ciorne} părți sunt ciornă: elevii nu le văd`
           : ciorne === 1 ? 'Un pas e ciornă: elevii nu îl văd' : `${ciorne} pași sunt ciornă: elevii nu îi văd`;
   const schimba = (publicat, intrebare) => actiune(async () => {
@@ -220,7 +220,7 @@ const NOU = { teorie: 'Pas nou de teorie', clasa: 'Exercițiu nou', tema: 'Temă
 function folosProfesor(s, aplicatie) {
   const public_ = Boolean(aplicatie?.publicat);
   const editeaza = () => formular({
-    titlu: 'La ce folosește',
+    titlu: 'Curiozități',
     campuri: [{
       nume: 'text', eticheta: 'Unde se folosește în viața reală', tip: 'formule',
       randuri: 12, necesar: true, valoare: aplicatie?.text, maxim: 8000,
@@ -239,7 +239,7 @@ function folosProfesor(s, aplicatie) {
   if (!aplicatie) {
     return h('div', null,
       h('p', { class: 'discret' }, 'Aici vine unde se folosește lecția în viața reală. Elevii văd fila abia după ce aprobi textul.'),
-      h('button', { onclick: editeaza }, icon('plus'), 'Scrie la ce folosește'));
+      h('button', { onclick: editeaza }, icon('plus'), 'Scrie textul'));
   }
   return h('div', { class: public_ ? 'card' : 'card nepublicat' },
     semnStare(public_),
@@ -253,7 +253,7 @@ function folosProfesor(s, aplicatie) {
       h('button', {
         class: 'pericol',
         onclick: actiune(async () => {
-          if (!confirm('Ștergi textul „La ce folosește” de la lecția asta?')) return;
+          if (!confirm('Ștergi textul „Curiozități” de la lecția asta?')) return;
           await api.stergeAplicatie(s.id);
           await reimprospateaza();
         }),
