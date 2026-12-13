@@ -6,8 +6,8 @@ import { cartonasIntrebare } from './intrebari.js';
 import { temaElev, rezolvare } from './teme.js';
 import { CAIETE } from '../statistici.js';
 
-// Filele unei lecții: „La ce folosește” și apoi cele trei caiete.
-const FILE = { folos: 'La ce folosește', ...CAIETE };
+// Filele unei lecții: cele trei caiete și, la urmă, „La ce folosește”.
+const FILE = { ...CAIETE, folos: 'La ce folosește' };
 
 export async function ecranSubiect(id, caietCerut) {
   const prof = esteProfesor();
@@ -117,26 +117,25 @@ function lectieElev(s, pasi, aplicatie, progres, teme, solutii, intrebare, caiet
     clasa: dinCaiet.clasa.filter((p) => bifate.has(p.id)).length,
     tema: dinCaiet.tema.filter(temaGata).length,
   };
-  // Fără alegere în adresă: la o lecție neîncepută întâi „La ce folosește”,
-  // apoi primul caiet în care mai e ceva de făcut.
-  const inceputa = pasi.some((p) => bifate.has(p.id) || lucrari.has(p.id));
+  // Fără alegere în adresă: primul caiet în care mai e ceva de făcut.
+  // O lecție care are doar „La ce folosește” se deschide pe fila aceea.
   const exista = caietCerut === 'folos' ? Boolean(aplicatie) : Object.hasOwn(CAIETE, caietCerut ?? '');
   const curent = exista ? caietCerut
-    : aplicatie && !inceputa ? 'folos'
+    : !pasi.length ? 'folos'
       : Object.keys(CAIETE).find((c) => gata[c] < dinCaiet[c].length) ?? 'teorie';
 
   return h('section', null,
     caiete(s, curent, {
-      // Elevul primește fila abia după ce textul e aprobat.
-      ...(aplicatie && { folos: folosElev(aplicatie, intrebare) }),
       teorie: caietPeRand('teorie', dinCaiet.teorie, bifate, intrebare),
       clasa: caietPeRand('clasa', dinCaiet.clasa, bifate, intrebare),
       tema: dinCaiet.tema.length
         ? h('div', null, dinCaiet.tema.map((p) => temaElev(p, lucrari.get(p.id), solutii.get(p.id), () => intrebare.despre(p.id), legaturi)))
         : h('div', { class: 'card' }, gol('teme', 'Nicio temă la lecția asta', null)),
+      // Elevul primește fila abia după ce textul e aprobat.
+      ...(aplicatie && { folos: folosElev(aplicatie, intrebare) }),
     }, {
-      folos: 'de ce învăț asta',
       ...Object.fromEntries(Object.keys(CAIETE).map((c) => [c, dinCaiet[c].length ? `${gata[c]} din ${dinCaiet[c].length}` : '–'])),
+      folos: 'de ce învăț asta',
     }));
 }
 
@@ -335,8 +334,8 @@ function lectieProfesor(s, pasi, aplicatie, cati, solutii, caietCerut) {
   return h('section', null,
     stareLectie(s, pasi, aplicatie, cati),
     caiete(s, Object.hasOwn(FILE, caietCerut ?? '') ? caietCerut : 'teorie', {
-      folos: folosProfesor(s, aplicatie),
       ...Object.fromEntries(Object.keys(CAIETE).map((c) => [c, panou(c)])),
+      folos: folosProfesor(s, aplicatie),
     }, {
       folos: !aplicatie ? 'nescris' : aplicatie.publicat ? 'public' : 'ciornă',
       ...Object.fromEntries(Object.keys(CAIETE).map((c) => {
