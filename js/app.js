@@ -8,6 +8,7 @@ import { ecranIntrebari } from './views/intrebari.js';
 import { ecranElevi } from './views/elevi.js';
 import { ecranTeme } from './views/teme.js';
 import { ecranCont } from './views/cont.js';
+import { ecranManuale } from './views/manuale.js';
 import { puneFiligran } from './filigran.js';
 
 const antet = document.getElementById('antet');
@@ -69,6 +70,7 @@ export async function navigheaza() {
     else if (ruta === 'teme') nod = await ecranTeme();
     else if (ruta === 'intrebari') nod = await ecranIntrebari();
     else if (ruta === 'elevi' && esteProfesor()) nod = await ecranElevi();
+    else if (ruta === 'manuale' && esteProfesor()) nod = ecranManuale();
     else if (ruta === 'cont') nod = ecranCont();
     else nod = await ecranPrograma();
     // Dacă între timp utilizatorul a mers în altă parte, nu mai desenăm.
@@ -102,6 +104,7 @@ function deseneazaAntet() {
       link('teme', icon('teme'), 'Teme', 'n-teme'),
       link('intrebari', icon('chat'), 'Întrebări', 'n-intrebari'),
       esteProfesor() && link('elevi', icon('elevi'), 'Elevi', 'n-elevi'),
+      esteProfesor() && link('manuale', icon('manuale'), 'Manuale'),
       cont));
   antet.hidden = false;
   document.body.classList.add('in-aplicatie');
