@@ -50,10 +50,13 @@ export const api = {
   salveazaPas: ({ id, ...p }) =>
     q(id ? sb.from('pasi').update(p).eq('id', id) : sb.from('pasi').insert(p)),
   stergePas: (id) => q(sb.from('pasi').delete().eq('id', id)),
+  // Aprobă (publicat = true) sau retrage în ciornă toți pașii unui subiect.
+  publicaLectia: (subiectId, publicat) => q(sb.from('pasi').update({ publicat }).eq('subiect_id', subiectId)),
 
   // Ce subiecte sunt deschise fiecărui elev.
   acces: (elevId) => q(sb.from('acces').select('subiect_id').eq('elev_id', elevId)),
   toatAccesul: () => q(sb.from('acces').select('elev_id')),
+  accesSubiect: (subiectId) => q(sb.from('acces').select('elev_id').eq('subiect_id', subiectId)),
   deschide: (elevId, subiectIds) => q(sb.from('acces').upsert(
     subiectIds.map((subiect_id) => ({ elev_id: elevId, subiect_id })),
     { onConflict: 'elev_id,subiect_id', ignoreDuplicates: true })),

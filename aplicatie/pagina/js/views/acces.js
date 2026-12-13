@@ -7,6 +7,7 @@ export async function alegeAccesul(elev) {
   const [subiecte, acces, pasi] = await Promise.all([api.subiecte(), api.acces(elev.id), api.toatePasii()]);
   const inainte = new Set(acces.map((a) => a.subiect_id));
   const cuLectie = new Set(pasi.filter((p) => p.publicat).map((p) => p.subiect_id));
+  const cuCiorne = new Set(pasi.filter((p) => !p.publicat).map((p) => p.subiect_id));
   const casute = new Map(); // id subiect -> căsuța lui
   const totaluri = []; // bifele „tot capitolul”
 
@@ -38,7 +39,8 @@ export async function alegeAccesul(elev) {
           casute.set(s.id, casuta);
           ale.push(casuta);
           return h('label', { class: 'bifa rand' }, casuta, h('span', null, s.titlu),
-            cuLectie.has(s.id) && h('span', { class: 'eticheta accent' }, 'lecție'));
+            cuLectie.has(s.id) && h('span', { class: 'eticheta accent' }, 'lecție'),
+            cuCiorne.has(s.id) && h('span', { class: 'eticheta ciorna' }, 'ciornă'));
         });
         const tot = h('input', {
           type: 'checkbox',

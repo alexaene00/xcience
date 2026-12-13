@@ -4,6 +4,7 @@ Matematică de liceu pas cu pas, pentru elevi care au cont aprobat de profesor.
 
 - **Elevul** vede programa de bac (mate-info, științele naturii, tehnologic), parcurge pas cu pas lecțiile care i-au fost deschise și pune întrebări.
 - **Profesorul** modifică subiectele și lecțiile, scrie notițe (doar pentru sine, pentru toți sau pentru un elev), aprobă conturi, alege ce vede fiecare elev și răspunde la întrebări.
+- Orice pas nou e **ciornă** (portocaliu) și nu se vede la elevi până nu apeși **Aprobă**. Un pas aprobat e **public** (verde) pentru elevii cărora le-ai deschis subiectul, iar ce modifici la el se vede imediat.
 
 ## Pornire pe calculator
 
