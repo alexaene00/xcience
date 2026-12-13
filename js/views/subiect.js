@@ -1,6 +1,6 @@
 // Pagina unui subiect: lecția pas cu pas, notițele și întrebările.
 import { api } from '../api.js';
-import { h, actiune, formular, mesaj, textBogat, data, CLASE, PROFILURI, PROFILURI_SCURT } from '../ui.js';
+import { h, actiune, formular, mesaj, textBogat, data, icon, gol, baraProgres, CLASE, PROFILURI, PROFILURI_SCURT } from '../ui.js';
 import { stare, esteProfesor, reimprospateaza, verifica } from '../app.js';
 import { cartonasIntrebare } from './intrebari.js';
 
@@ -34,14 +34,16 @@ export function editeazaSubiect(s) {
 export async function ecranSubiect(id) {
   const prof = esteProfesor();
   const s = await api.subiect(id);
-  if (!s) return h('p', null, 'Subiectul nu există. ', h('a', { href: '#/' }, 'Înapoi la programă'));
-  const [pasi, notite, intrebari, progres, elevi] = await Promise.all([
+  if (!s) return gol('cauta', 'Subiectul nu există.', null, h('a', { href: '#/' }, 'Înapoi la programă'));
+  const [pasi, notite, intrebari, progres, elevi, acces] = await Promise.all([
     api.pasi(id),
     api.notite(id),
     api.intrebari({ subiectId: id }),
     prof ? [] : api.progres(stare.eu.id),
     prof ? api.elevi() : [],
+    prof ? [] : api.acces(stare.eu.id),
   ]);
+  const deschis = prof || acces.some((a) => a.subiect_id === s.id);
 
   // Elevul a deschis pagina, deci a văzut răspunsurile.
   if (!prof && intrebari.some((i) => i.raspuns && !i.citit_de_elev)) {
@@ -51,24 +53,28 @@ export async function ecranSubiect(id) {
 
   const formularIntrebare = prof ? null : casetaIntrebare(s, pasi);
 
-  return h('article', null,
-    h('p', { class: 'traseu' }, h('a', { href: '#/' }, 'Programa'), ` › Clasa ${CLASE[s.clasa]} › ${s.domeniu}`),
-    h('h1', null, s.titlu),
-    h('p', { class: 'etichete' }, s.profiluri.map((p) =>
-      h('span', { class: s.bac.includes(p) ? 'eticheta bac' : 'eticheta' },
-        `${PROFILURI_SCURT[p]}: ${s.bac.includes(p) ? 'intră la bac' : 'doar la școală'}`))),
-    s.detalii && textBogat(s.detalii),
-    prof && h('div', { class: 'butoane' },
-      h('button', { class: 'secundar', onclick: () => editeazaSubiect(s) }, 'Modifică subiectul'),
-      h('button', {
-        class: 'pericol',
-        onclick: actiune(async () => {
-          if (!confirm(`Ștergi „${s.titlu}” cu tot cu pași, notițe și întrebări?`)) return;
-          await api.stergeSubiect(s.id);
-          location.hash = '#/';
-        }),
-      }, 'Șterge')),
-    prof ? lectieProfesor(s, pasi) : lectieElev(pasi, new Set(progres.map((p) => p.pas_id)), formularIntrebare),
+  return h('article', { class: 'pagina-subiect' },
+    h('a', { class: 'inapoi', href: '#/' }, icon('inapoi'), 'Programa'),
+    h('header', { class: 'card cap-subiect' },
+      h('p', { class: 'traseu' }, `Clasa ${CLASE[s.clasa]} · ${s.domeniu}`),
+      h('h1', null, s.titlu),
+      h('p', { class: 'etichete' }, s.profiluri.map((p) =>
+        h('span', { class: s.bac.includes(p) ? 'eticheta bac' : 'eticheta' },
+          `${PROFILURI_SCURT[p]}: ${s.bac.includes(p) ? 'intră la bac' : 'doar la școală'}`))),
+      s.detalii && textBogat(s.detalii),
+      prof && h('div', { class: 'butoane' },
+        h('button', { class: 'secundar', onclick: () => editeazaSubiect(s) }, icon('creion'), 'Modifică subiectul'),
+        h('button', {
+          class: 'pericol',
+          onclick: actiune(async () => {
+            if (!confirm(`Ștergi „${s.titlu}” cu tot cu pași, notițe și întrebări?`)) return;
+            await api.stergeSubiect(s.id);
+            location.hash = '#/';
+          }),
+        }, icon('cos'), 'Șterge'))),
+    prof ? lectieProfesor(s, pasi)
+      : deschis ? lectieElev(pasi, new Set(progres.map((p) => p.pas_id)), formularIntrebare)
+        : lectieInchisa(formularIntrebare),
     sectiuneNotite(s, notite, elevi),
     h('section', null,
       h('h2', null, 'Întrebări'),
@@ -80,41 +86,55 @@ export async function ecranSubiect(id) {
 
 // ---------------------------------------------------------------- lecția, pentru elev
 
+function lectieInchisa(intrebare) {
+  return h('section', { class: 'card' },
+    gol('lacat', 'Lecția nu îți e deschisă încă', 'Profesorul îți deschide lecțiile pe rând.',
+      h('button', { class: 'secundar', onclick: () => intrebare.despre('') }, icon('chat'), 'Întreabă profesorul')));
+}
+
 function lectieElev(pasi, facute, intrebare) {
   if (!pasi.length) {
-    return h('section', null, h('h2', null, 'Lecția'),
-      h('p', { class: 'discret' }, 'Lecția pentru acest subiect nu este gata încă.'));
+    return h('section', { class: 'card' }, gol('ceas', 'Lecția nu este gata încă', 'Revino curând.'));
   }
   // Se văd pașii terminați și următorul. Restul apar pe rând.
   const primulNefacut = pasi.findIndex((p) => !facute.has(p.id));
   const vizibili = primulNefacut === -1 ? pasi : pasi.slice(0, primulNefacut + 1);
+  const gata = pasi.filter((p) => facute.has(p.id)).length;
 
   return h('section', null,
-    h('h2', null, 'Lecția, pas cu pas'),
-    h('progress', { max: pasi.length, value: pasi.filter((p) => facute.has(p.id)).length, 'aria-label': 'Progres' }),
-    vizibili.map((p) => {
-      const facut = facute.has(p.id);
-      return h('div', { class: facut ? 'card pas facut' : 'card pas' },
-        h('h3', null, `${facut ? '✓' : ''} Pasul ${pasi.indexOf(p) + 1} din ${pasi.length}: ${p.titlu}`),
-        textBogat(p.continut),
-        rezolvare(p),
-        h('div', { class: 'butoane' },
-          !facut && h('button', {
-            onclick: actiune(async () => { await api.bifeaza(p.id); await reimprospateaza(); }),
-          }, 'Am înțeles, mai departe'),
-          h('button', { class: 'secundar', onclick: () => intrebare.despre(p.id) }, 'Întreabă despre acest pas')));
-    }),
+    h('div', { class: 'cap-lectie' },
+      h('h2', null, 'Lecția, pas cu pas'),
+      h('span', { class: 'discret' }, `${gata} din ${pasi.length}`)),
+    baraProgres(gata, pasi.length),
+    h('ol', { class: 'traseu-pasi' },
+      vizibili.map((p, i) => {
+        const facut = facute.has(p.id);
+        return h('li', { class: facut ? 'pas facut' : 'pas curent' },
+          h('span', { class: 'bulina' }, facut ? icon('bifat') : i + 1),
+          h('div', { class: 'card' },
+            h('h3', null, p.titlu),
+            textBogat(p.continut),
+            rezolvare(p),
+            h('div', { class: 'butoane' },
+              !facut && h('button', {
+                onclick: actiune(async () => { await api.bifeaza(p.id); await reimprospateaza(); }),
+              }, 'Am înțeles, mai departe', icon('inainte')),
+              h('button', { class: 'secundar', onclick: () => intrebare.despre(p.id) }, icon('chat'), 'Întreabă despre acest pas'))));
+      }),
+      pasi.slice(vizibili.length).map((p, i) => h('li', { class: 'pas urmeaza' },
+        h('span', { class: 'bulina' }, icon('lacat')),
+        h('p', null, `Pasul ${vizibili.length + i + 1} se deschide după cel de dinainte.`)))),
     primulNefacut === -1 && h('div', { class: 'card' },
-      h('p', null, 'Ai terminat lecția. Bravo!'),
-      h('button', {
-        class: 'secundar',
-        onclick: actiune(async () => { await api.debifeaza(stare.eu.id, pasi.map((p) => p.id)); await reimprospateaza(); }),
-      }, 'Reia de la început')));
+      gol('bifat', 'Ai terminat lecția. Bravo!', null,
+        h('button', {
+          class: 'secundar',
+          onclick: actiune(async () => { await api.debifeaza(stare.eu.id, pasi.map((p) => p.id)); await reimprospateaza(); }),
+        }, icon('reincarca'), 'Reia de la început'))));
 }
 
 function rezolvare(p) {
   if (!p.rezolvare) return null;
-  return h('details', null, h('summary', null, 'Arată rezolvarea'), textBogat(p.rezolvare));
+  return h('details', null, h('summary', null, icon('ochi'), 'Rezolvarea'), textBogat(p.rezolvare));
 }
 
 // ---------------------------------------------------------------- lecția, pentru profesor
@@ -126,7 +146,7 @@ function lectieProfesor(s, pasi) {
       { nume: 'titlu', eticheta: 'Titlul pasului', necesar: true, valoare: p.titlu, maxim: 200 },
       { nume: 'continut', eticheta: 'Explicația și exercițiul', tip: 'formule', randuri: 8, valoare: p.continut, maxim: 20000 },
       { nume: 'rezolvare', eticheta: 'Rezolvarea (ascunsă până o cere elevul)', tip: 'formule', randuri: 5, valoare: p.rezolvare, maxim: 20000 },
-      { nume: 'publicat', eticheta: 'Publicat (îl văd elevii)', tip: 'bifa', valoare: p.publicat },
+      { nume: 'publicat', eticheta: 'Publicat (îl văd elevii cărora le-ai deschis subiectul)', tip: 'bifa', valoare: p.publicat },
     ],
     salveaza: async (v) => {
       const pozitie = pasi.length ? Math.max(...pasi.map((x) => x.pozitie)) + 10 : 10;
@@ -145,27 +165,30 @@ function lectieProfesor(s, pasi) {
 
   return h('section', null,
     h('h2', null, 'Lecția, pas cu pas'),
-    pasi.map((p, i) => h('div', { class: p.publicat ? 'card pas' : 'card pas ciorna' },
-      h('h3', null, `Pasul ${i + 1}: ${p.titlu} `, !p.publicat && h('span', { class: 'eticheta' }, 'ciornă: elevii nu o văd')),
-      textBogat(p.continut),
-      rezolvare(p),
-      h('div', { class: 'butoane' },
-        h('button', { class: 'secundar', onclick: () => editeaza(p) }, 'Modifică'),
-        h('button', {
-          class: 'secundar',
-          onclick: actiune(async () => { await api.salveazaPas({ id: p.id, publicat: !p.publicat }); await reimprospateaza(); }),
-        }, p.publicat ? 'Ascunde' : 'Publică'),
-        i > 0 && h('button', { class: 'secundar', onclick: muta(i, -1), 'aria-label': 'Mută mai sus' }, '↑'),
-        i < pasi.length - 1 && h('button', { class: 'secundar', onclick: muta(i, 1), 'aria-label': 'Mută mai jos' }, '↓'),
-        h('button', {
-          class: 'pericol',
-          onclick: actiune(async () => {
-            if (!confirm(`Ștergi pasul „${p.titlu}”?`)) return;
-            await api.stergePas(p.id);
-            await reimprospateaza();
-          }),
-        }, 'Șterge')))),
-    h('button', { onclick: () => editeaza() }, '+ Pas nou'));
+    !pasi.length && h('p', { class: 'discret' }, 'Niciun pas încă.'),
+    h('ol', { class: 'traseu-pasi' }, pasi.map((p, i) => h('li', { class: p.publicat ? 'pas facut' : 'pas ciorna' },
+      h('span', { class: 'bulina' }, i + 1),
+      h('div', { class: 'card' },
+        h('h3', null, p.titlu, !p.publicat && h('span', { class: 'eticheta' }, 'ciornă: elevii nu o văd')),
+        textBogat(p.continut),
+        rezolvare(p),
+        h('div', { class: 'butoane' },
+          h('button', { class: 'secundar', onclick: () => editeaza(p) }, icon('creion'), 'Modifică'),
+          h('button', {
+            class: 'secundar',
+            onclick: actiune(async () => { await api.salveazaPas({ id: p.id, publicat: !p.publicat }); await reimprospateaza(); }),
+          }, p.publicat ? 'Ascunde' : 'Publică'),
+          i > 0 && h('button', { class: 'secundar numai-icon', onclick: muta(i, -1), 'aria-label': 'Mută mai sus' }, icon('sus')),
+          i < pasi.length - 1 && h('button', { class: 'secundar numai-icon', onclick: muta(i, 1), 'aria-label': 'Mută mai jos' }, icon('jos')),
+          h('button', {
+            class: 'pericol',
+            onclick: actiune(async () => {
+              if (!confirm(`Ștergi pasul „${p.titlu}”?`)) return;
+              await api.stergePas(p.id);
+              await reimprospateaza();
+            }),
+          }, icon('cos'), 'Șterge')))))),
+    h('button', { onclick: () => editeaza() }, icon('plus'), 'Pas nou'));
 }
 
 // ---------------------------------------------------------------- notițe
@@ -174,7 +197,7 @@ function sectiuneNotite(s, notite, elevi) {
   const prof = esteProfesor();
   if (!prof && !notite.length) return null;
   const nume = new Map(elevi.map((e) => [e.id, e.nume]));
-  const cine = (n) => ({ eu: 'doar eu', toti: 'toți elevii', unul: `doar ${nume.get(n.elev_id) ?? 'un elev'}` })[n.vizibil];
+  const cine = (n) => ({ eu: 'doar eu', toti: 'toți elevii cu subiectul deschis', unul: `doar ${nume.get(n.elev_id) ?? 'un elev'}` })[n.vizibil];
 
   const editeaza = (n = {}) => formular({
     titlu: n.id ? 'Modifică notița' : 'Notiță nouă',
@@ -183,7 +206,7 @@ function sectiuneNotite(s, notite, elevi) {
       {
         nume: 'catre', eticheta: 'Cine o vede', tip: 'select',
         valoare: n.vizibil === 'unul' ? n.elev_id : n.vizibil || 'eu',
-        optiuni: [['eu', 'Doar eu'], ['toti', 'Toți elevii'],
+        optiuni: [['eu', 'Doar eu'], ['toti', 'Toți elevii cu subiectul deschis'],
           ...elevi.filter((e) => e.stare === 'aprobat').map((e) => [e.id, `Doar ${e.nume}`])],
       },
     ],
@@ -203,10 +226,10 @@ function sectiuneNotite(s, notite, elevi) {
   return h('section', null,
     h('h2', null, prof ? 'Notițe' : 'Notițe de la profesor'),
     notite.map((n) => h('div', { class: `card notita ${n.vizibil}` },
-      prof && h('p', { class: 'discret' }, `Văzută de: ${cine(n)} · ${data(n.creat_la)}`),
+      prof && h('p', { class: 'discret meta' }, icon('notita'), `Văzută de: ${cine(n)} · ${data(n.creat_la)}`),
       textBogat(n.text),
       prof && h('div', { class: 'butoane' },
-        h('button', { class: 'secundar', onclick: () => editeaza(n) }, 'Modifică'),
+        h('button', { class: 'secundar', onclick: () => editeaza(n) }, icon('creion'), 'Modifică'),
         h('button', {
           class: 'pericol',
           onclick: actiune(async () => {
@@ -214,8 +237,8 @@ function sectiuneNotite(s, notite, elevi) {
             await api.stergeNotita(n.id);
             await reimprospateaza();
           }),
-        }, 'Șterge')))),
-    prof && h('button', { onclick: () => editeaza() }, '+ Notiță'));
+        }, icon('cos'), 'Șterge')))),
+    prof && h('button', { onclick: () => editeaza() }, icon('plus'), 'Notiță'));
 }
 
 // ---------------------------------------------------------------- întrebare nouă
@@ -239,14 +262,14 @@ function casetaIntrebare(s, pasi) {
     pasi.length ? h('label', null, 'La ce pas?', select) : null,
     h('label', null, 'Întrebarea ta', text),
     h('small', null, 'Poți scrie formule între semne de dolar, de exemplu $x^2$.'),
-    h('button', { type: 'submit' }, 'Trimite'));
+    h('div', { class: 'butoane' }, h('button', { type: 'submit' }, icon('chat'), 'Trimite')));
 
   return {
     el,
     despre(pasId) {
       select.value = pasId;
       el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      text.focus();
+      text.focus({ preventScroll: true });
     },
   };
 }
