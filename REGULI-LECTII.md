@@ -28,6 +28,7 @@ Reguli de urmat la orice lecție nouă sau modificată.
 - Definiții și teoreme corecte, cu toate condițiile lor.
 - Exprimare academică, clară.
 - Informații complete, după manuale.
+- **Teoria se ia din manual:** definiții, denumiri și figuri. Capitolul se caută în toate manualele din `materiale/`, și în cele de alte clase (intervalele sunt în Burtea de a XI-a). Dacă nu se găsește, se spune.
 - Fiecare idee stă lângă cele de care ține, fără salturi la altceva.
 
 ## Desene
@@ -35,6 +36,7 @@ Reguli de urmat la orice lecție nouă sau modificată.
 - Unde se spune „interpretare geometrică”, există și desenul.
 - Pe un desen de exemplu apar numere, nu litere generale amestecate cu numere.
 - Punctele se notează cu literă mare.
+- **Capetele unui interval se desenează pe axă cu paranteze**, ca în manual: [ ] dacă numărul aparține, ( ) dacă nu aparține. Nu cu punct plin și punct gol. La capetele axei se scrie −∞ și +∞.
 
 ## Publicare
 
