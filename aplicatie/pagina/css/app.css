@@ -346,8 +346,8 @@ progress::-moz-progress-bar { background: var(--accent); border-radius: 99px; }
 
 /* ------------------------------------------------ programa */
 
-.erou { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 12px; }
-.erou h1 { margin: 0; }
+.erou { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px; margin: 0 0 12px; }
+.erou h1 { margin: 4px 0 0; }
 .erou p { margin: 4px 0 0; color: var(--discret); }
 .erou .cifra { background: var(--card); border: 1px solid var(--linie); box-shadow: var(--umbra); }
 
