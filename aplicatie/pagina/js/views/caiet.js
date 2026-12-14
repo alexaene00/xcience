@@ -60,7 +60,7 @@ function unelte(titluNod, pasId, sectiune, rand, dupaSalvare) {
 // Pune butoanele la toate subtitlurile dintr-un text de lecție.
 export function cuInsemnari(nod, pasId, insemnari, dupaSalvare) {
   if (!insemnari) return nod;
-  for (const titlu of nod.querySelectorAll('h4.grup')) {
+  for (const titlu of nod.querySelectorAll('h4.grup, .caseta > h5')) {
     const sectiune = titlu.dataset.titlu;
     const rand = insemnari.find((x) => x.pas_id === pasId && x.sectiune === sectiune);
     unelte(titlu, pasId, sectiune, rand, dupaSalvare);
@@ -80,14 +80,17 @@ export async function ecranCaiet() {
   const card = (x) => {
     const p = pas.get(x.pas_id);
     const parte = p && sectiuni(p.continut).find((s) => s.titlu === x.sectiune);
+    const titlu = h('h4', { class: 'grup' }, inLinie(x.sectiune));
     const nod = h('div', { class: 'card insemnare' },
       p && h('p', { class: 'unde' },
         h('a', { href: `#/subiect/${p.subiect_id}/${p.caiet}` }, p.titlu)),
       h('div', { class: 'bogat' },
-        h('h4', { class: 'grup', 'data-titlu': x.sectiune }, inLinie(x.sectiune)),
+        titlu,
         parte ? textBogat(parte.sursa)
           : h('p', { class: 'discret' }, p ? 'Subtitlul s-a schimbat în lecție.' : 'Lecția nu mai e disponibilă.')));
-    return cuInsemnari(nod, x.pas_id, [x], reimprospateaza);
+    // În caiet, butoanele stau doar la subtitlul salvat.
+    unelte(titlu, x.pas_id, x.sectiune, x, reimprospateaza);
+    return nod;
   };
 
   // Pe subiecte, în ordinea din programă; în subiect, în ordinea din lecție.
