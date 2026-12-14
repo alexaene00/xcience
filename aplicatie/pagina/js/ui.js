@@ -1,5 +1,6 @@
 // Unelte mici pentru construit pagina. Textul scris de oameni ajunge în pagină
 // doar ca text (niciodată ca HTML), ca să nu poată rula cod.
+import { axa } from './desen.js';
 
 export function h(tag, props, ...copii) {
   const el = document.createElement(tag);
@@ -184,7 +185,8 @@ export function sectiuni(sursa) {
   return parti;
 }
 
-// Acceptă: paragrafe, liste cu "- " sau "1. ", casete cu "> ", **îngroșat**, $formulă$ și $$formulă$$.
+// Acceptă: paragrafe, liste cu "- " sau "1. ", casete cu "> ", desene cu "@ " (vezi desen.js),
+// **îngroșat**, $formulă$ și $$formulă$$.
 export function textBogat(sursa) {
   const radacina = h('div', { class: 'bogat' });
   let grup = null; // casetele vecine stau una lângă alta
@@ -201,7 +203,10 @@ export function textBogat(sursa) {
     }
     grup = null;
     const titlu = titluGrup(bloc);
-    if (titlu !== null) {
+    const desen = linii.every((l) => /^\s*@\s/.test(l)) ? axa(linii) : null;
+    if (desen) {
+      radacina.append(desen);
+    } else if (titlu !== null) {
       subtitlu = titlu;
       radacina.append(h('h4', { class: 'grup', 'data-titlu': titlu }, inLinie(titlu)));
     } else if (linii.every((l) => marcat.test(l))) {
@@ -332,7 +337,7 @@ export function formular({ titlu, campuri, ok, nota, salveaza }) {
     control.addEventListener('input', arata);
     arata();
     return h('div', null, eticheta,
-      h('small', null, 'Formule între $…$ sau $$…$$, **îngroșat**, liste cu „- ”, casete colorate cu „> [verde] Titlu” și apoi „> text”. Mai jos vezi cum arată:'), vedere);
+      h('small', null, 'Formule între $…$ sau $$…$$, **îngroșat**, liste cu „- ”, casete colorate cu „> [verde] Titlu” și apoi „> text”, desen pe axă cu „@ punct -3 A”, „@ distanta -3 0 text”, „@ interval [-1; 4)”. Mai jos vezi cum arată:'), vedere);
   });
 
   fereastra({ titlu, corp, ok, nota, salveaza: () => salveaza(Object.fromEntries(citiri.map((f) => f()))) });
