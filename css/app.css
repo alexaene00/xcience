@@ -134,6 +134,8 @@ main { max-width: 1640px; margin: 0 auto; padding: 16px 24px 56px; }
   #antet nav a .icon { font-size: 1.25rem; }
   #antet nav .insigna { margin-left: auto; }
   #antet nav a.link-cont { margin-top: auto; padding: 8px 10px; }
+  /* numele complet; dacă e lung, trece pe rândul următor */
+  #antet .link-cont .nume-link { min-width: 0; line-height: 1.25; overflow-wrap: anywhere; }
   body.in-aplicatie #mesaje { left: calc(var(--lat-meniu) + 16px); }
 }
 
