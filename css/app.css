@@ -599,6 +599,9 @@ a.chemare .mergi { margin-left: auto; }
   .caseta.cu-pasi > .formule, .caseta.cu-pasi > .exemple, .caseta.cu-pasi.fara-exemplu > .formule { grid-column: 1; }
   .caseta.cu-pasi > .exemple { padding: 6px 0 0; border-left: 0; border-top: 1px solid color-mix(in srgb, var(--c) 25%, transparent); }
 }
+.caseta.lat h5 { grid-row: 1 / span 2; }
+.caseta.lat > .formule, .caseta.lat > .exemple { grid-column: 2 / -1; }
+.caseta.lat > .exemple { padding: 6px 0 0; border-left: 0; border-top: 1px solid color-mix(in srgb, var(--c) 25%, transparent); }
 .caseta > .nota-mea { grid-column: 1 / -1; order: 1; padding: 4px 14px; }
 .formule > div, .exemple > div { padding: 3px 0; }
 /* steluța și creionul stau discret în colț, ca să nu încarce caseta */
@@ -613,6 +616,12 @@ a.chemare .mergi { margin-left: auto; }
   .caseta > .formule, .caseta > .exemple, .caseta.fara-exemplu > .formule { grid-column: 1; }
   .caseta > .exemple { padding: 6px 0 0; border-left: 0; border-top: 1px solid color-mix(in srgb, var(--c) 25%, transparent); }
   .caseta .unelte { top: 8px; transform: none; }
+  .caseta.lat h5 { grid-row: auto; }
+  .caseta.lat > .formule, .caseta.lat > .exemple { grid-column: 1; }
+}
+@container (max-width: 940px) {
+  .caseta.cu-pasi.lat h5 { grid-row: auto; }
+  .caseta.cu-pasi.lat > .formule, .caseta.cu-pasi.lat > .exemple { grid-column: 1; }
 }
 /* formula nu se rupe; pe ecran îngust se derulează în lateral */
 .caseta .formula { display: inline-block; max-width: 100%; overflow-x: auto; overflow-y: hidden; white-space: nowrap; vertical-align: middle; padding-right: 3px; }
