@@ -158,7 +158,11 @@ const esteCaseta = (linii) => linii.every((l) => /^\s*>/.test(l));
 // Titluri ca „De bază” se repetă, deci caseta se ține minte împreună cu grupul ei.
 const numeCaseta = (titlu, grup) => (grup ? `${grup} › ${titlu}` : titlu);
 
-const blocuri = (sursa) => String(sursa || '').replace(/\r\n/g, '\n').split(/\n\s*\n/);
+// Bucățile sunt despărțite de rânduri goale. Rândurile cu "@" fac o bucată aparte și fără ele.
+const blocuri = (sursa) => String(sursa || '').replace(/\r\n/g, '\n')
+  .replace(/^[ \t]*@[ \t].*(?:\n[ \t]*@[ \t].*)*$/gm, '\n$&\n')
+  .split(/\n\s*\n/)
+  .map((b) => b.replace(/^\n+|\n+$/g, ''));
 
 // Un rând întreg îngroșat (eventual cu o precizare după el) e titlul unui grup; altfel null.
 function titluGrup(bloc) {
