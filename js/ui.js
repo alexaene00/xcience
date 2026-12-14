@@ -257,8 +257,10 @@ export function inLinie(text) {
       if (capat && /\\dfrac|\)\(/.test(b) && /:\s*$/.test(bucati[i - 1] || '')) el.className += ' pe-rand';
       else if (capat && i === 1 && !bucati[0] && /^\$\s*(=|\\quad)/.test(b)) el.className += ' pe-rand sir';
       noduri.push(el);
-    } else if (b.startsWith('**') && b.endsWith('**') && b.length > 4) noduri.push(h('strong', null, inLinie(b.slice(2, -2))));
-    else {
+    } else if (b.startsWith('**') && b.endsWith('**') && b.length > 4) {
+      // Numărul unui pas („**1.**”) primește mai mult loc până la text.
+      noduri.push(h('strong', /^\*\*\d+\.\*\*$/.test(b) ? { class: 'nr' } : null, inLinie(b.slice(2, -2))));
+    } else {
       b.split('\n').forEach((linie, i) => {
         if (i) noduri.push(h('br'));
         noduri.push(document.createTextNode(linie));
