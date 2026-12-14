@@ -149,7 +149,9 @@ function caseta(linii, grup) {
   const i = dupaCalcul ? 1 : rest.findIndex((l) => l.startsWith('**Exemplu'));
   const [formule, exemple] = i < 0 ? [rest, []] : [rest.slice(0, i), rest.slice(i)];
   const coloana = (clasa, linii) => linii.length > 0 && h('div', { class: clasa }, linii.map((l) => h('div', null, inLinie(l))));
-  return h('div', { class: `caseta ${culoare}${exemple.length ? '' : ' fara-exemplu'}${exemple.length > 2 || formule.length > 3 ? ' cu-pasi' : ''}` },
+  // un șir lung de egalități (fără fracții, care sunt înalte, nu late) are nevoie de toată lățimea
+  const lat = rest.some((l) => (l.match(/\$[^$]+\$/g) || []).some((f) => f.length > 62 && !f.includes('\\dfrac')));
+  return h('div', { class: `caseta ${culoare}${lat ? ' lat' : ''}${exemple.length ? '' : ' fara-exemplu'}${exemple.length > 2 || formule.length > 3 ? ' cu-pasi' : ''}` },
     h('h5', { 'data-titlu': numeCaseta(titlu, grup) }, inLinie(titlu)),
     coloana('formule', formule), coloana('exemple', exemple));
 }

@@ -5,7 +5,7 @@ Reguli de urmat la orice lecție nouă sau modificată.
 ## Așezare
 
 - Schematic, ușor de memorat, aerisit, pe toată lățimea paginii.
-- O formulă întreagă pe un rând, de citit de la un capăt la altul.
+- O formulă întreagă pe un rând, de citit de la un capăt la altul. Se rupe pe mai multe rânduri numai când nu încape, iar membrul stâng nu rămâne niciodată singur pe un rând.
 - Formulele și metodele stau în casete colorate.
 - Casetele stau una sub alta, pe coloane aliniate (nume, formulă, exemplu), nu înghesuite una lângă alta.
 - **La fiecare metodă, proprietate sau formulă, exemplul stă imediat dedesubt**, în aceeași casetă, nu adunat la final.
