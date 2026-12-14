@@ -234,11 +234,15 @@ export function textBogat(sursa) {
 export function inLinie(text) {
   const noduri = [];
   const bucati = String(text || '').split(/(\$\$[\s\S]+?\$\$|\$[^$\n]+?\$|\*\*[^*\n]+?\*\*)/g);
-  for (const b of bucati) {
+  for (const [i, b] of bucati.entries()) {
     if (!b) continue;
     if (b.startsWith('$$') && b.endsWith('$$') && b.length > 4) noduri.push(formula(b.slice(2, -2), true));
-    else if (b.startsWith('$') && b.endsWith('$') && b.length > 2) noduri.push(formula(b.slice(1, -1), false));
-    else if (b.startsWith('**') && b.endsWith('**') && b.length > 4) noduri.push(h('strong', null, inLinie(b.slice(2, -2))));
+    else if (b.startsWith('$') && b.endsWith('$') && b.length > 2) {
+      const el = formula(b.slice(1, -1), false);
+      // un calcul cu fracții, după „:” și la capăt de rând, stă singur pe rândul lui
+      if (b.includes('\\dfrac') && /:\s*$/.test(bucati[i - 1] || '') && /^[\s.;,]*$/.test(bucati.slice(i + 1).join(''))) el.className += ' pe-rand';
+      noduri.push(el);
+    } else if (b.startsWith('**') && b.endsWith('**') && b.length > 4) noduri.push(h('strong', null, inLinie(b.slice(2, -2))));
     else {
       b.split('\n').forEach((linie, i) => {
         if (i) noduri.push(h('br'));
@@ -255,8 +259,8 @@ const FACTOR = String.raw`((?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\})*?)`;
 const AMPLIFICARE = new RegExp(String.raw`\{\}\^\{${FACTOR}\)\}`, 'g');
 const SIMPLIFICARE = new RegExp(String.raw`\{\}\^\{\(${FACTOR}\}`, 'g');
 const cuBare = (tex) => tex
-  .replace(AMPLIFICARE, (_, f) => `\\raisebox{0.75em}{$\\scriptstyle ${f}/$}\\,`)
-  .replace(SIMPLIFICARE, (_, f) => `\\,\\raisebox{0.75em}{$\\scriptstyle\\backslash ${f}$}`);
+  .replace(AMPLIFICARE, (_, f) => `\\raisebox{0.6em}{$\\scriptstyle ${f}/$}\\mkern-2mu `)
+  .replace(SIMPLIFICARE, (_, f) => `\\mkern-2mu\\raisebox{0.6em}{$\\scriptstyle\\backslash ${f}$}`);
 
 export function formula(tex, bloc = false) {
   const el = h(bloc ? 'div' : 'span', { class: bloc ? 'formula-bloc' : 'formula' });
