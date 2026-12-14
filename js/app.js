@@ -96,8 +96,7 @@ function deseneazaAntet() {
     h('a', { href: `#/${ruta}`, 'data-ruta': ruta },
       pictograma, h('span', { class: 'nume-link' }, text),
       insigna && h('span', { class: 'insigna', id: insigna, hidden: true }));
-  // Numele se scrie „Popescu Ana”, deci ultimul cuvânt e prenumele.
-  const cont = link('cont', avatar(stare.eu.nume, 'mic'), stare.eu.nume.trim().split(' ').at(-1));
+  const cont = link('cont', avatar(stare.eu.nume, 'mic'), stare.eu.nume.trim());
   cont.classList.add('link-cont');
   antet.replaceChildren(
     h('a', { class: 'logo', href: '#/' }, logo()),
