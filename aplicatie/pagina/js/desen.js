@@ -48,11 +48,18 @@ const linie = (x1, y1, x2, y2, clasa) => nod('line', { x1, y1, x2, y2, class: cl
 
 const scris = (v) => String(v).replace('.', ',').replace('-', '−');
 
-// Punctele se scriu la fel peste tot: literă mare, cu coordonata în paranteză.
-// „A” la -3 devine A(−3); „a” înseamnă coordonata a, deci A(a).
-function numePunct({ nume, x }) {
-  if (!/^[a-z]$/i.test(nume)) return nume;
-  return `${nume.toUpperCase()}(${nume === nume.toUpperCase() ? scris(x) : nume})`;
+// Pe desen sunt numai numere: un punct numit cu o literă se scrie A(−3), cu literă mare.
+const numePunct = ({ nume, x }) => (/^[a-z]$/i.test(nume) ? `${nume.toUpperCase()}(${scris(x)})` : nume);
+
+// În textul unei distanțe, litera mică a unui punct se înlocuiește cu numărul lui:
+// „|a - b|” devine |−2 − 4|. Un număr negativ scăzut sau adunat stă în paranteză.
+function textDistanta(nume, puncte) {
+  let text = nume.replaceAll('-', '−');
+  for (const p of puncte.filter((q) => /^[a-z]$/.test(q.nume))) {
+    text = text.replace(new RegExp(`([+−]\\s*)?(?<!\\p{L})${p.nume}(?!\\p{L})`, 'gu'),
+      (_, semn = '') => semn + (semn && p.x < 0 ? `(${scris(p.x)})` : scris(p.x)));
+  }
+  return text;
 }
 
 // Întoarce desenul (un <svg>) sau null dacă vreun rând nu e scris corect.
@@ -111,7 +118,7 @@ export function axa(randuri) {
       linie(X(d.a) + 2, sus, X(d.b) - 2, sus, 'distanta'),
       linie(X(d.a) + 2, sus - 6, X(d.a) + 2, sus + 6, 'distanta'),
       linie(X(d.b) - 2, sus - 6, X(d.b) - 2, sus + 6, 'distanta'),
-      nod('text', { x: (X(d.a) + X(d.b)) / 2, y: sus - 9, class: 'masura' }, d.nume.replaceAll('-', '−')));
+      nod('text', { x: (X(d.a) + X(d.b)) / 2, y: sus - 9, class: 'masura' }, textDistanta(d.nume, puncte)));
   }
 
   for (const p of puncte) {
