@@ -259,8 +259,8 @@ const FACTOR = String.raw`((?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\})*?)`;
 const AMPLIFICARE = new RegExp(String.raw`\{\}\^\{${FACTOR}\)\}`, 'g');
 const SIMPLIFICARE = new RegExp(String.raw`\{\}\^\{\(${FACTOR}\}`, 'g');
 const cuBare = (tex) => tex
-  .replace(AMPLIFICARE, (_, f) => `\\raisebox{0.6em}{$\\scriptstyle ${f}/$}\\mkern-2mu `)
-  .replace(SIMPLIFICARE, (_, f) => `\\mkern-2mu\\raisebox{0.6em}{$\\scriptstyle\\backslash ${f}$}`);
+  .replace(AMPLIFICARE, (_, f) => `\\raisebox{0.95em}{$\\scriptstyle ${f}/$}\\mkern-2mu `)
+  .replace(SIMPLIFICARE, (_, f) => `\\mkern-2mu\\raisebox{0.95em}{$\\scriptstyle\\backslash ${f}$}`);
 
 export function formula(tex, bloc = false) {
   const el = h(bloc ? 'div' : 'span', { class: bloc ? 'formula-bloc' : 'formula' });
