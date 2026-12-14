@@ -25,7 +25,10 @@ function unelte(titluNod, pasId, sectiune, rand, dupaSalvare) {
     stea.setAttribute('aria-pressed', pusa);
     stea.title = pusa ? 'Scoate steluța' : 'Pune steluță';
     stea.setAttribute('aria-label', stea.title);
-    notita.replaceChildren(icon('creion'), rand?.notita ? 'Modifică notița' : 'Notiță');
+    notita.title = rand?.notita ? 'Modifică notița' : 'Pune o notiță';
+    notita.setAttribute('aria-label', notita.title);
+    // În casete textul se ascunde și rămâne doar creionul.
+    notita.replaceChildren(icon('creion'), h('span', null, rand?.notita ? 'Modifică notița' : 'Notiță'));
     text.replaceChildren(...(rand?.notita ? [textBogat(rand.notita)] : []));
     text.hidden = !rand?.notita;
   };
