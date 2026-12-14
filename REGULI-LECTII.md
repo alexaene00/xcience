@@ -1,0 +1,27 @@
+# Cum se scriu lecțiile
+
+Reguli de urmat la orice lecție nouă sau modificată.
+
+## Așezare
+
+- Schematic, ușor de memorat, aerisit, pe toată lățimea paginii.
+- O formulă întreagă pe un rând, de citit de la un capăt la altul.
+- Formulele și metodele stau în casete colorate.
+- **La fiecare metodă, proprietate sau formulă, exemplul stă imediat dedesubt**, în aceeași casetă, nu adunat la final.
+
+## Conținut
+
+- Definiții și teoreme corecte, cu toate condițiile lor.
+- Exprimare academică, clară.
+- Informații complete, după manuale.
+- Fiecare idee stă lângă cele de care ține, fără salturi la altceva.
+
+## Desene
+
+- Unde se spune „interpretare geometrică”, există și desenul.
+- Pe un desen de exemplu apar numere, nu litere generale amestecate cu numere.
+- Punctele se notează cu literă mare.
+
+## Publicare
+
+- Lecțiile rămân ciornă până le aprobă profesorul.
