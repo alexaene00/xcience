@@ -13,7 +13,9 @@ Reguli de urmat la orice lecție nouă sau modificată.
 ## Conținut
 
 - **Pas cu pas, pentru un elev începător:** fiecare pas pe rândul lui, cu ce se face și de ce. Niciun pas sărit.
-- Amplificarea și simplificarea se scriu explicit (factorul notat la fracție), nu se dă direct rezultatul.
+- Amplificarea și simplificarea se scriu explicit, nu se dă direct rezultatul.
+- **Amplificarea se notează în stânga fracției, simplificarea în dreapta**, cu factorul sus și o bară oblică.
+  În textul lecției: `{}^{3)}\dfrac{1}{2}` pentru amplificare, `\dfrac{3}{6}{}^{(3}` pentru simplificare.
 - Definiții și teoreme corecte, cu toate condițiile lor.
 - Exprimare academică, clară.
 - Informații complete, după manuale.
