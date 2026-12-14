@@ -60,6 +60,14 @@ export const api = {
   publicaAplicatia: (subiectId, publicat) => q(sb.from('aplicatii').update({ publicat }).eq('subiect_id', subiectId)),
   stergeAplicatie: (subiectId) => q(sb.from('aplicatii').delete().eq('subiect_id', subiectId)),
 
+  // „Caietul meu”: baza întoarce doar însemnările celui autentificat.
+  insemnari: () => q(sb.from('insemnari').select('*').order('creat_la')),
+  adaugaInsemnare: (rand) => q(sb.from('insemnari').insert(rand).select().single()),
+  modificaInsemnare: (id, { stea, notita }) =>
+    q(sb.from('insemnari').update({ stea, notita }).eq('id', id).select().single()),
+  stergeInsemnare: (id) => q(sb.from('insemnari').delete().eq('id', id)),
+  pasiDupaId: async (ids) => (ids.length ? q(sb.from('pasi').select('*').in('id', ids)) : []),
+
   // Ce subiecte sunt deschise fiecărui elev.
   acces: (elevId) => q(sb.from('acces').select('subiect_id').eq('elev_id', elevId)),
   toatAccesul: () => q(sb.from('acces').select('*')),

@@ -9,6 +9,7 @@ import { ecranElevi } from './views/elevi.js';
 import { ecranTeme } from './views/teme.js';
 import { ecranCont } from './views/cont.js';
 import { ecranManuale } from './views/manuale.js';
+import { ecranCaiet } from './views/caiet.js';
 import { puneFiligran } from './filigran.js';
 
 const antet = document.getElementById('antet');
@@ -63,11 +64,12 @@ export async function navigheaza() {
     else a.removeAttribute('aria-current');
   }
   // Lecțiile și răspunsurile poartă numele elevului care le vede.
-  puneFiligran(!esteProfesor() && (ruta === 'subiect' || ruta === 'intrebari') ? stare.eu : null);
+  puneFiligran(!esteProfesor() && ['subiect', 'intrebari', 'caiet'].includes(ruta) ? stare.eu : null);
   try {
     let nod;
     if (ruta === 'subiect' && id) nod = await ecranSubiect(id, caiet);
     else if (ruta === 'teme') nod = await ecranTeme();
+    else if (ruta === 'caiet') nod = await ecranCaiet();
     else if (ruta === 'intrebari') nod = await ecranIntrebari();
     else if (ruta === 'elevi' && esteProfesor()) nod = await ecranElevi();
     else if (ruta === 'manuale' && esteProfesor()) nod = ecranManuale();
@@ -102,6 +104,7 @@ function deseneazaAntet() {
     h('nav', { 'aria-label': 'Meniu' },
       link('', icon('carte'), 'Programa'),
       link('teme', icon('teme'), 'Teme', 'n-teme'),
+      link('caiet', icon('stea'), 'Caietul meu'),
       link('intrebari', icon('chat'), 'Întrebări', 'n-intrebari'),
       esteProfesor() && link('manuale', icon('manuale'), 'Materiale'),
       esteProfesor() && link('elevi', icon('elevi'), 'Elevi', 'n-elevi'),
