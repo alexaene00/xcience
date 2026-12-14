@@ -14,6 +14,7 @@ Reguli de urmat la orice lecție nouă sau modificată.
 
 - **Pas cu pas, pentru un elev începător:** fiecare pas pe rândul lui, cu ce se face și de ce. Niciun pas sărit.
 - **Niciun pas sărit, nici în formule, nu doar în exemple.** Se înmulțește și la numărător, și la numitor, se desfac parantezele termen cu termen, și abia apoi se scrie rezultatul. Elevul trebuie să vadă de unde vine fiecare număr, mai ales de ce se schimbă numitorul.
+- **Calculul se continuă cu „=” de la început până la rezultat.** Numitorul nu se calculează separat: înmulțirea se scrie în fracție, pe rândul următor se continuă cu fracția întreagă.
 - Amplificarea și simplificarea se scriu explicit, nu se dă direct rezultatul.
 - **Amplificarea se notează în stânga fracției, simplificarea în dreapta**, cu factorul sus și o bară oblică mică, cât factorul (nu cât toată fracția).
   În textul lecției: `{}^{3)}\dfrac{1}{2}` pentru amplificare, `\dfrac{3}{6}{}^{(3}` pentru simplificare.
