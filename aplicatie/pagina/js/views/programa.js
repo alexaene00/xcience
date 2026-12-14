@@ -136,7 +136,7 @@ export async function ecranPrograma() {
 
   deseneaza();
   return h('div', null,
-    prof ? antetProfesor(subiecte, pasi, teme, lectia) : antetElev(subiecte, deschise, lectia, progres, teme),
+    prof ? antetProfesor(subiecte, pasi, teme) : antetElev(subiecte, deschise, lectia, progres, teme),
     h('div', { class: 'filtre' },
       comutator('profil', Object.keys(PROFILURI).map((p) => [p, PROFILURI_SCURT[p]]), 'Profil'),
       comutator('clasa', [[0, 'Toate'], ...Object.keys(CLASE).map((v) => [Number(v), CLASE[v].replace('a ', '').replace('-a', '')])], 'Clasa'),
@@ -157,10 +157,9 @@ export async function ecranPrograma() {
 
 const cifra = (numar, text) => h('div', { class: 'cifra' }, h('strong', null, numar), h('span', null, text));
 
-function antetProfesor(subiecte, pasi, teme, lectia) {
+function antetProfesor(subiecte, pasi, teme) {
   const cuLectie = new Set(pasi.map((p) => p.subiect_id)).size;
   const ciorne = pasi.filter((p) => !p.publicat).length;
-  const deAprobat = subiecte.filter((s) => lectia(s).ciorne);
   const deCorectat = teme.filter((x) => !x.verdict).length;
   return [
     h('header', { class: 'erou' },
@@ -170,18 +169,6 @@ function antetProfesor(subiecte, pasi, teme, lectia) {
       h('div', { class: 'cifre' },
         cifra(subiecte.length, 'subiecte'), cifra(cuLectie, 'cu lecție'), cifra(ciorne, 'pași ciornă'))),
     deCorectat > 0 && chemare(deCorectat === 1 ? 'O temă de corectat' : `${deCorectat} teme de corectat`, 'Corectează'),
-    deAprobat.length > 0 && h('section', null,
-      h('h2', null, 'Ciorne de aprobat'),
-      h('div', { class: 'grila' }, deAprobat.map((s) => {
-        const l = lectia(s);
-        return h('a', { class: 'card lectie ciorna', href: `#/subiect/${s.id}` },
-          h('small', null, `${s.domeniu} · clasa ${CLASE[s.clasa]}`),
-          h('strong', null, s.titlu),
-          h('span', { class: 'lectie-jos' },
-            h('span', { class: 'stare ciorna' }, `CIORNĂ: ${l.ciorne} din ${l.total}`),
-            h('span', { class: 'mergi' }, 'Vezi și aprobă', icon('inainte'))));
-      }))),
-    deAprobat.length > 0 && h('h2', { class: 'titlu-programa' }, 'Programa'),
   ];
 }
 
