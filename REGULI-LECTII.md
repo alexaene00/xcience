@@ -9,6 +9,7 @@ Reguli de urmat la orice lecție nouă sau modificată.
 - Formulele și metodele stau în casete colorate.
 - **Când un calcul se desface în două variante** (de exemplu $x - a = -r$ și $x - a = r$), ele se scriu una sub alta, sub o acoladă mare, ca în manual, și fiecare variantă se duce până la rezultat pe rândul ei.
 - **La modul, variantele se scriu după definiția din manual:** fiecare cu condiția ei („pentru $x - a \geq 0$”, „pentru $x - a < 0$”), iar la final se verifică dacă soluțiile respectă condiția.
+- **Condiția se scrie la finalul rândului**, ca în definiția modulului, nu în față. Calculul variantei continuă pe rândul de sub ea.
 - După numărul unui pas („1.”, „2.”) se lasă spațiu, să nu fie înghesuit.
 - Casetele stau una sub alta, pe coloane aliniate (nume, formulă, exemplu), nu înghesuite una lângă alta.
 - **La fiecare metodă, proprietate sau formulă, exemplul stă imediat dedesubt**, în aceeași casetă, nu adunat la final.
