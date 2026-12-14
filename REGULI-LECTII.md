@@ -12,7 +12,8 @@ Reguli de urmat la orice lecție nouă sau modificată.
 
 ## Conținut
 
-- **Pas cu pas, pentru un elev începător:** fiecare pas pe rândul lui, cu ce se face și de ce. Niciun pas sărit.
+- **Pentru un elev începător:** se arată toate transformările, cu ce se face și de ce. Niciun pas sărit.
+- **Un singur fir logic.** Calculul nu se taie în pași numerotați și nu se reia: ce s-a început se continuă cu „=” până la capăt. O expresie scrisă o dată nu se mai rescrie într-un pas nou.
 - **Niciun pas sărit, nici în formule, nu doar în exemple.** Se înmulțește și la numărător, și la numitor, se desfac parantezele termen cu termen, și abia apoi se scrie rezultatul. Elevul trebuie să vadă de unde vine fiecare număr, mai ales de ce se schimbă numitorul.
 - **Calculul se continuă cu „=” de la început până la rezultat.** Numitorul nu se calculează separat: înmulțirea se scrie în fracție, pe rândul următor se continuă cu fracția întreagă.
 - Amplificarea și simplificarea se scriu explicit, nu se dă direct rezultatul.
