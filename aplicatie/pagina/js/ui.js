@@ -239,8 +239,11 @@ export function inLinie(text) {
     if (b.startsWith('$$') && b.endsWith('$$') && b.length > 4) noduri.push(formula(b.slice(2, -2), true));
     else if (b.startsWith('$') && b.endsWith('$') && b.length > 2) {
       const el = formula(b.slice(1, -1), false);
-      // un calcul cu fracții, după „:” și la capăt de rând, stă singur pe rândul lui
-      if (b.includes('\\dfrac') && /:\s*$/.test(bucati[i - 1] || '') && /^[\s.;,]*$/.test(bucati.slice(i + 1).join(''))) el.className += ' pe-rand';
+      // un calcul (fracții sau paranteze de înmulțit) după „:”, la capăt de rând, stă singur pe rândul lui,
+      // la fel ca rândurile care îl continuă, începute cu „=” sau „\quad”
+      const capat = /^[\s.;,]*$/.test(bucati.slice(i + 1).join(''));
+      if (capat && /\\dfrac|\)\(/.test(b) && /:\s*$/.test(bucati[i - 1] || '')) el.className += ' pe-rand';
+      else if (capat && i === 1 && !bucati[0] && /^\$\s*(=|\\quad)/.test(b)) el.className += ' pe-rand sir';
       noduri.push(el);
     } else if (b.startsWith('**') && b.endsWith('**') && b.length > 4) noduri.push(h('strong', null, inLinie(b.slice(2, -2))));
     else {
