@@ -249,10 +249,19 @@ export function inLinie(text) {
   return noduri;
 }
 
+// Ca pe caiet: amplificarea în stânga fracției, simplificarea în dreapta, cu bară oblică.
+// În text: „{}^{factor)}” înaintea fracției, „{}^{(factor}” după ea.
+const FACTOR = String.raw`((?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\})*?)`;
+const AMPLIFICARE = new RegExp(String.raw`\{\}\^\{${FACTOR}\)\}`, 'g');
+const SIMPLIFICARE = new RegExp(String.raw`\{\}\^\{\(${FACTOR}\}`, 'g');
+const cuBare = (tex) => tex
+  .replace(AMPLIFICARE, (_, f) => `\\raisebox{0.75em}{$${f}$}\\Big/\\,`)
+  .replace(SIMPLIFICARE, (_, f) => `\\,\\Big\\backslash\\raisebox{0.75em}{$${f}$}`);
+
 export function formula(tex, bloc = false) {
   const el = h(bloc ? 'div' : 'span', { class: bloc ? 'formula-bloc' : 'formula' });
   if (window.katex) {
-    window.katex.render(tex, el, { displayMode: bloc, throwOnError: false, maxSize: 20, maxExpand: 200 });
+    window.katex.render(cuBare(tex), el, { displayMode: bloc, throwOnError: false, maxSize: 20, maxExpand: 200 });
   } else {
     el.textContent = tex;
   }
