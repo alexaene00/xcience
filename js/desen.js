@@ -28,6 +28,12 @@ function citeste(rand) {
     return Number.isFinite(a) && Number.isFinite(b) && a !== b
       ? { fel: 'distanta', a: Math.min(a, b), b: Math.max(a, b), nume: m[3] ?? '' } : null;
   }
+  // „@ capete -3 5”: nu desenează nimic, doar ține axele mai multor desene la aceleași numere.
+  m = text.match(/^capete\s+(\S+)\s+(\S+)$/i);
+  if (m) {
+    const [a, b] = [numar(m[1]), numar(m[2])];
+    return Number.isFinite(a) && Number.isFinite(b) ? { fel: 'capete', a, b } : null;
+  }
   m = text.match(/^interval\s+([[(])\s*([^;]+);([^;]+?)\s*([\])])$/i);
   if (m) {
     const [a, b] = [numar(m[2]), numar(m[3])];
