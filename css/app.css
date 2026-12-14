@@ -416,7 +416,6 @@ a.lectie progress { margin-top: auto; }
 .traseu { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; margin: 0; color: var(--discret); font-weight: 700; font-size: .78rem; text-transform: uppercase; letter-spacing: .05em; }
 
 .subiect-grila { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 20px; align-items: start; }
-.subiect-grila .stare-lectie { margin-top: 0; }
 .subiect-lateral h2 { margin: 16px 0 6px; }
 .subiect-lateral .card { padding: 12px 14px; }
 .subiect-lateral .bula.raspuns { margin-left: 12px; }
@@ -440,11 +439,12 @@ a.lectie progress { margin-top: auto; }
 .stare { display: inline-flex; align-items: center; gap: 6px; padding: 2px 11px; border-radius: 99px; font-size: .74rem; font-weight: 800; letter-spacing: .05em; }
 .stare.ciorna, .eticheta.ciorna { background: var(--ciorna); color: var(--pe-ciorna); }
 .stare.public { background: var(--bine-slab); color: var(--bine); }
-.stare-lectie { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 14px; border-width: 2px; }
-.stare-lectie > div { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
-.stare-lectie strong { font-size: .98rem; }
-.stare-lectie.ciorna { border: 2px dashed var(--ciorna); background: color-mix(in srgb, var(--ciorna-slab) 80%, var(--card)); }
-.stare-lectie.public { border-color: var(--bine); }
+/* starea lecției stă în antet, pe rândul cu „Înapoi”, la dreapta */
+.stare-lectie { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px 14px; margin-left: auto; text-transform: none; letter-spacing: 0; font-size: .86rem; font-weight: 600; }
+.stare-lectie .rezumat { display: inline-flex; align-items: center; gap: 7px; }
+.stare-lectie .rezumat::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--bine); }
+.stare-lectie.ciorna .rezumat::before { background: var(--ciorna); }
+.stare-lectie button { padding: 6px 18px; border-radius: 99px; font-size: .85rem; font-weight: 800; }
 a.lectie.ciorna { border: 2px dashed var(--ciorna); }
 button.aproba { background: var(--bine); color: var(--pe-accent); }
 button.aproba:hover { box-shadow: 0 8px 18px -10px var(--bine); }
