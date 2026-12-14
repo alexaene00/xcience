@@ -407,10 +407,6 @@ a.lectie progress { margin-top: auto; }
 .subiect-lateral h2 { margin: 16px 0 6px; }
 .subiect-lateral .card { padding: 12px 14px; }
 .subiect-lateral .bula.raspuns { margin-left: 12px; }
-@media (min-width: 1100px) {
-  .subiect-grila { grid-template-columns: minmax(0, 1fr) minmax(290px, 340px); }
-  .subiect-lateral > section:first-child h2 { margin-top: 0; }
-}
 
 .cap-lectie { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
 
@@ -527,8 +523,9 @@ a.chemare .mergi { margin-left: auto; }
 
 /* ------------------------------------------------ text cu formule */
 
-.bogat { max-width: 90ch; }
-.bogat p { margin: 8px 0; overflow-wrap: anywhere; }
+/* lecția folosește toată pagina, cu rânduri aerisite */
+.bogat { line-height: 1.7; }
+.bogat p { margin: 10px 0; overflow-wrap: anywhere; }
 /* grupurile dintr-un pas: titlu, linie deasupra, formulele aliniate la stânga */
 .bogat .grup { margin: 18px 0 8px; padding: 12px 0 0; border-top: 1px solid var(--linie); color: var(--accent); font-size: .98rem; }
 .bogat .grup:first-child { margin-top: 6px; padding-top: 0; border-top: 0; }
@@ -538,12 +535,25 @@ a.chemare .mergi { margin-left: auto; }
 .bogat li + li { margin-top: 7px; }
 .formula-bloc { overflow-x: auto; overflow-y: hidden; padding: 4px 0; }
 /* casete colorate: scheme de reținut */
-.casete { display: flex; flex-wrap: wrap; gap: 10px; margin: 12px 0; }
-.caseta { --c: var(--accent); flex: 1 1 260px; min-width: 0; padding: 10px 12px 12px; text-align: center; overflow-wrap: anywhere;
-  border: 1px solid color-mix(in srgb, var(--c) 35%, transparent); border-top: 4px solid var(--c); border-radius: var(--raza);
+/* steluța și notița de lângă un subtitlu (Caietul meu) */
+.unelte { display: inline-flex; gap: 6px; margin-left: 10px; vertical-align: middle; }
+.unelte .unealta { min-height: 0; padding: 3px 10px; font-size: .78rem; }
+.unealta.stea.pusa { color: #b8860b; background: color-mix(in srgb, #e0a100 16%, var(--card)); }
+.unealta.stea.pusa .icon { fill: currentColor; }
+.nota-mea { margin: 6px 0 10px; padding: 4px 14px; border-left: 5px solid #e0a100; border-radius: var(--raza);
+  background: color-mix(in srgb, #e0a100 10%, var(--card)); }
+
+/* casetele stau alături doar cât încap fără să rupă un rând */
+.casete { display: flex; flex-wrap: wrap; gap: 14px; margin: 14px 0; }
+.caseta { --c: var(--accent); flex: 1 1 auto; min-width: 0; padding: 12px 18px; overflow-wrap: anywhere;
+  border: 1px solid color-mix(in srgb, var(--c) 35%, transparent); border-left: 5px solid var(--c); border-radius: var(--raza);
   background: color-mix(in srgb, var(--c) 8%, var(--card)); }
-.caseta h5 { margin: 0 0 8px; color: var(--c); font-size: .95rem; }
-.caseta > div + div { margin-top: 5px; }
+.caseta h5 { margin: 0 0 4px; color: var(--c); font-size: .95rem; }
+/* o regulă pe rând, cu linie între ele, ca să se memoreze ușor */
+.caseta > div { padding: 6px 0; }
+.caseta > div + div { border-top: 1px solid color-mix(in srgb, var(--c) 18%, transparent); }
+/* formula nu se rupe; pe ecran îngust se derulează în lateral */
+.caseta .formula { display: inline-block; max-width: 100%; overflow-x: auto; overflow-y: hidden; white-space: nowrap; vertical-align: middle; padding-right: 3px; }
 .caseta.verde { --c: var(--bine); }
 .caseta.portocaliu { --c: var(--ciorna); }
 .caseta.rosu { --c: var(--rau); }
