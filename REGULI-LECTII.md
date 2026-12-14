@@ -13,6 +13,7 @@ Reguli de urmat la orice lecție nouă sau modificată.
 ## Conținut
 
 - **Pas cu pas, pentru un elev începător:** fiecare pas pe rândul lui, cu ce se face și de ce. Niciun pas sărit.
+- **Orice afirmație se explică.** Nu se spune doar „are două soluții”: se arată de ce, pas cu pas, chiar sub afirmație.
 - **Fără pași în plus.** Aceeași operație nu se împarte în doi pași și nu se reia: ce s-a început într-un pas se duce până la capăt cu „=”.
 - La o corectură se schimbă numai ce s-a cerut; restul rămâne cum era.
 - **Niciun pas sărit, nici în formule, nu doar în exemple.** Se înmulțește și la numărător, și la numitor, se desfac parantezele termen cu termen, și abia apoi se scrie rezultatul. Elevul trebuie să vadă de unde vine fiecare număr, mai ales de ce se schimbă numitorul.
