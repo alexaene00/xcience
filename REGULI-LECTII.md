@@ -27,7 +27,7 @@ Reguli de urmat la orice lecție nouă sau modificată.
   În textul lecției: `{}^{3)}\dfrac{1}{2}` pentru amplificare, `\dfrac{3}{6}{}^{(3}` pentru simplificare.
 - Definiții și teoreme corecte, cu toate condițiile lor.
 - Exprimare academică, clară.
-- **Limbaj de matematician la mulțimi:** se scrie notația și se spune „reunit cu mulțimea formată din punctul A”, adică $(AB) \cup \{A\}$, nu „împreună cu punctul A”.
+- **Limbaj de matematician peste tot.** Notațiile din manual se păstrează: $(AB) \cup \{A\}$, „reunit cu mulțimea formată din punctul A”. Se scrie „aparține”, „reunim”, „eliminăm”, „disjuncte”, „analog”, „verifică condițiile”, „dacă și numai dacă”, nu „împreună cu”, „scoatem”, „de la 0 încolo”, „la fel”, „sunt bune”. Înainte de a spune că lecția e gata, se recitește fiecare frază.
 - Informații complete, după manuale.
 - **Teoria se ia din manual:** definiții, denumiri și figuri. Capitolul se caută în toate manualele din `materiale/`, și în cele de alte clase (intervalele sunt în Burtea de a XI-a). Dacă nu se găsește, se spune.
 - Fiecare idee stă lângă cele de care ține, fără salturi la altceva.
