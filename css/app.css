@@ -588,7 +588,17 @@ a.chemare .mergi { margin-left: auto; }
   padding-left: 26px; border-left: 1px solid color-mix(in srgb, var(--c) 25%, transparent); }
 .caseta.fara-exemplu > .formule { grid-column: 2 / -1; }
 /* la un exemplu lung, numele și formula rămân sus, lângă primul pas */
-.caseta.cu-pasi { align-items: start; }
+.caseta.cu-pasi { align-items: start; grid-template-columns: minmax(120px, 170px) minmax(0, 1fr) minmax(0, 1fr); column-gap: 18px; padding-right: 14px; }
+.caseta.cu-pasi > .exemple { padding-left: 18px; }
+/* în casetele lungi steluța și creionul urcă în colț, ca formulele să aibă loc */
+.caseta.cu-pasi .unelte { top: 8px; transform: none; }
+.caseta.cu-pasi > .exemple > div:first-child, .caseta.cu-pasi.fara-exemplu > .formule > div:first-child { padding-right: 62px; }
+@container (max-width: 940px) {
+  .caseta.cu-pasi h5 { padding-right: 76px; }
+  .caseta.cu-pasi { grid-template-columns: minmax(0, 1fr); }
+  .caseta.cu-pasi > .formule, .caseta.cu-pasi > .exemple, .caseta.cu-pasi.fara-exemplu > .formule { grid-column: 1; }
+  .caseta.cu-pasi > .exemple { padding: 6px 0 0; border-left: 0; border-top: 1px solid color-mix(in srgb, var(--c) 25%, transparent); }
+}
 .caseta > .nota-mea { grid-column: 1 / -1; order: 1; padding: 4px 14px; }
 .formule > div, .exemple > div { padding: 3px 0; }
 /* steluța și creionul stau discret în colț, ca să nu încarce caseta */
@@ -608,7 +618,7 @@ a.chemare .mergi { margin-left: auto; }
 .caseta .formula { display: inline-block; max-width: 100%; overflow-x: auto; overflow-y: hidden; white-space: nowrap; vertical-align: middle; padding-right: 3px; }
 /* calculul de sub explicația pasului */
 .formula.pe-rand { display: block; width: max-content; max-width: 100%; overflow-x: auto; overflow-y: hidden; margin: 4px 0 6px 22px; padding: 3px 3px 3px 0; }
-.formula.pe-rand.sir { margin-block: 0; }
+.formula.pe-rand.sir { margin-block: 0; margin-left: 8px; }
 .caseta.verde { --c: var(--bine); }
 .caseta.portocaliu { --c: var(--ciorna); }
 .caseta.rosu { --c: var(--rau); }
