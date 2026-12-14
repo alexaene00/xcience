@@ -68,7 +68,10 @@ export function axa(randuri) {
   if (parti.some((p) => !p)) return null;
 
   const valori = parti.flatMap((p) => (p.fel === 'punct' ? [p.x] : [p.a, p.b])).filter(Number.isFinite);
-  if (!valori.length) return null;
+  if (!valori.length) {
+    if (!parti.some((p) => p.fel === 'interval')) return null;
+    valori.push(0); // (-inf; inf): toată axa, cu originea la mijloc
+  }
   const stanga = Math.floor(Math.min(...valori)) - 1;
   const dreapta = Math.ceil(Math.max(...valori)) + 1;
   const X = (v) => {

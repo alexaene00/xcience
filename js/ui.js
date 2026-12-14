@@ -148,7 +148,15 @@ function caseta(linii, grup) {
   const dupaCalcul = rest.length === 2 && rest[0].startsWith('$$') && !rest[1].startsWith('$$');
   const i = dupaCalcul ? 1 : rest.findIndex((l) => l.startsWith('**Exemplu'));
   const [formule, exemple] = i < 0 ? [rest, []] : [rest.slice(0, i), rest.slice(i)];
-  const coloana = (clasa, linii) => linii.length > 0 && h('div', { class: clasa }, linii.map((l) => h('div', null, inLinie(l))));
+  // rândurile vecine care încep cu "@" fac un singur desen pe axă (vezi desen.js)
+  const coloana = (clasa, linii) => linii.length > 0 && h('div', { class: clasa }, linii
+    .reduce((r, l) => {
+      if (!/^@\s/.test(l)) r.push(l);
+      else if (Array.isArray(r.at(-1))) r.at(-1).push(l);
+      else r.push([l]);
+      return r;
+    }, [])
+    .map((r) => h('div', null, Array.isArray(r) ? axa(r) || inLinie(r.join('\n')) : inLinie(r))));
   // un șir lung de egalități (fără fracții, care sunt înalte, nu late) are nevoie de toată lățimea
   const cuPasi = exemple.length > 2 || formule.length > 3;
   // casetele cu pași au deja coloane late
