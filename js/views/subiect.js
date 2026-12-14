@@ -50,7 +50,7 @@ export async function ecranSubiect(id, caietCerut) {
   return h('article', { class: 'pagina-subiect' },
     h('header', { class: 'card cap-subiect' },
       h('p', { class: 'traseu' },
-        h('a', { class: 'inapoi', href: '#/' }, icon('inapoi'), 'Programa'),
+        h('a', { class: 'inapoi', href: '#/' }, icon('inapoi'), 'Înapoi'),
         `Clasa ${CLASE[s.clasa]} · ${s.domeniu}`),
       h('div', { class: 'cap-titlu' },
         h('h1', null, s.titlu),
