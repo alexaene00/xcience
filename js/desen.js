@@ -1,0 +1,113 @@
+// Desenul unei axe a numerelor, scris în text prin rânduri care încep cu "@":
+//   @ punct -3 A            punct cu nume
+//   @ distanta -3 0 |-3| = 3   distanța dintre două numere, cu textul ei
+//   @ interval [-1; 4)      interval: [ ] capăt inclus, ( ) capăt exclus, -inf / inf
+
+const LAT = 480; // lățimea desenului, în unitățile lui
+const MARGINE = 24;
+const RAND = 36; // înălțimea unui rând de distanțe
+
+const numar = (s) => {
+  const t = String(s).trim().replace('−', '-').replace(',', '.');
+  if (/^[+]?(inf|∞)$/i.test(t)) return Infinity;
+  if (/^-(inf|∞)$/i.test(t)) return -Infinity;
+  return t !== '' && Number.isFinite(Number(t)) ? Number(t) : null;
+};
+
+// Un rând devine un element al desenului; null dacă nu e scris corect.
+function citeste(rand) {
+  const text = rand.replace(/^\s*@\s*/, '').trim();
+  let m = text.match(/^punct\s+(\S+)(?:\s+(.+))?$/i);
+  if (m) {
+    const x = numar(m[1]);
+    return Number.isFinite(x) ? { fel: 'punct', x, nume: m[2] ?? '' } : null;
+  }
+  m = text.match(/^distan[tț]a\s+(\S+)\s+(\S+)(?:\s+(.+))?$/i);
+  if (m) {
+    const [a, b] = [numar(m[1]), numar(m[2])];
+    return Number.isFinite(a) && Number.isFinite(b) && a !== b
+      ? { fel: 'distanta', a: Math.min(a, b), b: Math.max(a, b), nume: m[3] ?? '' } : null;
+  }
+  m = text.match(/^interval\s+([[(])\s*([^;]+);([^;]+?)\s*([\])])$/i);
+  if (m) {
+    const [a, b] = [numar(m[2]), numar(m[3])];
+    return a !== null && b !== null && a < b
+      ? { fel: 'interval', a, b, inchisA: m[1] === '[', inchisB: m[4] === ']' } : null;
+  }
+  return null;
+}
+
+function nod(tag, atribute, text) {
+  const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const [k, v] of Object.entries(atribute)) el.setAttribute(k, v);
+  if (text !== undefined) el.textContent = text;
+  return el;
+}
+
+const linie = (x1, y1, x2, y2, clasa) => nod('line', { x1, y1, x2, y2, class: clasa });
+
+// Întoarce desenul (un <svg>) sau null dacă vreun rând nu e scris corect.
+export function axa(randuri) {
+  const parti = randuri.map(citeste);
+  if (parti.some((p) => !p)) return null;
+
+  const valori = parti.flatMap((p) => (p.fel === 'punct' ? [p.x] : [p.a, p.b])).filter(Number.isFinite);
+  if (!valori.length) return null;
+  const stanga = Math.floor(Math.min(...valori)) - 1;
+  const dreapta = Math.ceil(Math.max(...valori)) + 1;
+  const X = (v) => {
+    if (v === -Infinity) return MARGINE - 14;
+    if (v === Infinity) return LAT - MARGINE + 6;
+    return MARGINE + ((v - stanga) / (dreapta - stanga)) * (LAT - 2 * MARGINE);
+  };
+
+  // Distanțele care se suprapun stau pe rânduri diferite.
+  const distante = parti.filter((p) => p.fel === 'distanta');
+  const randuriOcupate = [];
+  for (const d of distante) {
+    let r = randuriOcupate.findIndex((ocupate) => ocupate.every((o) => d.a >= o.b || d.b <= o.a));
+    if (r === -1) r = randuriOcupate.push([]) - 1;
+    randuriOcupate[r].push(d);
+    d.rand = r;
+  }
+
+  const puncte = parti.filter((p) => p.fel === 'punct');
+  const loculNumelor = puncte.some((p) => p.nume) ? 30 : 14;
+  const y = loculNumelor + randuriOcupate.length * RAND + 6; // înălțimea axei
+  const svg = nod('svg', {
+    class: 'desen', viewBox: `0 0 ${LAT} ${y + 34}`, role: 'img', 'aria-label': `Axa numerelor: ${parti.map((p) => p.nume).filter(Boolean).join(', ')}`,
+  });
+
+  svg.append(linie(4, y, LAT - 6, y, 'axa'), nod('path', { d: `M${LAT - 14} ${y - 5}L${LAT - 4} ${y}L${LAT - 14} ${y + 5}`, class: 'axa' }));
+
+  // Gradații la numerele întregi; dacă sunt prea multe, doar la cele folosite.
+  const marcate = dreapta - stanga <= 16
+    ? Array.from({ length: dreapta - stanga + 1 }, (_, i) => stanga + i)
+    : [...new Set([0, ...valori])].filter((v) => v >= stanga && v <= dreapta);
+  for (const v of new Set([...marcate, ...valori])) {
+    svg.append(linie(X(v), y - 4, X(v), y + 4, 'axa'),
+      nod('text', { x: X(v), y: y + 22, class: 'gradatie' }, String(v).replace('.', ',').replace('-', '−')));
+  }
+
+  for (const p of parti.filter((q) => q.fel === 'interval')) {
+    svg.append(linie(X(p.a), y, X(p.b), y, 'interval'));
+    for (const [v, inchis] of [[p.a, p.inchisA], [p.b, p.inchisB]]) {
+      if (Number.isFinite(v)) svg.append(nod('circle', { cx: X(v), cy: y, r: 6, class: inchis ? 'capat plin' : 'capat gol' }));
+    }
+  }
+
+  for (const d of distante) {
+    const sus = y - loculNumelor - 4 - d.rand * RAND;
+    svg.append(linie(X(d.a), sus, X(d.a), y, 'ghid'), linie(X(d.b), sus, X(d.b), y, 'ghid'),
+      linie(X(d.a) + 2, sus, X(d.b) - 2, sus, 'distanta'),
+      linie(X(d.a) + 2, sus - 6, X(d.a) + 2, sus + 6, 'distanta'),
+      linie(X(d.b) - 2, sus - 6, X(d.b) - 2, sus + 6, 'distanta'),
+      nod('text', { x: (X(d.a) + X(d.b)) / 2, y: sus - 9, class: 'masura' }, d.nume));
+  }
+
+  for (const p of puncte) {
+    svg.append(nod('circle', { cx: X(p.x), cy: y, r: 6, class: 'capat plin' }),
+      nod('text', { x: X(p.x), y: y - 12, class: 'nume' }, p.nume));
+  }
+  return svg;
+}

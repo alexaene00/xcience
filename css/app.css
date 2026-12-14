@@ -445,6 +445,21 @@ a.lectie progress { margin-top: auto; }
 .stare-lectie .rezumat::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--bine); }
 .stare-lectie.ciorna .rezumat::before { background: var(--ciorna); }
 .stare-lectie button { padding: 6px 18px; border-radius: 99px; font-size: .85rem; font-weight: 800; }
+
+/* axa numerelor */
+.desen { display: block; width: 100%; max-width: 620px; height: auto; margin: 10px 0 14px; }
+.desen line, .desen path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.desen .axa { stroke: var(--text); stroke-width: 1.6; }
+.desen .distanta { stroke: var(--accent); stroke-width: 2.4; }
+.desen .ghid { stroke: var(--discret); stroke-width: 1; stroke-dasharray: 3 4; }
+.desen .interval { stroke: var(--accent); stroke-width: 6; }
+.desen .capat { stroke: var(--accent); stroke-width: 2.4; }
+.desen .capat.plin { fill: var(--accent); }
+.desen .capat.gol { fill: var(--card); }
+.desen text { text-anchor: middle; fill: var(--text); font-size: 15px; paint-order: stroke; stroke: var(--card); stroke-width: 4px; }
+.desen .gradatie { fill: var(--discret); font-size: 13px; }
+.desen .masura { fill: var(--accent); font-weight: 700; }
+.desen .nume { font-weight: 700; }
 a.lectie.ciorna { border: 2px dashed var(--ciorna); }
 button.aproba { background: var(--bine); color: var(--pe-accent); }
 button.aproba:hover { box-shadow: 0 8px 18px -10px var(--bine); }
