@@ -12,6 +12,8 @@ Reguli de urmat la orice lecție nouă sau modificată.
 
 ## Conținut
 
+- **Pas cu pas, pentru un elev începător:** fiecare pas pe rândul lui, cu ce se face și de ce. Niciun pas sărit.
+- Amplificarea și simplificarea se scriu explicit (factorul notat la fracție), nu se dă direct rezultatul.
 - Definiții și teoreme corecte, cu toate condițiile lor.
 - Exprimare academică, clară.
 - Informații complete, după manuale.

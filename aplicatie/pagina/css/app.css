@@ -587,6 +587,8 @@ a.chemare .mergi { margin-left: auto; }
 .caseta > .exemple { grid-column: 3; align-self: stretch; display: flex; flex-direction: column; justify-content: center;
   padding-left: 26px; border-left: 1px solid color-mix(in srgb, var(--c) 25%, transparent); }
 .caseta.fara-exemplu > .formule { grid-column: 2 / -1; }
+/* la un exemplu lung, numele și formula rămân sus, lângă primul pas */
+.caseta.cu-pasi { align-items: start; }
 .caseta > .nota-mea { grid-column: 1 / -1; order: 1; padding: 4px 14px; }
 .formule > div, .exemple > div { padding: 3px 0; }
 /* steluța și creionul stau discret în colț, ca să nu încarce caseta */
