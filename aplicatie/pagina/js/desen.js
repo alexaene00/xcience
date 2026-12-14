@@ -2,6 +2,7 @@
 //   @ punct -3 A            punct cu nume
 //   @ distanta -3 0 |-3| = 3   distanța dintre două numere, cu textul ei
 //   @ interval [-1; 4)      interval: [ ] capăt inclus, ( ) capăt exclus, -inf / inf
+//                           Pe axă, capetele se desenează cu aceleași paranteze, ca în manual.
 
 const LAT = 480; // lățimea desenului, în unitățile lui
 const MARGINE = 24;
@@ -68,6 +69,16 @@ function textDistanta(nume, puncte) {
   return text;
 }
 
+// Paranteza de la un capăt de interval: [ ] dacă numărul aparține, ( ) dacă nu aparține.
+// Spatele ei stă exact în dreptul numărului, iar deschiderea e spre interiorul intervalului.
+function paranteza(x, y, stanga, inclus) {
+  const s = stanga ? 1 : -1;
+  const d = inclus
+    ? `M${x + 6 * s} ${y - 11}H${x}V${y + 11}H${x + 6 * s}`
+    : `M${x + 6 * s} ${y - 12}Q${x - 6 * s} ${y} ${x + 6 * s} ${y + 12}`;
+  return nod('path', { d, class: 'paranteza' });
+}
+
 // Întoarce desenul (un <svg>) sau null dacă vreun rând nu e scris corect.
 export function axa(randuri) {
   const parti = randuri.map(citeste);
@@ -97,7 +108,8 @@ export function axa(randuri) {
   }
 
   const puncte = parti.filter((p) => p.fel === 'punct');
-  const loculNumelor = puncte.some((p) => p.nume) ? 30 : 14;
+  const areIntervale = parti.some((p) => p.fel === 'interval');
+  const loculNumelor = puncte.some((p) => p.nume) ? 30 : areIntervale ? 22 : 14;
   const y = loculNumelor + randuriOcupate.length * RAND + 6; // înălțimea axei
   const svg = nod('svg', {
     class: 'desen', viewBox: `0 0 ${LAT} ${y + 34}`, role: 'img', 'aria-label': `Axa numerelor: ${parti.map((p) => p.nume).filter(Boolean).join(', ')}`,
@@ -111,14 +123,16 @@ export function axa(randuri) {
     : [...new Set([0, ...valori])].filter((v) => v >= stanga && v <= dreapta);
   for (const v of new Set([...marcate, ...valori])) {
     svg.append(linie(X(v), y - 4, X(v), y + 4, 'axa'),
-      nod('text', { x: X(v), y: y + 22, class: 'gradatie' }, scris(v)));
+      nod('text', { x: X(v), y: y + (areIntervale ? 26 : 22), class: 'gradatie' }, scris(v)));
   }
 
+  if (areIntervale) {
+    svg.append(nod('text', { x: 16, y: y - 13 }, '−∞'), nod('text', { x: LAT - 18, y: y - 13 }, '+∞'));
+  }
   for (const p of parti.filter((q) => q.fel === 'interval')) {
     svg.append(linie(X(p.a), y, X(p.b), y, 'interval'));
-    for (const [v, inchis] of [[p.a, p.inchisA], [p.b, p.inchisB]]) {
-      if (Number.isFinite(v)) svg.append(nod('circle', { cx: X(v), cy: y, r: 6, class: inchis ? 'capat plin' : 'capat gol' }));
-    }
+    if (Number.isFinite(p.a)) svg.append(paranteza(X(p.a), y, true, p.inchisA));
+    if (Number.isFinite(p.b)) svg.append(paranteza(X(p.b), y, false, p.inchisB));
   }
 
   for (const d of distante) {
