@@ -396,7 +396,13 @@ a.lectie progress { margin-top: auto; }
 
 /* ------------------------------------------------ subiect */
 
-.inapoi { display: inline-flex; align-items: center; gap: 4px; font-weight: 700; text-decoration: none; }
+/* „Înapoi” arată ca un buton, ca să se vadă imediat */
+.inapoi { display: inline-flex; align-items: center; gap: 6px; padding: 6px 18px 6px 12px; border-radius: 99px;
+  background: var(--accent); color: var(--pe-accent); font-size: .85rem; font-weight: 800; text-decoration: none; }
+.inapoi:hover { filter: brightness(1.1); }
+.inapoi .icon { font-size: 1.2rem; stroke-width: 2.8; }
+@media (min-width: 701px) { .cap-subiect.card { margin-top: -14px; } }
+.pagina-cont { max-width: 640px; margin: 0 auto; }
 .cap-subiect { margin-top: 0; padding: 10px 16px; border-top: 3px solid var(--accent); }
 .cap-titlu { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; }
 .cap-titlu h1 { margin: 2px 0; }
