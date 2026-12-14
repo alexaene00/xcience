@@ -121,13 +121,13 @@ main { max-width: 1640px; margin: 0 auto; padding: 16px 24px 56px; }
     gap: 56px;
     width: var(--lat-meniu);
     overflow-y: auto;
-    padding: 56px 10px 12px;
+    padding: 32px 10px 12px;
     background: var(--card);
     border-right: 1px solid var(--linie);
   }
   #antet .logo { align-self: flex-start; margin-left: 14px; }
   /* titlul paginii stă pe același rând cu numele din meniu */
-  body.in-aplicatie main { padding-top: 53px; }
+  body.in-aplicatie main { padding-top: 26px; }
   #antet .logo-desen { height: 26px; }
   #antet nav { display: flex; flex: 1; flex-direction: column; gap: 2px; }
   #antet nav a { padding: 8px 12px; border-radius: 10px; }
@@ -406,7 +406,7 @@ a.lectie progress { margin-top: auto; }
   background: var(--accent); color: var(--pe-accent); font-size: .85rem; font-weight: 800; text-decoration: none; }
 .inapoi:hover { filter: brightness(1.1); }
 .inapoi .icon { font-size: 1.2rem; stroke-width: 2.8; }
-@media (min-width: 701px) { .cap-subiect.card { margin-top: -14px; } }
+@media (min-width: 701px) { .cap-subiect.card { margin-top: -11px; } }
 .pagina-cont { max-width: 640px; margin: 0 auto; }
 .cap-subiect { margin-top: 0; padding: 10px 16px; border-top: 3px solid var(--accent); }
 .cap-titlu { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; }
