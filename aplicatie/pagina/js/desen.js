@@ -46,6 +46,15 @@ function nod(tag, atribute, text) {
 
 const linie = (x1, y1, x2, y2, clasa) => nod('line', { x1, y1, x2, y2, class: clasa });
 
+const scris = (v) => String(v).replace('.', ',').replace('-', '−');
+
+// Punctele se scriu la fel peste tot: literă mare, cu coordonata în paranteză.
+// „A” la -3 devine A(−3); „a” înseamnă coordonata a, deci A(a).
+function numePunct({ nume, x }) {
+  if (!/^[a-z]$/i.test(nume)) return nume;
+  return `${nume.toUpperCase()}(${nume === nume.toUpperCase() ? scris(x) : nume})`;
+}
+
 // Întoarce desenul (un <svg>) sau null dacă vreun rând nu e scris corect.
 export function axa(randuri) {
   const parti = randuri.map(citeste);
@@ -86,7 +95,7 @@ export function axa(randuri) {
     : [...new Set([0, ...valori])].filter((v) => v >= stanga && v <= dreapta);
   for (const v of new Set([...marcate, ...valori])) {
     svg.append(linie(X(v), y - 4, X(v), y + 4, 'axa'),
-      nod('text', { x: X(v), y: y + 22, class: 'gradatie' }, String(v).replace('.', ',').replace('-', '−')));
+      nod('text', { x: X(v), y: y + 22, class: 'gradatie' }, scris(v)));
   }
 
   for (const p of parti.filter((q) => q.fel === 'interval')) {
@@ -102,12 +111,12 @@ export function axa(randuri) {
       linie(X(d.a) + 2, sus, X(d.b) - 2, sus, 'distanta'),
       linie(X(d.a) + 2, sus - 6, X(d.a) + 2, sus + 6, 'distanta'),
       linie(X(d.b) - 2, sus - 6, X(d.b) - 2, sus + 6, 'distanta'),
-      nod('text', { x: (X(d.a) + X(d.b)) / 2, y: sus - 9, class: 'masura' }, d.nume));
+      nod('text', { x: (X(d.a) + X(d.b)) / 2, y: sus - 9, class: 'masura' }, d.nume.replaceAll('-', '−')));
   }
 
   for (const p of puncte) {
     svg.append(nod('circle', { cx: X(p.x), cy: y, r: 6, class: 'capat plin' }),
-      nod('text', { x: X(p.x), y: y - 12, class: 'nume' }, p.nume));
+      nod('text', { x: X(p.x), y: y - 12, class: 'nume' }, numePunct(p)));
   }
   return svg;
 }
