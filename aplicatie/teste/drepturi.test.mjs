@@ -4,7 +4,7 @@ import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { clientAdmin, clientPublic, ok } from '../unelte/local.mjs';
 
-const TABELE = ['utilizatori', 'subiecte', 'pasi', 'notite', 'intrebari', 'progres', 'acces', 'teme', 'rezolvari_teme', 'aplicatii'];
+const TABELE = ['utilizatori', 'subiecte', 'pasi', 'notite', 'intrebari', 'progres', 'acces', 'teme', 'rezolvari_teme', 'aplicatii', 'insemnari'];
 const admin = clientAdmin();
 const marca = `t${Date.now()}`;
 const conturi = [];
@@ -170,6 +170,17 @@ test('elevul se vede doar pe el; profesorul nu poate face alți profesori din ap
   assert.deepEqual(ok(await ana.client.from('utilizatori').select('id')).map((u) => u.id), [ana.id]);
   const { error } = await prof.client.from('utilizatori').update({ rol: 'profesor' }).eq('id', ana.id);
   assert.ok(error);
+});
+
+test('însemnările sunt personale și doar la pașii pe care îi vezi', async () => {
+  ok(await ana.client.from('insemnari').insert({ pas_id: pasPublic.id, sectiune: 'Definiții', stea: true }));
+  assert.ok((await ana.client.from('insemnari').insert({ pas_id: pasCiorna.id, sectiune: 'x', stea: true })).error,
+    'a pus steluță la o ciornă');
+  assert.ok((await ana.client.from('insemnari')
+    .insert({ pas_id: pasPublic.id, sectiune: 'y', stea: true, utilizator_id: bogdan.id })).error);
+  for (const c of [bogdan, prof]) assert.deepEqual(ok(await c.client.from('insemnari').select('*')), []);
+  await bogdan.client.from('insemnari').delete().eq('pas_id', pasPublic.id);
+  assert.equal(ok(await ana.client.from('insemnari').select('*')).length, 1);
 });
 
 test('după blocare, accesul dispare imediat', async () => {
