@@ -606,6 +606,8 @@ a.chemare .mergi { margin-left: auto; }
 }
 /* formula nu se rupe; pe ecran îngust se derulează în lateral */
 .caseta .formula { display: inline-block; max-width: 100%; overflow-x: auto; overflow-y: hidden; white-space: nowrap; vertical-align: middle; padding-right: 3px; }
+/* calculul de sub explicația pasului */
+.formula.pe-rand { display: block; width: max-content; max-width: 100%; overflow-x: auto; overflow-y: hidden; margin: 4px 0 6px 22px; padding: 3px 3px 3px 0; }
 .caseta.verde { --c: var(--bine); }
 .caseta.portocaliu { --c: var(--ciorna); }
 .caseta.rosu { --c: var(--rau); }
