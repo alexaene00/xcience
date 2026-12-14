@@ -140,12 +140,22 @@ export function gol(pictograma, titlu, text, ...actiuni) {
 // ---------------------------------------------------------------- text cu formule
 
 // O casetă colorată: rândurile încep cu "> ", primul e titlul, cu culoarea în față: "> [verde] Titlu".
-function caseta(linii) {
+function caseta(linii, grup) {
+  const { culoare, titlu, rest } = parteCaseta(linii);
+  return h('div', { class: `caseta ${culoare}` },
+    h('h5', { 'data-titlu': numeCaseta(titlu, grup) }, inLinie(titlu)), rest.map((l) => h('div', null, inLinie(l))));
+}
+
+function parteCaseta(linii) {
   const [cap, ...rest] = linii.map((l) => l.replace(/^\s*>\s?/, ''));
   const [, culoare = 'violet', titlu] = cap.match(/^(?:\[(verde|albastru|portocaliu|rosu|violet)\]\s*)?(.*)$/);
-  return h('div', { class: `caseta ${culoare}` },
-    h('h5', null, inLinie(titlu)), rest.map((l) => h('div', null, inLinie(l))));
+  return { culoare, titlu, rest };
 }
+
+const esteCaseta = (linii) => linii.every((l) => /^\s*>/.test(l));
+
+// Titluri ca „De bază” se repetă, deci caseta se ține minte împreună cu grupul ei.
+const numeCaseta = (titlu, grup) => (grup ? `${grup} › ${titlu}` : titlu);
 
 const blocuri = (sursa) => String(sursa || '').replace(/\r\n/g, '\n').split(/\n\s*\n/);
 
@@ -155,13 +165,21 @@ function titluGrup(bloc) {
   return !rand.includes('\n') && /^\*\*[^*]+\*\*[^.!?]*$/.test(rand) ? rand.replaceAll('**', '') : null;
 }
 
-// Textul unui pas, împărțit pe subtitluri.
+// Textul unui pas, împărțit pe subtitluri: grupurile și, în ele, casetele.
 export function sectiuni(sursa) {
   const parti = [];
+  let grup = null;
   for (const bloc of blocuri(sursa)) {
+    if (!bloc.trim()) continue;
     const titlu = titluGrup(bloc);
-    if (titlu !== null) parti.push({ titlu, sursa: '' });
-    else if (parti.length) parti.at(-1).sursa += `${bloc}\n\n`;
+    if (titlu !== null) {
+      grup = { titlu, sursa: '' };
+      parti.push(grup);
+      continue;
+    }
+    const linii = bloc.split('\n');
+    if (esteCaseta(linii)) parti.push({ titlu: numeCaseta(parteCaseta(linii).titlu, grup?.titlu), sursa: bloc });
+    if (grup) grup.sursa += `${bloc}\n\n`;
   }
   return parti;
 }
@@ -170,19 +188,21 @@ export function sectiuni(sursa) {
 export function textBogat(sursa) {
   const radacina = h('div', { class: 'bogat' });
   let grup = null; // casetele vecine stau una lângă alta
+  let subtitlu = null; // ultimul titlu de grup
   for (const bloc of blocuri(sursa)) {
     if (!bloc.trim()) continue;
     const linii = bloc.split('\n');
     const marcat = /^\s*-\s+/;
     const numerotat = /^\s*\d+[.)]\s+/;
-    if (linii.every((l) => /^\s*>/.test(l))) {
+    if (esteCaseta(linii)) {
       if (!grup) radacina.append(grup = h('div', { class: 'casete' }));
-      grup.append(caseta(linii));
+      grup.append(caseta(linii, subtitlu));
       continue;
     }
     grup = null;
     const titlu = titluGrup(bloc);
     if (titlu !== null) {
+      subtitlu = titlu;
       radacina.append(h('h4', { class: 'grup', 'data-titlu': titlu }, inLinie(titlu)));
     } else if (linii.every((l) => marcat.test(l))) {
       radacina.append(h('ul', null, linii.map((l) => h('li', null, inLinie(l.replace(marcat, ''))))));
