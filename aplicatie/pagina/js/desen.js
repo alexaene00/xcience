@@ -117,8 +117,12 @@ export function axa(randuri) {
 
   for (const d of distante) {
     const sus = y - loculNumelor - 4 - d.rand * RAND;
-    svg.append(linie(X(d.a), sus, X(d.a), y, 'ghid'), linie(X(d.b), sus, X(d.b), y, 'ghid'),
-      linie(X(d.a) + 2, sus, X(d.b) - 2, sus, 'distanta'),
+    // linia punctată se întrerupe în dreptul numelui unui punct, să nu-l taie
+    for (const x of [d.a, d.b]) {
+      if (puncte.some((p) => p.x === x && p.nume)) svg.append(linie(X(x), sus, X(x), y - 30, 'ghid'));
+      else svg.append(linie(X(x), sus, X(x), y, 'ghid'));
+    }
+    svg.append(linie(X(d.a) + 2, sus, X(d.b) - 2, sus, 'distanta'),
       linie(X(d.a) + 2, sus - 6, X(d.a) + 2, sus + 6, 'distanta'),
       linie(X(d.b) - 2, sus - 6, X(d.b) - 2, sus + 6, 'distanta'),
       nod('text', { x: (X(d.a) + X(d.b)) / 2, y: sus - 9, class: 'masura' }, textDistanta(d.nume, puncte)));
