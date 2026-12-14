@@ -71,7 +71,6 @@ export const api = {
   // Ce subiecte sunt deschise fiecărui elev.
   acces: (elevId) => q(sb.from('acces').select('subiect_id').eq('elev_id', elevId)),
   toatAccesul: () => q(sb.from('acces').select('*')),
-  accesSubiect: (subiectId) => q(sb.from('acces').select('elev_id').eq('subiect_id', subiectId)),
   deschide: (elevId, subiectIds) => q(sb.from('acces').upsert(
     subiectIds.map((subiect_id) => ({ elev_id: elevId, subiect_id })),
     { onConflict: 'elev_id,subiect_id', ignoreDuplicates: true })),
