@@ -59,6 +59,8 @@ export async function ecranElevi() {
     await api.modificaElev(e.id, { stare: stareNoua });
     mesaj(stareNoua === 'aprobat' ? `${e.nume} are acum cont activ.` : `Accesul pentru ${e.nume} este oprit.`);
     await reimprospateaza();
+    // Contul nou nu vede nicio lecție: se deschide direct alegerea lor.
+    if (e.stare === 'asteptare' && stareNoua === 'aprobat') await alegeAccesul(e);
   });
 
   const editeaza = (e) => formular({
@@ -86,24 +88,31 @@ export async function ecranElevi() {
         cifra(`${suma.tema.corecte}/${suma.tema.total}`, 'teme corecte'),
         cifra(`${suma.clasa.singur}/${suma.clasa.facut}`, 'exerciții singur')),
       h('p', { class: 'etichete' },
-        h('span', { class: 'eticheta' }, deschise.size === 1 ? '1 subiect deschis' : `${deschise.size} subiecte deschise`),
+        h('span', { class: 'eticheta' }, deschise.size === 1 ? '1 lecție deblocată' : `${deschise.size} lecții deblocate`),
         h('span', { class: 'eticheta' }, zile === 1 ? '1 zi la rând' : `${zile} zile la rând`),
         h('span', { class: 'eticheta' }, intrebate === 1 ? '1 întrebare' : `${intrebate} întrebări`)),
     ];
   };
 
-  const card = (e) => h('div', { class: e.stare === 'asteptare' ? 'card elev deschisa' : 'card elev' },
-    h('div', { class: 'persoana' },
-      avatar(e.nume),
-      h('div', null, h('strong', null, e.nume), h('small', null, e.email))),
+  // La un elev aprobat, apăsarea pe nume deschide alegerea lecțiilor.
+  const persoana = (e) => {
+    const continut = [avatar(e.nume), h('div', null, h('strong', null, e.nume), h('small', null, e.email))];
+    if (e.stare !== 'aprobat') return h('div', { class: 'persoana' }, continut);
+    return h('button', { type: 'button', class: 'persoana apasabila', title: 'Deblochează lecții', onclick: actiune(() => alegeAccesul(e)) },
+      continut, icon('inainte'));
+  };
+
+  const card = (e) => h('div',{ class: e.stare === 'asteptare' ? 'card elev deschisa' : 'card elev' },
+    persoana(e),
     h('p', { class: 'etichete' },
       e.clasa && h('span', { class: 'eticheta' }, `clasa ${CLASE[e.clasa]}`),
       e.profil && h('span', { class: 'eticheta' }, PROFILURI_SCURT[e.profil]),
       h('span', { class: 'eticheta' }, `cont din ${data(e.creat_la)}`)),
     e.stare === 'aprobat' && statistici(e),
+    e.stare === 'asteptare' && h('p', { class: 'discret' }, 'După „Aprobă” alegi ce lecții îi deblochezi.'),
     h('div', { class: 'butoane' },
       e.stare !== 'aprobat' && h('button', { onclick: schimbaStare(e, 'aprobat') }, icon('bifat'), e.stare === 'blocat' ? 'Redă accesul' : 'Aprobă'),
-      e.stare === 'aprobat' && h('button', { onclick: actiune(() => alegeAccesul(e)) }, icon('ochi'), 'Ce vede'),
+      e.stare === 'aprobat' && h('button', { onclick: actiune(() => alegeAccesul(e)) }, icon('lacat'), 'Deblochează lecții'),
       e.stare === 'aprobat' && h('button', { class: 'secundar', onclick: actiune(() => arataSituatia(e, date)) }, icon('carte'), 'Situația'),
       h('button', { class: 'secundar', onclick: () => editeaza(e) }, icon('creion'), 'Modifică'),
       e.stare === 'asteptare' && h('button', { class: 'pericol', onclick: schimbaStare(e, 'blocat') }, 'Respinge'),

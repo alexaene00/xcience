@@ -1,4 +1,4 @@
-// Fereastra „Ce vede”: profesorul bifează subiectele deschise unui elev.
+// Fereastra „Deblochează lecții”: profesorul bifează ce lecții vede un elev.
 import { api } from '../api.js';
 import { h, fereastra, mesaj, CLASE, PROFILURI_SCURT } from '../ui.js';
 import { reimprospateaza } from '../app.js';
@@ -14,7 +14,7 @@ export async function alegeAccesul(elev) {
   const numar = h('span', { class: 'discret numarator' });
   const recalculeaza = () => {
     const n = [...casute.values()].filter((c) => c.checked).length;
-    numar.textContent = n === 1 ? '1 subiect deschis' : `${n} subiecte deschise`;
+    numar.textContent = n === 1 ? '1 lecție deblocată' : `${n} lecții deblocate`;
     for (const { tot, ale } of totaluri) {
       tot.checked = ale.every((c) => c.checked);
       tot.indeterminate = !tot.checked && ale.some((c) => c.checked);
@@ -39,7 +39,7 @@ export async function alegeAccesul(elev) {
           casute.set(s.id, casuta);
           ale.push(casuta);
           return h('label', { class: 'bifa rand' }, casuta, h('span', null, s.titlu),
-            cuLectie.has(s.id) && h('span', { class: 'eticheta accent' }, 'lecție'),
+            cuLectie.has(s.id) && h('span', { class: 'eticheta accent' }, 'publicată'),
             cuCiorne.has(s.id) && h('span', { class: 'eticheta ciorna' }, 'ciornă'));
         });
         const tot = h('input', {
@@ -53,11 +53,11 @@ export async function alegeAccesul(elev) {
 
   recalculeaza();
   fereastra({
-    titlu: `Ce vede ${elev.nume}`,
+    titlu: `Deblochează lecții: ${elev.nume}`,
     corp: [
       h('p', { class: 'discret' },
-        elev.profil ? `Subiectele de la profilul ${PROFILURI_SCURT[elev.profil]}. ` : '',
-        'Elevul vede pașii și temele publicate doar la ce bifezi aici.'),
+        elev.profil ? `Lecțiile de la profilul ${PROFILURI_SCURT[elev.profil]}. ` : '',
+        'Elevul vede doar ce bifezi aici, și doar părțile publicate din lecția bifată.'),
       corp,
     ],
     nota: numar,
@@ -67,7 +67,7 @@ export async function alegeAccesul(elev) {
       const scoase = [...inainte].filter((id) => casute.has(id) && !casute.get(id).checked);
       if (adaugate.length) await api.deschide(elev.id, adaugate);
       if (scoase.length) await api.inchide(elev.id, scoase);
-      mesaj(`Salvat. ${elev.nume} vede acum ${acum.length} ${acum.length === 1 ? 'subiect' : 'subiecte'}.`);
+      mesaj(`Salvat. ${elev.nume} are acum ${acum.length} ${acum.length === 1 ? 'lecție deblocată' : 'lecții deblocate'}.`);
       await reimprospateaza();
     },
   });

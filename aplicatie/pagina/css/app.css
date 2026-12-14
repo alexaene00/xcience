@@ -293,6 +293,9 @@ h3 .eticheta { margin-left: 8px; vertical-align: 2px; }
 .persoana { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .persoana > div { min-width: 0; overflow-wrap: anywhere; line-height: 1.35; }
 .persoana > .eticheta { margin-left: auto; }
+button.persoana { width: 100%; justify-content: flex-start; padding: 0; background: none; border: 0; color: inherit; font: inherit; text-align: left; }
+button.persoana:hover { filter: none; box-shadow: none; color: var(--accent); }
+button.persoana > .icon { margin-left: auto; flex: none; }
 
 progress { display: block; width: 100%; height: 8px; border: 0; border-radius: 99px; overflow: hidden; background: var(--card-2); appearance: none; }
 progress::-webkit-progress-bar { background: var(--card-2); border-radius: 99px; }
