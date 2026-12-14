@@ -164,8 +164,7 @@ function antetProfesor(subiecte, pasi, teme) {
   return [
     h('header', { class: 'erou' },
       h('div', null,
-        h('h1', null, 'Programa de matematică'),
-        h('p', null, 'Alege un subiect ca să scrii lecția.')),
+        h('h1', null, 'Programa de matematică')),
       h('div', { class: 'cifre' },
         cifra(subiecte.length, 'subiecte'), cifra(cuLectie, 'cu lecție'), cifra(ciorne, 'pași ciornă'))),
     deCorectat > 0 && chemare(deCorectat === 1 ? 'O temă de corectat' : `${deCorectat} teme de corectat`, 'Corectează'),
