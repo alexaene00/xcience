@@ -57,11 +57,19 @@ function unelte(titluNod, pasId, sectiune, rand, dupaSalvare) {
   titluNod.after(text);
 }
 
+// Subtitlul la care să sară lecția, după o apăsare în caiet.
+let tinta = null;
+
 // Pune butoanele la toate subtitlurile dintr-un text de lecție.
 export function cuInsemnari(nod, pasId, insemnari, dupaSalvare) {
-  if (!insemnari) return nod;
   for (const titlu of nod.querySelectorAll('h4.grup, .caseta > h5')) {
     const sectiune = titlu.dataset.titlu;
+    if (tinta?.pasId === pasId && tinta.sectiune === sectiune) {
+      tinta = null;
+      // lecția intră în pagină abia după ce e construită toată
+      setTimeout(() => titlu.scrollIntoView({ block: 'start' }), 50);
+    }
+    if (!insemnari) continue;
     const rand = insemnari.find((x) => x.pas_id === pasId && x.sectiune === sectiune);
     unelte(titlu, pasId, sectiune, rand, dupaSalvare);
   }
@@ -80,7 +88,13 @@ export async function ecranCaiet() {
   const card = (x) => {
     const p = pas.get(x.pas_id);
     const parte = p && sectiuni(p.continut).find((s) => s.titlu === x.sectiune);
-    const titlu = h('h4', { class: 'grup' }, inLinie(x.sectiune));
+    // Apăsarea pe titlu deschide lecția întreagă, la locul de unde e salvat.
+    const titlu = h('h4', { class: 'grup' }, p
+      ? h('a', {
+        href: `#/subiect/${p.subiect_id}/${p.caiet}`,
+        onclick: () => { tinta = { pasId: x.pas_id, sectiune: x.sectiune }; },
+      }, inLinie(x.sectiune), icon('inainte'))
+      : inLinie(x.sectiune));
     const nod = h('div', { class: 'card insemnare' },
       p && h('p', { class: 'unde' },
         h('a', { href: `#/subiect/${p.subiect_id}/${p.caiet}` }, p.titlu)),
@@ -111,8 +125,8 @@ export async function ecranCaiet() {
       gol('stea', 'Caietul e gol', 'Într-o lecție, apasă steluța sau „Notiță” de lângă un subtitlu.')),
     grupe.map(([s, ale]) => h('section', null,
       h('h2', null, `${s.titlu} · clasa ${CLASE[s.clasa]}`),
-      h('div', { class: 'carduri' }, ale.map(card)))),
+      h('div', { class: 'lista-caiet' }, ale.map(card)))),
     ramase.length > 0 && h('section', null,
       h('h2', null, 'Din lecții care nu mai sunt disponibile'),
-      h('div', { class: 'carduri' }, ramase.map(card))));
+      h('div', { class: 'lista-caiet' }, ramase.map(card))));
 }
