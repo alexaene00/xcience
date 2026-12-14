@@ -8,7 +8,7 @@ export function ecranCont() {
   const despre = [eu.rol === 'profesor' ? 'profesor' : null,
     eu.clasa && `clasa ${CLASE[eu.clasa]}`, PROFILURI[eu.profil]].filter(Boolean).join(' · ');
   return h('div', null,
-    h('div', { class: 'coloane' },
+    h('div', { class: 'pagina-cont' },
     h('div', { class: 'card profil' },
       avatar(eu.nume, 'mare'),
       h('h1', null, eu.nume),
