@@ -143,8 +143,13 @@ export function gol(pictograma, titlu, text, ...actiuni) {
 // O casetă colorată: rândurile încep cu "> ", primul e titlul, cu culoarea în față: "> [verde] Titlu".
 function caseta(linii, grup) {
   const { culoare, titlu, rest } = parteCaseta(linii);
-  return h('div', { class: `caseta ${culoare}` },
-    h('h5', { 'data-titlu': numeCaseta(titlu, grup) }, inLinie(titlu)), rest.map((l) => h('div', null, inLinie(l))));
+  // De la primul „Exemplu” în jos, rândurile stau într-o coloană a lor, lângă formule.
+  const i = rest.findIndex((l) => l.startsWith('**Exemplu'));
+  const [formule, exemple] = i < 0 ? [rest, []] : [rest.slice(0, i), rest.slice(i)];
+  const coloana = (clasa, linii) => linii.length > 0 && h('div', { class: clasa }, linii.map((l) => h('div', null, inLinie(l))));
+  return h('div', { class: `caseta ${culoare}${exemple.length ? '' : ' fara-exemplu'}` },
+    h('h5', { 'data-titlu': numeCaseta(titlu, grup) }, inLinie(titlu)),
+    coloana('formule', formule), coloana('exemple', exemple));
 }
 
 function parteCaseta(linii) {
