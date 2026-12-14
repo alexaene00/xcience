@@ -552,6 +552,8 @@ a.chemare .mergi { margin-left: auto; }
 .unealta.stea.pusa .icon { fill: currentColor; }
 .nota-mea { margin: 6px 0 10px; padding: 4px 14px; border-left: 5px solid #e0a100; border-radius: var(--raza);
   background: color-mix(in srgb, #e0a100 10%, var(--card)); }
+.caseta > .nota-mea { padding: 4px 14px; }
+.caseta > .nota-mea + div { border-top: 0; }
 
 /* casetele stau alături doar cât încap fără să rupă un rând */
 .casete { display: flex; flex-wrap: wrap; gap: 14px; margin: 14px 0; }
