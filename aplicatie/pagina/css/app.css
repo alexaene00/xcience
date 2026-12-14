@@ -561,6 +561,7 @@ a.chemare .mergi { margin-left: auto; }
 .bogat .katex-display > .katex { text-align: left; }
 /* fracțiile din rânduri alăturate să nu se atingă */
 .bogat li + li { margin-top: 7px; }
+.bogat strong.nr { margin-right: .55em; }
 .formula-bloc { overflow-x: auto; overflow-y: hidden; padding: 4px 0; }
 /* casete colorate: scheme de reținut */
 /* steluța și notița de lângă un subtitlu (Caietul meu) */
