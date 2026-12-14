@@ -608,7 +608,9 @@ a.chemare .mergi { margin-left: auto; }
 .caseta.portocaliu { --c: var(--ciorna); }
 .caseta.rosu { --c: var(--rau); }
 .caseta.albastru { --c: #2f7de1; }
-.bogat .caseta .katex-display, .bogat .caseta .katex-display > .katex { text-align: center; }
+/* și formulele mari încep din același loc cu restul, nu din mijloc */
+.bogat .caseta .katex-display, .bogat .caseta .katex-display > .katex { text-align: left; }
+.bogat .caseta .katex-display { margin: 0; }
 
 /* ------------------------------------------------ fereastră și mesaje */
 
