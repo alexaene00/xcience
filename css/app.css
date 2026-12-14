@@ -554,6 +554,10 @@ a.chemare .mergi { margin-left: auto; }
   background: color-mix(in srgb, #e0a100 10%, var(--card)); }
 .caseta > .nota-mea { padding: 4px 14px; }
 .caseta > .nota-mea + div { border-top: 0; }
+/* în caiet, însemnările stau una sub alta; titlul duce la lecție */
+.lista-caiet { display: flex; flex-direction: column; gap: 12px; }
+.lista-caiet > .card { margin: 0; }
+.insemnare .grup > a { display: inline-flex; align-items: center; gap: 4px; color: inherit; text-decoration: underline; }
 
 /* casetele stau alături doar cât încap fără să rupă un rând */
 .casete { display: flex; flex-wrap: wrap; gap: 14px; margin: 14px 0; }
