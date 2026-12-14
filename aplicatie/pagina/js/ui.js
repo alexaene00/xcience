@@ -144,7 +144,9 @@ export function gol(pictograma, titlu, text, ...actiuni) {
 function caseta(linii, grup) {
   const { culoare, titlu, rest } = parteCaseta(linii);
   // De la primul „Exemplu” în jos, rândurile stau într-o coloană a lor, lângă formule.
-  const i = rest.findIndex((l) => l.startsWith('**Exemplu'));
+  // La fel rezultatul de sub un calcul pe mai multe etaje ($$…$$): stă alături de el.
+  const dupaCalcul = rest.length === 2 && rest[0].startsWith('$$') && !rest[1].startsWith('$$');
+  const i = dupaCalcul ? 1 : rest.findIndex((l) => l.startsWith('**Exemplu'));
   const [formule, exemple] = i < 0 ? [rest, []] : [rest.slice(0, i), rest.slice(i)];
   const coloana = (clasa, linii) => linii.length > 0 && h('div', { class: clasa }, linii.map((l) => h('div', null, inLinie(l))));
   return h('div', { class: `caseta ${culoare}${exemple.length ? '' : ' fara-exemplu'}` },
