@@ -126,6 +126,8 @@ main { max-width: 1640px; margin: 0 auto; padding: 16px 24px 56px; }
     border-right: 1px solid var(--linie);
   }
   #antet .logo { align-self: flex-start; margin-left: 14px; }
+  /* titlul paginii stă pe același rând cu numele din meniu */
+  body.in-aplicatie main { padding-top: 53px; }
   #antet .logo-desen { height: 26px; }
   #antet nav { display: flex; flex: 1; flex-direction: column; gap: 2px; }
   #antet nav a { padding: 8px 12px; border-radius: 10px; }
