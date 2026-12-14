@@ -37,6 +37,7 @@ const PICTOGRAME = {
   elevi: 'M16 20v-1a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v1M9.5 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM21 20v-1a4 4 0 0 0-3-3.9M16 4.1a3.5 3.5 0 0 1 0 6.8',
   lacat: 'M6 11h12a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-8a1 1 0 0 1 1-1zM8 11V7a4 4 0 0 1 8 0v4',
   bifat: 'M20 6 9 17l-5-5',
+  stea: 'M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3l-5.6 2.9 1.1-6.2L3 9.6l6.2-.9z',
   start: 'M8 5.5v13l10.5-6.5z',
   cauta: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4',
   inainte: 'M9 6l6 6-6 6',
@@ -146,11 +147,30 @@ function caseta(linii) {
     h('h5', null, inLinie(titlu)), rest.map((l) => h('div', null, inLinie(l))));
 }
 
+const blocuri = (sursa) => String(sursa || '').replace(/\r\n/g, '\n').split(/\n\s*\n/);
+
+// Un rând întreg îngroșat (eventual cu o precizare după el) e titlul unui grup; altfel null.
+function titluGrup(bloc) {
+  const rand = bloc.trim();
+  return !rand.includes('\n') && /^\*\*[^*]+\*\*[^.!?]*$/.test(rand) ? rand.replaceAll('**', '') : null;
+}
+
+// Textul unui pas, împărțit pe subtitluri.
+export function sectiuni(sursa) {
+  const parti = [];
+  for (const bloc of blocuri(sursa)) {
+    const titlu = titluGrup(bloc);
+    if (titlu !== null) parti.push({ titlu, sursa: '' });
+    else if (parti.length) parti.at(-1).sursa += `${bloc}\n\n`;
+  }
+  return parti;
+}
+
 // Acceptă: paragrafe, liste cu "- " sau "1. ", casete cu "> ", **îngroșat**, $formulă$ și $$formulă$$.
 export function textBogat(sursa) {
   const radacina = h('div', { class: 'bogat' });
   let grup = null; // casetele vecine stau una lângă alta
-  for (const bloc of String(sursa || '').replace(/\r\n/g, '\n').split(/\n\s*\n/)) {
+  for (const bloc of blocuri(sursa)) {
     if (!bloc.trim()) continue;
     const linii = bloc.split('\n');
     const marcat = /^\s*-\s+/;
@@ -161,9 +181,9 @@ export function textBogat(sursa) {
       continue;
     }
     grup = null;
-    // un rând întreg îngroșat (eventual cu o precizare după el) e titlul unui grup
-    if (linii.length === 1 && /^\*\*[^*]+\*\*[^.!?]*$/.test(bloc.trim())) {
-      radacina.append(h('h4', { class: 'grup' }, inLinie(bloc.trim().replaceAll('**', ''))));
+    const titlu = titluGrup(bloc);
+    if (titlu !== null) {
+      radacina.append(h('h4', { class: 'grup', 'data-titlu': titlu }, inLinie(titlu)));
     } else if (linii.every((l) => marcat.test(l))) {
       radacina.append(h('ul', null, linii.map((l) => h('li', null, inLinie(l.replace(marcat, ''))))));
     } else if (linii.every((l) => numerotat.test(l))) {
