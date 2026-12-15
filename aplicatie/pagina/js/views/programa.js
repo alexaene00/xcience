@@ -48,7 +48,7 @@ function fileLectie(f) {
   return h('span', { class: 'file-lectie' }, Object.keys(NUME_FILE).map((cheie) => {
     const { fel, text, titlu = fel } = stareFila(cheie, f);
     return h('span', { class: `fila ${fel}`, title: TITLURI[titlu] },
-      icon('bec'), h('b', null, `${NUME_FILE[cheie]}:`), text);
+      icon('bec'), h('b', null, NUME_FILE[cheie]), h('span', { class: 'cate' }, text));
   }));
 }
 
