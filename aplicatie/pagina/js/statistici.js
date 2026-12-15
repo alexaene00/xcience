@@ -29,6 +29,28 @@ export function peSubiect(pasi, progres, teme) {
   return rezultat;
 }
 
+// Pentru profesor: ce e scris în fiecare filă a unei lecții (cele trei caiete și „Curiozități”),
+// cu partea publică și partea în ciornă. pasi: toți, și cei în ciornă; aplicatii: textele „Curiozități”.
+const fara = () => ({
+  teorie: { publice: 0, ciorne: 0 },
+  clasa: { publice: 0, ciorne: 0 },
+  tema: { publice: 0, ciorne: 0 },
+  folos: null, // null = nescris, apoi 'public' sau 'ciorna'
+});
+
+export const fileGoale = fara;
+
+export function fileScrise(pasi, aplicatii) {
+  const rezultat = new Map();
+  const al = (id) => {
+    if (!rezultat.has(id)) rezultat.set(id, fara());
+    return rezultat.get(id);
+  };
+  for (const p of pasi) al(p.subiect_id)[p.caiet][p.publicat ? 'publice' : 'ciorne'] += 1;
+  for (const a of aplicatii) al(a.subiect_id).folos = a.publicat ? 'public' : 'ciorna';
+  return rezultat;
+}
+
 // Adună situația mai multor lecții.
 export function aduna(situatii) {
   const suma = gol();

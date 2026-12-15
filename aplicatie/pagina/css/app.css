@@ -397,6 +397,16 @@ a.lectie progress { margin-top: auto; }
 .semn-rand.ordine { font-size: .84rem; font-weight: 700; font-variant-numeric: tabular-nums; }
 .incuiat { display: inline-flex; align-items: center; color: var(--discret); }
 .incuiat .icon { width: 15px; height: 15px; }
+/* Profesor: cele patru file ale lecției, pe un rând sub titlu. Bec aprins verde = public, portocaliu = în ciornă, stins = gol. */
+.file-lectie { display: flex; flex-wrap: wrap; gap: 4px 6px; flex: 1 0 calc(100% - 38px); margin: 2px 0 3px 38px; }
+.fila { display: inline-flex; align-items: center; gap: 5px; padding: 2px 10px 2px 7px; border: 1px solid transparent; border-radius: 99px; background: var(--card-2); color: var(--discret); font-size: .74rem; font-weight: 600; white-space: nowrap; }
+.fila b { font-weight: 800; }
+.fila .icon { width: 14px; height: 14px; }
+.fila.gata { background: var(--bine-slab); color: var(--bine); }
+.fila.ciorna { background: var(--ciorna-slab); color: var(--ciorna); }
+.fila.gata .icon, .fila.ciorna .icon { fill: color-mix(in srgb, currentColor 35%, transparent); filter: drop-shadow(0 0 2.5px currentColor); }
+.fila.goala { background: transparent; border: 1px dashed var(--linie); }
+.fila.goala .icon { opacity: .55; }
 .nota { margin-top: 24px; color: var(--discret); font-size: .86rem; text-align: center; }
 
 /* ------------------------------------------------ subiect */

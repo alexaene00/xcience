@@ -3,7 +3,7 @@
 import { api } from '../api.js';
 import { h, icon, baraProgres, gol, CLASE, PROFILURI, PROFILURI_SCURT } from '../ui.js';
 import { stare, esteProfesor } from '../app.js';
-import { CAIETE, peSubiect, aduna, goala, mers, calificativ, puncte, nivel, zileLaRand } from '../statistici.js';
+import { CAIETE, peSubiect, aduna, goala, mers, calificativ, puncte, nivel, zileLaRand, fileScrise, fileGoale } from '../statistici.js';
 
 const filtre = {};
 
@@ -19,26 +19,57 @@ function citesteFiltre() {
 }
 
 const faraDiacritice = (t) => t.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
-const pasiText = (n) => (n === 1 ? '1 pas' : `${n} pași`);
+// Cele patru file ale unei lecții, pentru profesor: bec aprins și verde = public,
+// aprins și portocaliu = în ciornă, bec stins = gol.
+const NUME_FILE = { ...CAIETE, folos: 'Curiozități' };
+const UNITATI = { teorie: ['pas', 'pași'], clasa: ['exercițiu', 'exerciții'], tema: ['temă', 'teme'] };
+const TITLURI = {
+  gata: 'Public: elevii cărora le-ai deschis lecția o văd.',
+  ciorna: 'În ciornă: elevii nu o văd încă.',
+  mixt: 'O parte e publică, restul e în ciornă. Elevii o văd doar pe cea publică.',
+  goala: 'Gol: nimic scris încă.',
+};
+
+function stareFila(cheie, f) {
+  if (cheie === 'folos') {
+    if (f.folos === 'public') return { fel: 'gata', text: 'public' };
+    return f.folos === 'ciorna' ? { fel: 'ciorna', text: 'ciornă' } : { fel: 'goala', text: 'gol' };
+  }
+  const { publice, ciorne } = f[cheie];
+  const [unu, mai] = UNITATI[cheie];
+  const cate = (n) => `${n} ${n === 1 ? unu : mai}`;
+  if (!publice && !ciorne) return { fel: 'goala', text: 'gol' };
+  if (!ciorne) return { fel: 'gata', text: cate(publice) };
+  if (!publice) return { fel: 'ciorna', text: `${cate(ciorne)} în ciornă` };
+  return { fel: 'ciorna', titlu: 'mixt', text: `${cate(publice)} + ${ciorne} în ciornă` };
+}
+
+function fileLectie(f) {
+  return h('span', { class: 'file-lectie' }, Object.keys(NUME_FILE).map((cheie) => {
+    const { fel, text, titlu = fel } = stareFila(cheie, f);
+    return h('span', { class: `fila ${fel}`, title: TITLURI[titlu] },
+      icon('bec'), h('b', null, `${NUME_FILE[cheie]}:`), text);
+  }));
+}
 
 export async function ecranPrograma() {
   citesteFiltre();
   const prof = esteProfesor();
-  const [subiecte, pasi, progres, acces, teme] = await Promise.all([
+  const [subiecte, pasi, progres, acces, teme, aplicatii] = await Promise.all([
     api.subiecte(),
     api.toatePasii(),
     prof ? [] : api.progres(stare.eu.id),
     prof ? [] : api.acces(stare.eu.id),
     api.teme(),
+    prof ? api.toateAplicatiile() : [],
   ]);
   const deschise = new Set(acces.map((a) => a.subiect_id));
   const situatii = peSubiect(pasi, progres, teme);
-  const ciorne = new Map();
-  for (const p of pasi) if (!p.publicat) ciorne.set(p.subiect_id, (ciorne.get(p.subiect_id) || 0) + 1);
+  const file = fileScrise(pasi, aplicatii);
   const lectia = (s) => {
     const situatie = situatii.get(s.id) || goala();
     const { facut, total } = mers(situatie);
-    return { situatie, total, gata: facut, ciorne: ciorne.get(s.id) || 0 };
+    return { situatie, total, gata: facut };
   };
 
   const lista = h('div');
@@ -52,16 +83,10 @@ export async function ecranPrograma() {
     return h('span', { class: `semn-rand ordine ${fel}` }, nr);
   };
 
+  // Profesorul vede starea lecției pe file, sub titlu; elevul, câți pași a făcut.
   const stareRand = (s) => {
+    if (prof) return null;
     const l = lectia(s);
-    if (prof) {
-      if (!l.total) return null;
-      const publice = l.total - l.ciorne;
-      return [
-        publice > 0 && h('span', { class: 'eticheta gata' }, `public: ${pasiText(publice)}`),
-        l.ciorne > 0 && h('span', { class: 'eticheta ciorna' }, `ciornă: ${pasiText(l.ciorne)}`),
-      ];
-    }
     if (!deschise.has(s.id) || !l.total) return null;
     return h('span', { class: l.gata === l.total ? 'eticheta gata' : 'eticheta accent' }, `${l.gata}/${l.total} pași`);
   };
@@ -113,6 +138,7 @@ export async function ecranPrograma() {
               stareRand(s),
               inchis && h('span', { class: 'incuiat', title: 'Închis' }, icon('lacat')),
               h('span', { class: laBac ? 'eticheta bac' : 'eticheta' }, laBac ? 'BAC' : 'la școală')),
+            prof && fileLectie(file.get(s.id) || fileGoale()),
             icon('inainte')));
         }))));
     }
