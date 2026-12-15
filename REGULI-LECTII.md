@@ -39,7 +39,7 @@ Reguli de urmat la orice lecție nouă sau modificată.
 
 ## Desene
 
-- Unde se spune „interpretare geometrică”, există și desenul.
+- **Unde se spune „interpretare geometrică”, există și desenul, chiar sub ea.** Interpretarea se scrie în propoziții complete, pe pași: ce reprezintă pe axă fiecare literă, ce spune relația despre distanță și de ce extremitățile sunt acolo. O expresie fără verb, de exemplu „punctele aflate la o distanță mai mică decât $r$”, nu explică nimic.
 - Pe un desen de exemplu apar numere, nu litere generale amestecate cu numere.
 - Punctele se notează cu literă mare.
 - **Capetele unui interval se desenează pe axă cu paranteze**, ca în manual: [ ] dacă numărul aparține, ( ) dacă nu aparține. Nu cu punct plin și punct gol. La capetele axei se scrie −∞ și +∞.
