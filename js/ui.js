@@ -58,6 +58,7 @@ const PICTOGRAME = {
   teme: 'M9 3h6v4H9zM9 5H5v16h14V5h-4M8.5 14l2.5 2.5 4.5-4.5',
   manuale: 'M4 4h4v16H4zM10 4h4v16h-4zM15.2 5.2l3.8-1 3.6 14.6-3.8 1z',
   camera: 'M4 8h3l2-3h6l2 3h3v11H4zM12 16.5a3.3 3.3 0 1 0 0-6.6 3.3 3.3 0 0 0 0 6.6z',
+  bec: 'M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5M9 18h6M10 22h4',
 };
 
 export function icon(nume) {

@@ -59,6 +59,8 @@ export const api = {
     q(sb.from('aplicatii').upsert({ subiect_id: subiectId, text }, { onConflict: 'subiect_id' })),
   publicaAplicatia: (subiectId, publicat) => q(sb.from('aplicatii').update({ publicat }).eq('subiect_id', subiectId)),
   stergeAplicatie: (subiectId) => q(sb.from('aplicatii').delete().eq('subiect_id', subiectId)),
+  // Starea „Curiozităților” de la toate lecțiile (doar profesorul le vede pe toate), fără text.
+  toateAplicatiile: () => q(sb.from('aplicatii').select('subiect_id, publicat')),
 
   // „Caietul meu”: baza întoarce doar însemnările celui autentificat.
   insemnari: () => q(sb.from('insemnari').select('*').order('creat_la')),
