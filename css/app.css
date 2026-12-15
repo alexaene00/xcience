@@ -310,6 +310,8 @@ progress::-moz-progress-bar { background: var(--accent); border-radius: 99px; }
 .coloane { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 0 14px; align-items: start; }
 .domenii { columns: 360px; column-gap: 12px; }
 .domenii > .card { break-inside: avoid; margin: 0 0 12px; }
+/* Profesor: capitolele unul sub altul, pe o singură coloană, ca să nu le compari cu cele de alături. */
+.domenii.unu { columns: auto; max-width: 720px; }
 /* În coloane, etichetele trec pe rândul de jos când titlul nu mai are loc. */
 :is(.domenii, .coloane) .subiecte a { flex-wrap: wrap; row-gap: 2px; }
 :is(.domenii, .coloane) .subiecte .titlu { flex: 1 1 170px; }

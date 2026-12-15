@@ -116,11 +116,11 @@ export async function ecranPrograma() {
 
     const noduri = [];
     let clasa = null;
-    let domenii = null; // coloanele cu domeniile clasei curente
+    let domenii = null; // domeniile clasei curente: elevul le vede pe coloane, profesorul unul sub altul
     for (const ale of grupe.values()) {
       if (ale[0].clasa !== clasa) {
         clasa = ale[0].clasa;
-        domenii = h('div', { class: 'domenii' });
+        domenii = h('div', { class: prof ? 'domenii unu' : 'domenii' });
         noduri.push(h('h2', null, `Clasa ${CLASE[clasa]}`), domenii);
       }
       const prima = numere.get(ale[0].id);
