@@ -397,16 +397,19 @@ a.lectie progress { margin-top: auto; }
 .semn-rand.ordine { font-size: .84rem; font-weight: 700; font-variant-numeric: tabular-nums; }
 .incuiat { display: inline-flex; align-items: center; color: var(--discret); }
 .incuiat .icon { width: 15px; height: 15px; }
-/* Profesor: cele patru file ale lecției, pe un rând sub titlu. Bec aprins verde = public, portocaliu = în ciornă, stins = gol. */
-.file-lectie { display: flex; flex-wrap: wrap; gap: 4px 6px; flex: 1 0 calc(100% - 38px); margin: 2px 0 3px 38px; }
-.fila { display: inline-flex; align-items: center; gap: 5px; padding: 2px 10px 2px 7px; border: 1px solid transparent; border-radius: 99px; background: var(--card-2); color: var(--discret); font-size: .74rem; font-weight: 600; white-space: nowrap; }
-.fila b { font-weight: 800; }
-.fila .icon { width: 14px; height: 14px; }
-.fila.gata { background: var(--bine-slab); color: var(--bine); }
-.fila.ciorna { background: var(--ciorna-slab); color: var(--ciorna); }
-.fila.gata .icon, .fila.ciorna .icon { fill: color-mix(in srgb, currentColor 35%, transparent); filter: drop-shadow(0 0 2.5px currentColor); }
-.fila.goala { background: transparent; border: 1px dashed var(--linie); }
-.fila.goala .icon { opacity: .55; }
+/* Profesor: cele patru file ale lecției, una sub alta, sub titlu, pe trei coloane (bec, filă, stare).
+   Bec aprins verde = public, portocaliu = în ciornă, bec stins = gol. */
+.file-lectie { display: grid; grid-template-columns: 16px max-content max-content; align-items: center; column-gap: 9px; row-gap: 4px; flex: 1 0 calc(100% - 38px); margin: 4px 0 7px 38px; }
+.fila { display: contents; }
+.fila .icon { width: 16px; height: 16px; color: var(--discret); opacity: .5; }
+.fila b { font-size: .84rem; font-weight: 600; color: var(--discret); }
+.fila .cate { justify-self: start; padding: 1px 11px; border: 1px dashed var(--linie); border-radius: 99px; color: var(--discret); font-size: .76rem; font-weight: 700; white-space: nowrap; }
+.fila.gata b, .fila.ciorna b { color: var(--text); }
+.fila.gata .icon, .fila.ciorna .icon { opacity: 1; fill: color-mix(in srgb, currentColor 35%, transparent); filter: drop-shadow(0 0 2.5px currentColor); }
+.fila.gata .icon { color: var(--bine); }
+.fila.ciorna .icon { color: var(--ciorna); }
+.fila.gata .cate { border-color: transparent; background: var(--bine-slab); color: var(--bine); }
+.fila.ciorna .cate { border-color: transparent; background: var(--ciorna-slab); color: var(--ciorna); }
 .nota { margin-top: 24px; color: var(--discret); font-size: .86rem; text-align: center; }
 
 /* ------------------------------------------------ subiect */
