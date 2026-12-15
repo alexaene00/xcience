@@ -5,6 +5,7 @@ Reguli de urmat la orice lecție nouă sau modificată.
 ## MUST
 
 - **MUST: în lecție se pune doar ce e în manual.** Definițiile, denumirile, notațiile, proprietățile și figurile sunt cele din manual, fără adaosuri proprii (de exemplu „spre dreapta”), iar orice literă folosită se definește, ca în manual. Capitolul se caută în toate manualele din `materiale/`, și în cele de alte clase (intervalele sunt în Burtea de a XI-a). Ce nu e în manual nu se scrie: se întreabă profesorul. Exemplele și pașii de rezolvare rămân, după regulile de mai jos.
+- **MUST: teoremele, definițiile și proprietățile se iau exact din carte, ca să nu învățăm elevii greșit.** Cartea se deschide de fiecare dată: pagina se randează ca imagine (captură de ecran) și se citește. Nu se scrie din memorie și nu se copiază din textul extras din PDF, care strică formulele. Explicațiile pas cu pas și exemplele pot fi ale mele, enunțul teoremei nu. „Carte” înseamnă orice manual sau culegere din `materiale/`.
 
 ## Așezare
 
