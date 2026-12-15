@@ -31,6 +31,7 @@ Reguli de urmat la orice lecție nouă sau modificată.
 - **Amplificarea se notează în stânga fracției, simplificarea în dreapta**, cu factorul sus și o bară oblică mică, cât factorul (nu cât toată fracția).
   În textul lecției: `{}^{3)}\dfrac{1}{2}` pentru amplificare, `\dfrac{3}{6}{}^{(3}` pentru simplificare.
 - Definiții și teoreme corecte, cu toate condițiile lor.
+- **Noțiunea se definește complet și matematic, ca la clasă.** Întâi ce este, în cuvintele unui profesor de matematică (de exemplu „intervalul este mulțimea tuturor numerelor reale cuprinse între $a$ și $b$”), apoi toate cazurile, cu formulele din manual. Sub titlul „Definiții” stau definiții, nu remarci despre noțiune.
 - Exprimare academică, clară.
 - **Limbaj de matematician peste tot.** Notațiile din manual se păstrează: $(AB) \cup \{A\}$, „reunit cu mulțimea formată din punctul A”. Se scrie „aparține”, „reunim”, „eliminăm”, „disjuncte”, „analog”, „verifică condițiile”, „dacă și numai dacă”, nu „împreună cu”, „scoatem din mulțime”, „de la 0 încolo”, „la fel”, „sunt bune”. Înainte de a spune că lecția e gata, se recitește fiecare frază.
 - Informații complete, după manuale.
