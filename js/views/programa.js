@@ -52,6 +52,11 @@ function fileLectie(f) {
   }));
 }
 
+// Capul tabelului, vizibil doar pe ecrane late: numele celor patru file, deasupra coloanelor lor.
+const antetFile = () => h('li', { class: 'antet-file', 'aria-hidden': 'true' },
+  h('span', { class: 'prima' }),
+  Object.values(NUME_FILE).map((nume) => h('span', null, nume)));
+
 export async function ecranPrograma() {
   citesteFiltre();
   const prof = esteProfesor();
@@ -128,7 +133,7 @@ export async function ecranPrograma() {
       domenii.append(h('section', { class: 'card grup' },
         h('h3', null, ale[0].domeniu,
           h('span', { class: 'numar' }, prima === ultima ? `lecția ${prima}` : `lecțiile ${prima}–${ultima}`)),
-        h('ul', { class: 'subiecte' }, ale.map((s) => {
+        h('ul', { class: 'subiecte' }, prof && antetFile(), ale.map((s) => {
           const laBac = s.bac.includes(filtre.profil);
           const inchis = !prof && !deschise.has(s.id);
           return h('li', null, h('a', { href: `#/subiect/${s.id}`, class: inchis ? 'inchis' : '' },

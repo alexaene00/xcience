@@ -310,8 +310,8 @@ progress::-moz-progress-bar { background: var(--accent); border-radius: 99px; }
 .coloane { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 0 14px; align-items: start; }
 .domenii { columns: 360px; column-gap: 12px; }
 .domenii > .card { break-inside: avoid; margin: 0 0 12px; }
-/* Profesor: capitolele unul sub altul, pe o singură coloană, ca să nu le compari cu cele de alături. */
-.domenii.unu { columns: auto; max-width: 720px; }
+/* Profesor: capitolele unul sub altul, pe toată lățimea, ca să nu le compari cu cele de alături. */
+.domenii.unu { columns: auto; }
 /* În coloane, etichetele trec pe rândul de jos când titlul nu mai are loc. */
 :is(.domenii, .coloane) .subiecte a { flex-wrap: wrap; row-gap: 2px; }
 :is(.domenii, .coloane) .subiecte .titlu { flex: 1 1 170px; }
@@ -412,6 +412,20 @@ a.lectie progress { margin-top: auto; }
 .fila.ciorna .icon { color: var(--ciorna); }
 .fila.gata .cate { border-color: transparent; background: var(--bine-slab); color: var(--bine); }
 .fila.ciorna .cate { border-color: transparent; background: var(--ciorna-slab); color: var(--ciorna); }
+.antet-file { display: none; }
+/* Pe ecrane late, la profesor: tabel. O lecție pe rând, cele patru file pe coloane, cu numele lor în capul tabelului. */
+@media (min-width: 1180px) {
+  .domenii.unu .subiecte { --coloane: 28px minmax(0, 2fr) 76px repeat(4, minmax(0, 1fr)); }
+  .domenii.unu .antet-file { display: grid; grid-template-columns: var(--coloane); column-gap: 14px; padding: 0 10px 6px; border-bottom: 2px solid var(--linie); color: var(--discret); font-size: .76rem; font-weight: 700; }
+  .domenii.unu .antet-file .prima { grid-column: 1 / 4; }
+  .domenii.unu .subiecte a { display: grid; grid-template-columns: var(--coloane); column-gap: 14px; align-items: center; padding: 7px 10px; border-bottom: 1px solid var(--linie); border-radius: 0; }
+  .domenii.unu .subiecte li:last-child a { border-bottom: 0; }
+  .domenii.unu .subiecte .etichete { margin: 0; justify-content: flex-start; }
+  .domenii.unu .file-lectie { display: contents; }
+  .domenii.unu .fila { display: flex; align-items: center; gap: 7px; min-width: 0; }
+  .domenii.unu .fila b { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .domenii.unu .fila .cate { white-space: normal; line-height: 1.25; }
+}
 .nota { margin-top: 24px; color: var(--discret); font-size: .86rem; text-align: center; }
 
 /* ------------------------------------------------ subiect */
