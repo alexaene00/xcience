@@ -44,6 +44,13 @@ Reguli de urmat la orice lecție nouă sau modificată.
 - Punctele se notează cu literă mare.
 - **Capetele unui interval se desenează pe axă cu paranteze**, ca în manual: [ ] dacă numărul aparține, ( ) dacă nu aparține. Nu cu punct plin și punct gol. La capetele axei se scrie −∞ și +∞.
 
+## Curiozități
+
+- **Scopul tabului „Curiozități”:** elevul vede cum se aplică în lumea reală ce a învățat în capitol (ce se întâmplă și fizic), cum au fost descoperite noțiunile și de ce au fost create, ca să prindă drag de matematică.
+- **Informațiile pot depăși manualul** (istorie, aplicații), pentru că așa cere profesorul. Notațiile și denumirile matematice rămân cele din lecție.
+- **Faptele și cifrele se verifică pe surse și prin calcul.** Ce este doar legendă se scrie ca legendă, iar o dată disputată se scrie aproximativ (de exemplu „secolul al XIX-lea”).
+- Textul are cel mult 8000 de caractere (limita din baza de date) și rămâne ciornă până îl aprobă profesorul.
+
 ## Publicare
 
 - Lecțiile rămân ciornă până le aprobă profesorul.
