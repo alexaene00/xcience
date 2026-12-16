@@ -19,20 +19,20 @@ function citesteFiltre() {
 }
 
 const faraDiacritice = (t) => t.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
-// Cele patru file ale unei lecții, pentru profesor: bec aprins și verde = public,
+// Cele patru file ale unei lecții, pentru profesor: bec aprins și verde = publicat,
 // aprins și portocaliu = în ciornă, bec stins = gol.
 const NUME_FILE = { ...CAIETE, folos: 'Curiozități' };
 const UNITATI = { teorie: ['pas', 'pași'], clasa: ['exercițiu', 'exerciții'], tema: ['temă', 'teme'] };
 const TITLURI = {
-  gata: 'Public: elevii cărora le-ai deschis lecția o văd.',
+  gata: 'Publicat: elevii cărora le-ai deschis lecția o văd.',
   ciorna: 'În ciornă: elevii nu o văd încă.',
-  mixt: 'O parte e publică, restul e în ciornă. Elevii o văd doar pe cea publică.',
+  mixt: 'O parte e publicată, restul e în ciornă. Elevii o văd doar pe cea publicată.',
   goala: 'Gol: nimic scris încă.',
 };
 
 function stareFila(cheie, f) {
   if (cheie === 'folos') {
-    if (f.folos === 'public') return { fel: 'gata', text: 'public' };
+    if (f.folos === 'public') return { fel: 'gata', text: 'publicat' };
     return f.folos === 'ciorna' ? { fel: 'ciorna', text: 'ciornă' } : { fel: 'goala', text: 'gol' };
   }
   const { publice, ciorne } = f[cheie];
@@ -167,7 +167,7 @@ export async function ecranPrograma() {
 
   deseneaza();
   return h('div', null,
-    prof ? antetProfesor(subiecte, pasi, teme) : antetElev(subiecte, deschise, lectia, progres, teme),
+    prof ? antetProfesor(subiecte, pasi, teme, aplicatii) : antetElev(subiecte, deschise, lectia, progres, teme),
     h('div', { class: 'filtre' },
       comutator('profil', Object.keys(PROFILURI).map((p) => [p, PROFILURI_SCURT[p]]), 'Profil'),
       comutator('clasa', [[0, 'Toate'], ...Object.keys(CLASE).map((v) => [Number(v), CLASE[v].replace('a ', '').replace('-a', '')])], 'Clasa'),
@@ -188,16 +188,17 @@ export async function ecranPrograma() {
 
 const cifra = (numar, text) => h('div', { class: 'cifra' }, h('strong', null, numar), h('span', null, text));
 
-function antetProfesor(subiecte, pasi, teme) {
+function antetProfesor(subiecte, pasi, teme, aplicatii) {
   const cuLectie = new Set(pasi.map((p) => p.subiect_id)).size;
-  const ciorne = pasi.filter((p) => !p.publicat).length;
+  // Părți de lecție în ciornă: pașii, exercițiile și temele, plus textele „Curiozități”.
+  const ciorne = [...pasi, ...aplicatii].filter((p) => !p.publicat).length;
   const deCorectat = teme.filter((x) => !x.verdict).length;
   return [
     h('header', { class: 'erou' },
       h('div', null,
         h('h1', null, 'Programa de matematică')),
       h('div', { class: 'cifre' },
-        cifra(subiecte.length, 'subiecte'), cifra(cuLectie, 'cu lecție'), cifra(ciorne, 'pași ciornă'))),
+        cifra(subiecte.length, 'subiecte'), cifra(cuLectie, 'cu lecție'), cifra(ciorne, 'părți în ciornă'))),
     deCorectat > 0 && chemare(deCorectat === 1 ? 'O temă de corectat' : `${deCorectat} teme de corectat`, 'Corectează'),
   ];
 }
