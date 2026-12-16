@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 270" role="img" aria-label="Drum cu borne kilometrice. Mașina este la kilometrul 120, iar două benzinării, la kilometrul 90 și la kilometrul 150, sunt la câte 30 km de ea. Scăderile dau −30 și 30, dar distanța este 30 în ambele cazuri, adică |90 − 120| = |150 − 120| = 30.">
+<style>
+:root{--fond:#e7f6ef;--ink:#12302a;--soft:#4f6f64;--g:#0c8a5f;--r:#e0436a;--a:#574bf0;--drum:#5f766c;--lin:#e7f6ef}
+@media (prefers-color-scheme:dark){:root{--fond:#12352a;--ink:#e9f7f1;--soft:#9cc7b6;--g:#45d69a;--r:#ff8296;--a:#aaa4ff;--drum:#2b5244;--lin:#9cc7b6}}
+text{font-family:system-ui,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;fill:var(--ink)}
+.fond{fill:var(--fond)}
+.drum{fill:var(--drum)}
+.lin{fill:none;stroke:var(--lin);stroke-width:3;stroke-dasharray:12 10}
+.tk{stroke:var(--soft);stroke-width:2;stroke-linecap:round}
+.ar{fill:none;stroke:var(--a);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.soft{fill:var(--soft)}.acc{fill:var(--a)}.neg{fill:var(--r)}.gr{fill:var(--g)}
+.emo{font-family:"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif}
+</style>
+<rect class="fond" width="480" height="270"/>
+<text class="soft" x="240" y="32" font-size="16" text-anchor="middle">Ești la kilometrul 120</text>
+<text class="acc" x="190" y="66" font-size="19" font-weight="800" text-anchor="middle">30 km</text>
+<text class="acc" x="290" y="66" font-size="19" font-weight="800" text-anchor="middle">30 km</text>
+<path class="ar" d="M232 82H148M157 75L148 82L157 89M248 82H332M323 75L332 82L323 89"/>
+<text class="emo" x="140" y="130" font-size="34" text-anchor="middle">⛽</text>
+<text class="emo" x="240" y="130" font-size="34" text-anchor="middle">🚗</text>
+<text class="emo" x="340" y="130" font-size="34" text-anchor="middle">⛽</text>
+<rect class="drum" x="14" y="136" width="452" height="30" rx="6"/>
+<path class="lin" d="M24 151H456"/>
+<path class="tk" d="M40 166V177M140 166V177M240 166V177M340 166V177M440 166V177"/>
+<text class="soft" x="40" y="198" font-size="16" text-anchor="middle">60</text>
+<text x="140" y="198" font-size="17" font-weight="800" text-anchor="middle">90</text>
+<text x="240" y="198" font-size="17" font-weight="800" text-anchor="middle">120</text>
+<text x="340" y="198" font-size="17" font-weight="800" text-anchor="middle">150</text>
+<text class="soft" x="440" y="198" font-size="16" text-anchor="middle">180</text>
+<text x="140" y="224" font-size="17" font-weight="700" text-anchor="middle"><tspan>90 − 120 = </tspan><tspan class="neg">−30</tspan></text>
+<text x="340" y="224" font-size="17" font-weight="700" text-anchor="middle"><tspan>150 − 120 = </tspan><tspan class="gr">30</tspan></text>
+<text x="240" y="256" font-size="22" font-weight="800" text-anchor="middle"><tspan>|90 − 120| = |150 − 120| = </tspan><tspan class="acc">30</tspan></text>
+</svg>
