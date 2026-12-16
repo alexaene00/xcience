@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 270" role="img" aria-label="Bilet de muzeu cu patru tarife după vârstă: gratuit pentru [0, 7), redus pentru [7, 18), întreg pentru [18, 65), redus pentru [65, +∞). Un copil de 7 ani se află în [7, 18); un adult de 18 ani, în [18, 65).">
+<style>
+:root{--fond:#fff4dc;--ink:#2f2208;--soft:#7a6128;--v:#0c8a5f;--o:#b45309;--a:#574bf0;--alb:#ffffff}
+@media (prefers-color-scheme:dark){:root{--fond:#3a2d10;--ink:#fff1d0;--soft:#d9bd7e;--v:#45d69a;--o:#ffbf47;--a:#938bff;--alb:#1b1405}}
+text{font-family:system-ui,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;fill:var(--ink)}
+.fond{fill:var(--fond)}
+.sv{fill:var(--v)}.so{fill:var(--o)}.sa{fill:var(--a)}
+.perf{stroke:var(--alb);stroke-width:2;stroke-dasharray:3 5;stroke-linecap:round;opacity:.85}
+.notch{fill:var(--fond)}
+.bula{fill:var(--ink)}
+.bt{fill:var(--fond)}
+.soft{fill:var(--soft)}.alb{fill:var(--alb)}
+.emo{font-family:"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif}
+</style>
+<rect class="fond" width="480" height="270"/>
+<defs><clipPath id="bil"><rect x="31" y="84" width="418" height="88" rx="14"/></clipPath></defs>
+<g clip-path="url(#bil)">
+<rect class="sv" x="31" y="84" width="104.5" height="88"/>
+<rect class="so" x="135.5" y="84" width="104.5" height="88"/>
+<rect class="sa" x="240" y="84" width="104.5" height="88"/>
+<rect class="so" x="344.5" y="84" width="104.5" height="88"/>
+</g>
+<path class="perf" d="M135.5 94V162M240 94V162M344.5 94V162"/>
+<circle class="notch" cx="135.5" cy="84" r="8"/><circle class="notch" cx="135.5" cy="172" r="8"/>
+<circle class="notch" cx="240" cy="84" r="8"/><circle class="notch" cx="240" cy="172" r="8"/>
+<circle class="notch" cx="344.5" cy="84" r="8"/><circle class="notch" cx="344.5" cy="172" r="8"/>
+<text class="emo" x="83.25" y="127" font-size="30" text-anchor="middle">👶</text>
+<text class="emo" x="187.75" y="127" font-size="30" text-anchor="middle">🧒</text>
+<text class="emo" x="292.25" y="127" font-size="30" text-anchor="middle">🧑</text>
+<text class="emo" x="396.75" y="127" font-size="30" text-anchor="middle">🧓</text>
+<text class="alb" x="83.25" y="157" font-size="17" font-weight="800" text-anchor="middle">gratuit</text>
+<text class="alb" x="187.75" y="157" font-size="17" font-weight="800" text-anchor="middle">redus</text>
+<text class="alb" x="292.25" y="157" font-size="17" font-weight="800" text-anchor="middle">întreg</text>
+<text class="alb" x="396.75" y="157" font-size="17" font-weight="800" text-anchor="middle">redus</text>
+<text x="83.25" y="206" font-size="20" font-weight="800" text-anchor="middle">[0, 7)</text>
+<text x="187.75" y="206" font-size="20" font-weight="800" text-anchor="middle">[7, 18)</text>
+<text x="292.25" y="206" font-size="20" font-weight="800" text-anchor="middle">[18, 65)</text>
+<text x="396.75" y="206" font-size="20" font-weight="800" text-anchor="middle">[65, +∞)</text>
+<rect class="bula" x="132" y="26" width="68" height="28" rx="14"/>
+<path class="bula" d="M143 53H157L150 68Z"/>
+<text class="bt" x="166" y="46" font-size="16" font-weight="800" text-anchor="middle">7 ani</text>
+<rect class="bula" x="236" y="26" width="76" height="28" rx="14"/>
+<path class="bula" d="M247 53H261L254 68Z"/>
+<text class="bt" x="274" y="46" font-size="16" font-weight="800" text-anchor="middle">18 ani</text>
+<text class="soft" x="240" y="248" font-size="14.5" text-anchor="middle">„[” înseamnă că numărul aparține · „)” că nu aparține</text>
+</svg>

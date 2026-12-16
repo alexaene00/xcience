@@ -209,8 +209,12 @@ export function sectiuni(sursa) {
   return parti;
 }
 
+// O imagine stă singură pe un rând: ![descriere](img/folder/nume.svg).
+// Se acceptă doar fișierele din folderul img/ al aplicației, nicio altă adresă.
+const POZA = /^!\[([^\]\n]*)\]\((img\/[a-z0-9_-]+(?:\/[a-z0-9_-]+)*\.(?:svg|png|jpe?g|webp))\)$/;
+
 // Acceptă: paragrafe, liste cu "- " sau "1. ", casete cu "> ", desene cu "@ " (vezi desen.js),
-// **îngroșat**, $formulă$ și $$formulă$$.
+// imagini cu "![descriere](img/...)", **îngroșat**, $formulă$ și $$formulă$$.
 export function textBogat(sursa) {
   const radacina = h('div', { class: 'bogat' });
   let grup = null; // casetele vecine stau una lângă alta
@@ -228,8 +232,11 @@ export function textBogat(sursa) {
     grup = null;
     const titlu = titluGrup(bloc);
     const desen = linii.every((l) => /^\s*@\s/.test(l)) ? axa(linii) : null;
+    const poza = POZA.exec(bloc.trim());
     if (desen) {
       radacina.append(desen);
+    } else if (poza) {
+      radacina.append(h('figure', { class: 'poza' }, h('img', { src: poza[2], alt: poza[1] })));
     } else if (titlu !== null) {
       subtitlu = titlu;
       radacina.append(h('h4', { class: 'grup', 'data-titlu': titlu }, inLinie(titlu)));

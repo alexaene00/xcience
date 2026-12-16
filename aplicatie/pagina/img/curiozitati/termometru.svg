@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 270" role="img" aria-label="Termometru de la 0 la 10 de grade. Vaccinurile se păstrează în intervalul [2, 8] °C, centrat în 5 °C: la distanță cel mult 3 de 5, adică |t − 5| ≤ 3.">
+<style>
+:root{--fond:#e7f6ef;--ink:#12302a;--soft:#4f6f64;--g:#0c8a5f;--c:#0e9fc0;--r:#e0436a;--a:#574bf0}
+@media (prefers-color-scheme:dark){:root{--fond:#12352a;--ink:#e9f7f1;--soft:#9cc7b6;--g:#45d69a;--c:#35d0ee;--r:#ff8296;--a:#aaa4ff}}
+text{font-family:system-ui,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;fill:var(--ink)}
+.fond{fill:var(--fond)}
+.cold{fill:var(--c);fill-opacity:.55}.good{fill:var(--g)}.hot{fill:var(--r);fill-opacity:.7}
+.br{fill:none;stroke:var(--ink);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.tk{stroke:var(--soft);stroke-width:2;stroke-linecap:round}
+.ar{fill:none;stroke:var(--a);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.dot{fill:var(--a)}
+.soft{fill:var(--soft)}.acc{fill:var(--a)}.gr{fill:var(--g)}
+.emo{font-family:"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif}
+</style>
+<rect class="fond" width="480" height="270"/>
+<defs><clipPath id="pil"><rect x="45" y="118" width="390" height="32" rx="16"/></clipPath></defs>
+<g clip-path="url(#pil)">
+<rect class="cold" x="45" y="118" width="78" height="32"/>
+<rect class="good" x="123" y="118" width="234" height="32"/>
+<rect class="hot" x="357" y="118" width="78" height="32"/>
+</g>
+<path class="br" d="M133 108H123V160H133"/>
+<path class="br" d="M347 108H357V160H347"/>
+<text class="emo" x="84" y="80" font-size="30" text-anchor="middle">❄️</text>
+<text class="emo" x="240" y="80" font-size="30" text-anchor="middle">💉</text>
+<text class="emo" x="396" y="80" font-size="30" text-anchor="middle">🔥</text>
+<text class="soft" x="84" y="102" font-size="15" text-anchor="middle">prea rece</text>
+<text class="gr" x="240" y="102" font-size="17" font-weight="800" text-anchor="middle">sigur</text>
+<text class="soft" x="396" y="102" font-size="15" text-anchor="middle">prea cald</text>
+<path class="tk" d="M45 154V162M240 154V162M435 154V162"/>
+<text class="soft" x="45" y="182" font-size="16" text-anchor="middle">0°</text>
+<text x="123" y="182" font-size="17" font-weight="800" text-anchor="middle">2°</text>
+<text x="240" y="182" font-size="17" font-weight="800" text-anchor="middle">5°</text>
+<text x="357" y="182" font-size="17" font-weight="800" text-anchor="middle">8°</text>
+<text class="soft" x="435" y="182" font-size="16" text-anchor="middle">10°</text>
+<path class="ar" d="M240 207H131M139 200L131 207L139 214M240 207H349M341 200L349 207L341 214"/>
+<circle class="dot" cx="240" cy="207" r="5"/>
+<text class="acc" x="185" y="199" font-size="18" font-weight="800" text-anchor="middle">3</text>
+<text class="acc" x="295" y="199" font-size="18" font-weight="800" text-anchor="middle">3</text>
+<text x="240" y="252" font-size="25" font-weight="800" text-anchor="middle"><tspan class="acc">|t − 5| ≤ 3</tspan><tspan>&#160;&#160;⇔&#160;&#160;</tspan><tspan class="gr">t ∈ [2, 8]</tspan></text>
+</svg>

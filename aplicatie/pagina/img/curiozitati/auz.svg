@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 270" role="img" aria-label="Axa frecvențelor sunetelor. Urechea omului aude în intervalul [20, 20 000] Hz. Sub 20 Hz sunt infrasunetele (elefanții), peste 20 000 Hz ultrasunetele (liliecii, delfinii).">
+<style>
+:root{--fond:#e5f3fb;--ink:#102a3c;--soft:#4b6a80;--g:#0c8a5f;--c:#0e9fc0;--b:#7c4ddb;--alb:#ffffff}
+@media (prefers-color-scheme:dark){:root{--fond:#12303d;--ink:#e6f4fb;--soft:#93b8cc;--g:#45d69a;--c:#35d0ee;--b:#c08bff;--alb:#0c1f29}}
+text{font-family:system-ui,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;fill:var(--ink)}
+.fond{fill:var(--fond)}
+.ia{fill:var(--c);fill-opacity:.5}.au{fill:var(--g)}.ul{fill:var(--b);fill-opacity:.5}
+.br{fill:none;stroke:var(--ink);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.ax{fill:none;stroke:var(--soft);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.soft{fill:var(--soft)}.gr{fill:var(--g)}.alb{fill:var(--alb)}
+.emo{font-family:"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif}
+</style>
+<rect class="fond" width="480" height="270"/>
+<defs><clipPath id="pil"><rect x="40" y="128" width="400" height="32" rx="16"/></clipPath></defs>
+<g clip-path="url(#pil)">
+<rect class="ia" x="40" y="128" width="86.7" height="32"/>
+<rect class="au" x="126.7" y="128" width="200" height="32"/>
+<rect class="ul" x="326.7" y="128" width="113.3" height="32"/>
+</g>
+<path class="br" d="M134.7 120H126.7V168H134.7"/>
+<path class="br" d="M318.7 120H326.7V168H318.7"/>
+<text class="emo" x="83" y="80" font-size="34" text-anchor="middle">🐘</text>
+<text class="emo" x="227" y="80" font-size="34" text-anchor="middle">👂</text>
+<text class="emo" x="352" y="80" font-size="34" text-anchor="middle">🦇</text>
+<text class="emo" x="404" y="80" font-size="34" text-anchor="middle">🐬</text>
+<text class="soft" x="83" y="106" font-size="15" text-anchor="middle">infrasunete</text>
+<text class="gr" x="227" y="106" font-size="17" font-weight="800" text-anchor="middle">auzul uman</text>
+<text class="soft" x="378" y="106" font-size="15" text-anchor="middle">ultrasunete</text>
+<text x="83" y="149" font-size="15" font-weight="700" text-anchor="middle">(0, 20)</text>
+<text class="alb" x="226.7" y="150" font-size="17" font-weight="800" text-anchor="middle">[20, 20 000]</text>
+<text x="383" y="149" font-size="15" font-weight="700" text-anchor="middle">(20 000, +∞)</text>
+<text x="126.7" y="194" font-size="16" font-weight="800" text-anchor="middle">20 Hz</text>
+<text x="326.7" y="194" font-size="16" font-weight="800" text-anchor="middle">20 000 Hz</text>
+<path class="ax" d="M40 224H436M428 218L436 224L428 230"/>
+<text class="soft" x="240" y="250" font-size="14" text-anchor="middle">frecvența sunetului, în hertzi (scară comprimată)</text>
+</svg>

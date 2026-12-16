@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 270" role="img" aria-label="Ana este liberă între orele 10 și 14, Mihai între 12 și 18. Se pot întâlni doar între 12 și 14, adică în intersecția [10, 14] ∩ [12, 18] = [12, 14].">
+<style>
+:root{--fond:#fdebf3;--ink:#3a1330;--soft:#82516f;--c:#0e9fc0;--b:#7c4ddb;--o:#f59e0b;--ct:#0b7f9c;--bt:#6a3fc7;--alb:#ffffff}
+@media (prefers-color-scheme:dark){:root{--fond:#3b1a2c;--ink:#ffe8f3;--soft:#d8a9c4;--c:#35d0ee;--b:#c08bff;--o:#ffbf47;--ct:#35d0ee;--bt:#c08bff;--alb:#1a0c14}}
+text{font-family:system-ui,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;fill:var(--ink)}
+.fond{fill:var(--fond)}
+.ana{fill:var(--c)}.mih{fill:var(--b)}
+.band{fill:var(--o);fill-opacity:.2;stroke:var(--o);stroke-width:2.4;stroke-dasharray:6 4}
+.br{fill:none;stroke:var(--ink);stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
+.ax{fill:none;stroke:var(--soft);stroke-width:2;stroke-linecap:round}
+.ok{fill:none;stroke:var(--o);stroke-width:8;stroke-linecap:round}
+.soft{fill:var(--soft)}.alb{fill:var(--alb)}.ct{fill:var(--ct)}.bt{fill:var(--bt)}
+</style>
+<rect class="fond" width="480" height="270"/>
+<rect class="band" x="182" y="54" width="66" height="112" rx="6"/>
+<rect class="ana" x="116" y="66" width="132" height="36" rx="8"/>
+<rect class="mih" x="182" y="118" width="198" height="36" rx="8"/>
+<path class="br" d="M124 60H116V108H124M240 60H248V108H240"/>
+<path class="br" d="M190 112H182V160H190M372 112H380V160H372"/>
+<text class="alb" x="134" y="90" font-size="18" font-weight="800">Ana</text>
+<text class="alb" x="362" y="142" font-size="18" font-weight="800" text-anchor="end">Mihai</text>
+<text x="215" y="42" font-size="15" font-weight="800" text-anchor="middle">✅ amândoi liberi</text>
+<path class="ax" d="M50 182H446M50 176V188M116 176V188M182 176V188M248 176V188M314 176V188M380 176V188M446 176V188"/>
+<path class="ok" d="M182 182H248"/>
+<text class="soft" x="50" y="207" font-size="15" text-anchor="middle">8</text>
+<text class="soft" x="116" y="207" font-size="15" text-anchor="middle">10</text>
+<text class="soft" x="182" y="207" font-size="15" text-anchor="middle">12</text>
+<text class="soft" x="248" y="207" font-size="15" text-anchor="middle">14</text>
+<text class="soft" x="314" y="207" font-size="15" text-anchor="middle">16</text>
+<text class="soft" x="380" y="207" font-size="15" text-anchor="middle">18</text>
+<text class="soft" x="446" y="207" font-size="15" text-anchor="middle">20</text>
+<text class="soft" x="464" y="188" font-size="13" text-anchor="middle">ora</text>
+<text x="240" y="250" font-size="24" font-weight="800" text-anchor="middle"><tspan class="ct">[10, 14]</tspan><tspan> ∩ </tspan><tspan class="bt">[12, 18]</tspan><tspan> = [12, 14]</tspan></text>
+</svg>
