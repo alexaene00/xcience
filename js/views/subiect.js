@@ -101,10 +101,11 @@ function tineMinte(s, caiet) {
   if (location.hash.startsWith(`#/subiect/${s.id}`)) history.replaceState(null, '', `#/subiect/${s.id}/${caiet}`);
 }
 
-const folosElev = (aplicatie, intrebare) => h('div', { class: 'card' },
-  textBogat(aplicatie.text),
-  h('div', { class: 'butoane' },
-    h('button', { class: 'secundar', onclick: () => intrebare.despre('') }, icon('chat'), 'Am o întrebare')));
+const folosElev = (aplicatie, intrebare) => h('div', { class: 'card curiozitati' },
+  h('div', { class: 'coloana' },
+    textBogat(aplicatie.text),
+    h('div', { class: 'butoane' },
+      h('button', { class: 'secundar', onclick: () => intrebare.despre('') }, icon('chat'), 'Am o întrebare'))));
 
 function lectieElev(s, pasi, aplicatie, progres, teme, solutii, intrebare, caietCerut, legaturi, text) {
   if (!pasi.length && !aplicatie) {
@@ -241,23 +242,24 @@ function folosProfesor(s, aplicatie) {
       h('p', { class: 'discret' }, 'Aici vine unde se folosește lecția în viața reală. Elevii văd fila abia după ce aprobi textul.'),
       h('button', { onclick: editeaza }, icon('plus'), 'Scrie textul'));
   }
-  return h('div', { class: public_ ? 'card' : 'card nepublicat' },
-    semnStare(public_),
-    textBogat(aplicatie.text),
-    h('div', { class: 'butoane' },
-      h('button', {
-        class: public_ ? 'secundar' : 'aproba',
-        onclick: actiune(async () => { await api.publicaAplicatia(s.id, !public_); await reimprospateaza(); }),
-      }, !public_ && icon('bifat'), public_ ? 'Retrage' : 'Aprobă'),
-      h('button', { class: 'secundar', onclick: editeaza }, icon('creion'), 'Modifică'),
-      h('button', {
-        class: 'pericol',
-        onclick: actiune(async () => {
-          if (!confirm('Ștergi textul „Curiozități” de la lecția asta?')) return;
-          await api.stergeAplicatie(s.id);
-          await reimprospateaza();
-        }),
-      }, icon('cos'), 'Șterge')));
+  return h('div', { class: public_ ? 'card curiozitati' : 'card curiozitati nepublicat' },
+    h('div', { class: 'coloana' },
+      semnStare(public_),
+      textBogat(aplicatie.text),
+      h('div', { class: 'butoane' },
+        h('button', {
+          class: public_ ? 'secundar' : 'aproba',
+          onclick: actiune(async () => { await api.publicaAplicatia(s.id, !public_); await reimprospateaza(); }),
+        }, !public_ && icon('bifat'), public_ ? 'Retrage' : 'Aprobă'),
+        h('button', { class: 'secundar', onclick: editeaza }, icon('creion'), 'Modifică'),
+        h('button', {
+          class: 'pericol',
+          onclick: actiune(async () => {
+            if (!confirm('Ștergi textul „Curiozități” de la lecția asta?')) return;
+            await api.stergeAplicatie(s.id);
+            await reimprospateaza();
+          }),
+        }, icon('cos'), 'Șterge'))));
 }
 
 function lectieProfesor(s, pasi, aplicatie, solutii, caietCerut, text) {

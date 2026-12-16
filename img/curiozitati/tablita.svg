@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 270" role="img" aria-label="Tăbliță de lut din Babilon, cu un pătrat și diagonalele lui. Numărul scris pe ea, 1;24,51,10 în baza 60, înseamnă 1,41421296…, foarte aproape de √2 = 1,41421356…">
+<style>
+:root{--fond:#fff3df;--ink:#2b2140;--soft:#7a6247;--lut:#e4be86;--lut2:#c4924f;--cer:#5b3d17;--ok:#0c8a5f;--no:#d1342f}
+@media (prefers-color-scheme:dark){:root{--fond:#3a2d17;--ink:#f4ead8;--soft:#d2bd96;--lut:#a47a43;--lut2:#7b5628;--cer:#2a1a07;--ok:#45d69a;--no:#ff8296}}
+text{font-family:system-ui,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;fill:var(--ink)}
+.fond{fill:var(--fond)}
+.lut{fill:var(--lut);stroke:var(--lut2);stroke-width:4}
+.ring{fill:none;stroke:var(--lut2);stroke-width:2;stroke-opacity:.55}
+.gr{fill:none;stroke:var(--cer);stroke-width:3.5;stroke-linejoin:round;stroke-linecap:round}
+.cer{fill:var(--cer)}.soft{fill:var(--soft)}.ok{fill:var(--ok)}.no{fill:var(--no)}
+</style>
+<rect class="fond" width="480" height="270"/>
+<circle class="lut" cx="135" cy="135" r="104"/>
+<circle class="ring" cx="135" cy="135" r="95"/>
+<rect class="gr" x="75" y="75" width="120" height="120"/>
+<path class="gr" d="M75 75L195 195M195 75L75 195" style="stroke-width:3"/>
+<text class="cer" x="135" y="64" font-size="22" font-weight="800" text-anchor="middle">30</text>
+<text class="cer" transform="rotate(45 135 135)" x="97" y="125" font-size="12" font-weight="700" text-anchor="middle">1;24,51,10</text>
+<text class="soft" x="364" y="52" font-size="15" text-anchor="middle">tăbliță din Babilon,</text>
+<text class="soft" x="364" y="72" font-size="15" text-anchor="middle">acum peste 3 600 de ani</text>
+<text class="soft" x="364" y="118" font-size="14" text-anchor="middle">scris pe tăbliță</text>
+<text x="364" y="148" font-size="29" font-weight="800" text-anchor="middle"><tspan class="ok">1,41421</tspan><tspan class="no">296…</tspan></text>
+<text class="soft" x="364" y="184" font-size="14" text-anchor="middle">valoarea exactă a lui √2</text>
+<text x="364" y="214" font-size="29" font-weight="800" text-anchor="middle"><tspan class="ok">1,41421</tspan><tspan class="no">356…</tspan></text>
+<text class="soft" x="364" y="246" font-size="14" text-anchor="middle">diferența: sub o milionime</text>
+</svg>

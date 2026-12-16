@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 270" role="img" aria-label="Foaia A4 tăiată în jumătăți succesive: A5, A6, A7, A8. Toate au aceeași formă, cu raportul laturilor √2, aproximativ 1,414.">
+<style>
+:root{--fond:#f1eeff;--ink:#1c1946;--soft:#5d5a8a;--a:#574bf0;--b:#9b5cf6;--c:#0e9fc0;--o:#f59e0b;--r:#e0436a}
+@media (prefers-color-scheme:dark){:root{--fond:#23204a;--ink:#eceefa;--soft:#aeb1d6;--a:#938bff;--b:#c08bff;--c:#35d0ee;--o:#ffbf47;--r:#ff8296}}
+text{font-family:system-ui,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;fill:var(--ink)}
+.fond{fill:var(--fond)}
+.p{stroke:var(--ink);stroke-width:1.8;stroke-linejoin:round;fill-opacity:.32}
+.fa{fill:var(--a)}.fb{fill:var(--b)}.fc{fill:var(--c)}.fo{fill:var(--o)}
+.soft{fill:var(--soft)}.acc{fill:var(--a)}
+.taie{fill:none;stroke:var(--r);stroke-width:3;stroke-dasharray:8 6;stroke-linecap:round}
+.emo{font-family:"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif}
+</style>
+<rect class="fond" width="480" height="270"/>
+<rect class="p fa" x="34" y="19" width="164" height="116"/>
+<rect class="p fb" x="34" y="135" width="82" height="116"/>
+<rect class="p fc" x="116" y="135" width="82" height="58"/>
+<rect class="p fo" x="116" y="193" width="41" height="58"/>
+<rect class="p fo" x="157" y="193" width="41" height="58" style="fill-opacity:.16"/>
+<rect x="34" y="19" width="164" height="232" rx="2" fill="none" stroke="currentColor" stroke-width="3" style="color:var(--ink)"/>
+<path class="taie" d="M34 135H198"/>
+<text class="emo" x="214" y="143" font-size="20" text-anchor="middle" transform="translate(428 0) scale(-1 1)">✂️</text>
+<text x="116" y="86" font-size="28" font-weight="800" text-anchor="middle">A5</text>
+<text x="75" y="202" font-size="24" font-weight="800" text-anchor="middle">A6</text>
+<text x="157" y="170" font-size="20" font-weight="800" text-anchor="middle">A7</text>
+<text x="136.5" y="228" font-size="15" font-weight="800" text-anchor="middle">A8</text>
+<text x="177.5" y="228" font-size="15" font-weight="800" text-anchor="middle" opacity=".55">A8</text>
+<text class="soft" x="347" y="62" font-size="17" font-weight="600" text-anchor="middle">A4 = 210 × 297 mm</text>
+<text class="acc" x="347" y="152" font-size="92" font-weight="800" text-anchor="middle">√2</text>
+<text x="347" y="194" font-size="32" font-weight="700" text-anchor="middle">≈ 1,414</text>
+<text class="soft" x="347" y="224" font-size="16" text-anchor="middle">latura mare ÷ latura mică,</text>
+<text class="soft" x="347" y="244" font-size="16" text-anchor="middle">la toate formatele A</text>
+</svg>
