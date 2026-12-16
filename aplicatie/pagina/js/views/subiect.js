@@ -182,7 +182,7 @@ function caietPeRand(caiet, pasi, bifate, intrebare, text) {
 // ---------------------------------------------------------------- lecția, pentru profesor
 
 const semnStare = (publicat) => publicat
-  ? h('span', { class: 'stare public' }, icon('bifat'), 'PUBLIC')
+  ? h('span', { class: 'stare public' }, icon('bifat'), 'PUBLICAT')
   : h('span', { class: 'stare ciorna' }, icon('creion'), 'CIORNĂ');
 
 // În antetul lecției, la dreapta: cât mai e în ciornă și butonul de publicare.
@@ -194,12 +194,11 @@ function stareLectie(s, pasi, aplicatie) {
   const rezumat = !ciorne ? 'Lecție publicată'
     : ciorne === parti.length ? 'Lecție în ciornă'
       : folosCiorna && ciorne === 1 ? '„Curiozități” în ciornă'
-        : folosCiorna ? `${ciorne} părți în ciornă`
-          : ciorne === 1 ? 'Un pas în ciornă' : `${ciorne} pași în ciornă`;
+        : ciorne === 1 ? 'O parte în ciornă' : `${ciorne} părți în ciornă`;
   const schimba = (publicat, intrebare) => actiune(async () => {
     if (!confirm(intrebare)) return;
     await api.publicaLectia(s.id, publicat);
-    mesaj(publicat ? 'Aprobat. Lecția e publică.' : 'Lecția e din nou ciornă.');
+    mesaj(publicat ? 'Aprobat. Lecția e publicată.' : 'Lecția e din nou ciornă.');
     await reimprospateaza();
   });
 
@@ -338,7 +337,7 @@ function lectieProfesor(s, pasi, aplicatie, solutii, caietCerut, text) {
       ...Object.fromEntries(Object.keys(CAIETE).map((c) => [c, panou(c)])),
       folos: folosProfesor(s, aplicatie),
     }, {
-      folos: !aplicatie ? 'nescris' : aplicatie.publicat ? 'public' : 'ciornă',
+      folos: !aplicatie ? 'nescris' : aplicatie.publicat ? 'publicat' : 'ciornă',
       ...Object.fromEntries(Object.keys(CAIETE).map((c) => {
         const n = pasi.filter((p) => p.caiet === c).length;
         return [c, cuCiorne(c) ? `${n} · are ciorne` : String(n)];
