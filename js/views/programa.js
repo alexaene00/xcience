@@ -47,7 +47,9 @@ function stareFila(cheie, f) {
 function fileLectie(f) {
   return h('span', { class: 'file-lectie' }, Object.keys(NUME_FILE).map((cheie) => {
     const { fel, text, titlu = fel } = stareFila(cheie, f);
-    return h('span', { class: `fila ${fel}`, title: TITLURI[titlu] },
+    // Starea o arată becul. Numărul de părți apare la trecerea mouse-ului; textul rămâne pentru cititoarele de ecran.
+    const numar = cheie !== 'folos' && fel !== 'goala' ? `${NUME_FILE[cheie]}: ${text}\n` : '';
+    return h('span', { class: `fila ${fel}`, title: numar + TITLURI[titlu] },
       icon('bec'), h('b', null, NUME_FILE[cheie]), h('span', { class: 'cate' }, text));
   }));
 }
