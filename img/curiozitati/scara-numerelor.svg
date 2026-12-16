@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 270" role="img" aria-label="Scară cu patru trepte. Numerele naturale servesc la numărat. Când ne trebuie 3 − 5, apar numerele întregi, pentru datorii. Când ne trebuie 3 : 4, apar numerele raționale, pentru împărțit. Când căutăm un număr care înmulțit cu el însuși dă 2, apar numerele reale, pentru măsurat.">
+<style>
+:root{--fond:#e5f3fb;--ink:#102a3c;--soft:#4b6a80;--a:#574bf0;--c:#0e9fc0;--g:#0c8a5f;--o:#f59e0b;--alb:#ffffff}
+@media (prefers-color-scheme:dark){:root{--fond:#12303d;--ink:#e6f4fb;--soft:#93b8cc;--a:#938bff;--c:#35d0ee;--g:#45d69a;--o:#ffbf47;--alb:#0c1f29}}
+text{font-family:system-ui,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;fill:var(--ink)}
+.fond{fill:var(--fond)}
+.t{stroke:var(--ink);stroke-width:1.8;stroke-linejoin:round;fill-opacity:.32}
+.fo{fill:var(--o)}.fc{fill:var(--c)}.fg{fill:var(--g)}.fa{fill:var(--a)}
+.bu{fill:var(--alb);stroke-width:2.4;stroke-linejoin:round}
+.so{stroke:var(--o)}.sc{stroke:var(--c)}.sg{stroke:var(--g)}.sa{stroke:var(--a)}
+.soft{fill:var(--soft)}
+.emo{font-family:"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif}
+</style>
+<rect class="fond" width="480" height="270"/>
+<text x="16" y="48" font-size="30" font-weight="800">ℕ ⊂ ℤ ⊂ ℚ ⊂ ℝ</text>
+<path class="t fo" d="M16 252V150A10 10 0 0 1 26 140H110A10 10 0 0 1 120 150V252Z"/>
+<path class="t fc" d="M130 252V130A10 10 0 0 1 140 120H224A10 10 0 0 1 234 130V252Z"/>
+<path class="t fg" d="M244 252V110A10 10 0 0 1 254 100H338A10 10 0 0 1 348 110V252Z"/>
+<path class="t fa" d="M358 252V90A10 10 0 0 1 368 80H452A10 10 0 0 1 462 90V252Z"/>
+<text x="68" y="176" font-size="34" font-weight="800" text-anchor="middle">ℕ</text>
+<text class="emo" x="68" y="206" font-size="26" text-anchor="middle">🐑</text>
+<text class="soft" x="68" y="226" font-size="15" font-weight="700" text-anchor="middle">numărăm</text>
+<text x="68" y="244" font-size="14" font-weight="700" text-anchor="middle">0, 1, 2, 3…</text>
+<text x="182" y="156" font-size="34" font-weight="800" text-anchor="middle">ℤ</text>
+<text class="emo" x="182" y="186" font-size="26" text-anchor="middle">💸</text>
+<text class="soft" x="182" y="206" font-size="15" font-weight="700" text-anchor="middle">datorii</text>
+<text x="182" y="224" font-size="14" font-weight="700" text-anchor="middle">−1, 0, 1, 2…</text>
+<text x="296" y="136" font-size="34" font-weight="800" text-anchor="middle">ℚ</text>
+<text class="emo" x="296" y="166" font-size="26" text-anchor="middle">🍕</text>
+<text class="soft" x="296" y="186" font-size="15" font-weight="700" text-anchor="middle">împărțim</text>
+<text x="296" y="204" font-size="14" font-weight="700" text-anchor="middle">½, ¾, 0,2</text>
+<text x="410" y="116" font-size="34" font-weight="800" text-anchor="middle">ℝ</text>
+<text class="emo" x="410" y="146" font-size="26" text-anchor="middle">📏</text>
+<text class="soft" x="410" y="166" font-size="15" font-weight="700" text-anchor="middle">măsurăm</text>
+<text x="410" y="184" font-size="14" font-weight="700" text-anchor="middle">√2, π, …</text>
+<path class="bu sc" d="M142 84H222A10 10 0 0 1 232 94V102A10 10 0 0 1 222 112H188L182 119L176 112H142A10 10 0 0 1 132 102V94A10 10 0 0 1 142 84Z"/>
+<path class="bu sg" d="M256 64H336A10 10 0 0 1 346 74V82A10 10 0 0 1 336 92H302L296 99L290 92H256A10 10 0 0 1 246 82V74A10 10 0 0 1 256 64Z"/>
+<path class="bu sa" d="M370 44H450A10 10 0 0 1 460 54V62A10 10 0 0 1 450 72H416L410 79L404 72H370A10 10 0 0 1 360 62V54A10 10 0 0 1 370 44Z"/>
+<text x="182" y="103" font-size="17" font-weight="800" text-anchor="middle">3 − 5 = ?</text>
+<text x="296" y="83" font-size="17" font-weight="800" text-anchor="middle">3 : 4 = ?</text>
+<text x="410" y="63" font-size="17" font-weight="800" text-anchor="middle">? · ? = 2</text>
+</svg>

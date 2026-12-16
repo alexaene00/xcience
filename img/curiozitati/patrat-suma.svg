@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 270" role="img" aria-label="Un teren pătrat cu latura 5 este lărgit cu o fâșie de lățime 2. Pătratul cu latura 7 are aria 49 și se împarte în patru părți: 25, 10, 10 și 4. Așadar (5 + 2)² = 5² + 2 · 5 · 2 + 2² = 25 + 20 + 4 = 49.">
+<style>
+:root{--fond:#fff3df;--ink:#2b2140;--soft:#7a6247;--a:#574bf0;--c:#0e9fc0;--r:#e0436a;--ok:#0c8a5f}
+@media (prefers-color-scheme:dark){:root{--fond:#3a2d17;--ink:#f4ead8;--soft:#d2bd96;--a:#938bff;--c:#35d0ee;--r:#ff8296;--ok:#45d69a}}
+text{font-family:system-ui,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;fill:var(--ink)}
+.fond{fill:var(--fond)}
+.p{stroke:var(--ink);stroke-width:1.8;stroke-linejoin:round;fill-opacity:.32}
+.fa{fill:var(--a)}.fc{fill:var(--c)}.fr{fill:var(--r)}
+.soft{fill:var(--soft)}.ok{fill:var(--ok)}
+</style>
+<rect class="fond" width="480" height="270"/>
+<rect class="p fa" x="34" y="44" width="120" height="120"/>
+<rect class="p fc" x="154" y="44" width="48" height="120"/>
+<rect class="p fc" x="34" y="164" width="120" height="48"/>
+<rect class="p fr" x="154" y="164" width="48" height="48"/>
+<text class="soft" x="94" y="30" font-size="16" font-weight="700" text-anchor="middle">5</text>
+<text class="soft" x="178" y="30" font-size="16" font-weight="700" text-anchor="middle">2</text>
+<text class="soft" x="20" y="109" font-size="16" font-weight="700" text-anchor="middle">5</text>
+<text class="soft" x="20" y="193" font-size="16" font-weight="700" text-anchor="middle">2</text>
+<text class="soft" x="94" y="78" font-size="13" text-anchor="middle">terenul vechi</text>
+<text x="94" y="108" font-size="27" font-weight="800" text-anchor="middle">5²</text>
+<text x="94" y="134" font-size="19" font-weight="700" text-anchor="middle">= 25</text>
+<text x="178" y="98" font-size="16" font-weight="800" text-anchor="middle">5·2</text>
+<text x="178" y="120" font-size="16" font-weight="700" text-anchor="middle">= 10</text>
+<text x="94" y="194" font-size="17" font-weight="800" text-anchor="middle">2·5 = 10</text>
+<text x="178" y="184" font-size="15" font-weight="800" text-anchor="middle">2²</text>
+<text x="178" y="203" font-size="15" font-weight="700" text-anchor="middle">= 4</text>
+<text class="soft" x="118" y="244" font-size="15" text-anchor="middle">latura nouă: 5 + 2 = 7</text>
+<text class="soft" x="344" y="66" font-size="16" text-anchor="middle">Aria terenului nou:</text>
+<text x="344" y="104" font-size="30" font-weight="800" text-anchor="middle">(5 + 2)²</text>
+<text x="344" y="144" font-size="23" font-weight="800" text-anchor="middle">= 5² + 2·5·2 + 2²</text>
+<text x="344" y="178" font-size="23" font-weight="800" text-anchor="middle">= 25 + 20 + 4</text>
+<text class="ok" x="344" y="220" font-size="32" font-weight="800" text-anchor="middle">= 49</text>
+</svg>
