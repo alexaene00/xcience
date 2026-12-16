@@ -47,7 +47,8 @@ Reguli de urmat la orice lecție nouă sau modificată.
 ## Curiozități
 
 - **Scopul tabului „Curiozități”:** elevul vede cum se aplică în lumea reală ce a învățat în capitol (ce se întâmplă și fizic), cum au fost descoperite noțiunile și de ce au fost create, ca să prindă drag de matematică.
-- **Ușor de parcurs, cu imagini, să se citească lejer și cu plăcere.** Fiecare curiozitate are titlul ei, o imagine (desen), două-trei propoziții scurte și rândul „Din capitol”. Fără demonstrații lungi și fără formule înșirate.
+- **Fiecare noțiune din capitol răspunde la întrebarea „de ce a apărut?”, legat de lumea reală.** Titlul curiozității este întrebarea („De ce au apărut radicalii?”). Sub imagine urmează, în ordine: ❓ **Problema** (ce nevoie reală a făcut să apară noțiunea), 💡 **Ideea** (cum o rezolvă noțiunea, cu notațiile din lecție), 📜 **Povestea** (cine și când, numai dacă faptul este verificat) și 🔗 **Din capitol**. Aplicațiile de azi (foaia A4, calculatorul) sunt exemple pentru aceeași întrebare, nu în locul ei.
+- **Ușor de parcurs, cu imagini, să se citească lejer și cu plăcere.** Fiecare curiozitate are titlul ei, o imagine (desen), paragrafele „Problema”, „Ideea” (și „Povestea”), de câte una-trei propoziții scurte, și rândul „Din capitol”. Fără demonstrații lungi și fără formule înșirate.
 - **Imaginile sunt desene SVG** din `aplicatie/pagina/img/curiozitati/`, puse în text pe un rând singur: `![descriere](img/curiozitati/nume.svg)`. Descrierea nu conține paranteza pătrată de închidere.
 - **Informațiile pot depăși manualul** (istorie, aplicații), pentru că așa cere profesorul. Notațiile și denumirile matematice rămân cele din lecție.
 - **Faptele și cifrele se verifică pe surse și prin calcul.** Ce este doar legendă se scrie ca legendă, iar o dată disputată se scrie aproximativ (de exemplu „secolul al XIX-lea”).
