@@ -26,7 +26,7 @@ export async function ecranSubiect(id, caietCerut) {
     citesteInsemnari(),
   ]);
   // Textul unui pas, cu steluță și notiță la fiecare subtitlu.
-  const text = (p) => cuInsemnari(textBogat(p.continut), p.id, insemnari);
+  const text = (p) => cuInsemnari(p, insemnari);
   const pasiCuTema = pasi.filter((p) => p.caiet === 'tema').map((p) => p.id);
   const solutii = new Map((pasiCuTema.length ? await api.rezolvariTeme(pasiCuTema) : []).map((r) => [r.pas_id, r.text]));
   const deschis = prof || acces.some((a) => a.subiect_id === s.id);

@@ -63,10 +63,14 @@ export const api = {
   toateAplicatiile: () => q(sb.from('aplicatii').select('subiect_id, publicat')),
 
   // „Caietul meu”: baza întoarce doar însemnările celui autentificat.
-  insemnari: () => q(sb.from('insemnari').select('*').order('creat_la')),
+  // Copia textului de la salvare (text_salvat) se citește doar în caiet, nu la fiecare lecție.
+  insemnari: (cuCopie = false) => q(sb.from('insemnari')
+    .select(cuCopie ? '*' : 'id, pas_id, sectiune, stea, notita, creat_la').order('creat_la')),
   adaugaInsemnare: (rand) => q(sb.from('insemnari').insert(rand).select().single()),
-  modificaInsemnare: (id, { stea, notita }) =>
-    q(sb.from('insemnari').update({ stea, notita }).eq('id', id).select().single()),
+  modificaInsemnare: (id, { stea, notita, text_salvat }) =>
+    q(sb.from('insemnari').update({ stea, notita, ...(text_salvat === undefined ? {} : { text_salvat }) })
+      .eq('id', id).select().single()),
+  actualizeazaCopia: (id, text_salvat) => q(sb.from('insemnari').update({ text_salvat }).eq('id', id)),
   stergeInsemnare: (id) => q(sb.from('insemnari').delete().eq('id', id)),
   pasiDupaId: async (ids) => (ids.length ? q(sb.from('pasi').select('*').in('id', ids)) : []),
 

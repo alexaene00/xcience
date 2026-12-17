@@ -13,8 +13,13 @@ export async function citesteInsemnari() {
   }
 }
 
+// Odată cu steluța sau notița se păstrează o copie a textului de sub subtitlu (text_salvat).
+// Dacă profesorul schimbă mai târziu subtitlul, caietul are încă ce să arate. Limita e cea din baza de date.
+const MAX_COPIE = 20000;
+
 // Butoanele de lângă un subtitlu și notița de sub el.
-function unelte(titluNod, pasId, sectiune, rand, dupaSalvare) {
+// sursa: textul de sub subtitlu, așa cum se vede acum în lecție; din el se face copia.
+function unelte(titluNod, pasId, sectiune, rand, dupaSalvare, sursa) {
   const stea = h('button', { type: 'button', class: 'secundar unealta stea' }, icon('stea'));
   const notita = h('button', { type: 'button', class: 'secundar unealta' });
   const text = h('div', { class: 'nota-mea' });
@@ -36,13 +41,15 @@ function unelte(titluNod, pasId, sectiune, rand, dupaSalvare) {
   // Fără steluță și fără notiță, însemnarea se șterge.
   const salveaza = async (schimbari) => {
     const nou = { stea: rand?.stea ?? false, notita: rand?.notita ?? '', ...schimbari };
+    // Fără text la îndemână (sau prea lung), copia rămâne cum era.
+    const copie = sursa && sursa.length <= MAX_COPIE ? { text_salvat: sursa } : {};
     if (!nou.stea && !nou.notita) {
       if (rand) await api.stergeInsemnare(rand.id);
       rand = null;
     } else if (rand) {
-      rand = await api.modificaInsemnare(rand.id, nou);
+      rand = await api.modificaInsemnare(rand.id, { ...nou, ...copie });
     } else {
-      rand = await api.adaugaInsemnare({ pas_id: pasId, sectiune, ...nou });
+      rand = await api.adaugaInsemnare({ pas_id: pasId, sectiune, ...nou, ...copie });
     }
     deseneaza();
     await dupaSalvare?.();
@@ -63,24 +70,26 @@ function unelte(titluNod, pasId, sectiune, rand, dupaSalvare) {
 // Subtitlul la care să sară lecția, după o apăsare în caiet.
 let tinta = null;
 
-// Pune butoanele la toate subtitlurile dintr-un text de lecție.
-export function cuInsemnari(nod, pasId, insemnari, dupaSalvare) {
+// Textul unui pas, cu butoanele puse la toate subtitlurile lui.
+export function cuInsemnari(pas, insemnari, dupaSalvare) {
+  const nod = textBogat(pas.continut);
+  const parti = insemnari ? sectiuni(pas.continut) : [];
   for (const titlu of nod.querySelectorAll('h4.grup, .caseta > h5')) {
     const sectiune = titlu.dataset.titlu;
-    if (tinta?.pasId === pasId && tinta.sectiune === sectiune) {
+    if (tinta?.pasId === pas.id && tinta.sectiune === sectiune) {
       tinta = null;
       // lecția intră în pagină abia după ce e construită toată
       setTimeout(() => titlu.scrollIntoView({ block: 'start' }), 50);
     }
     if (!insemnari) continue;
-    const rand = insemnari.find((x) => x.pas_id === pasId && x.sectiune === sectiune);
-    unelte(titlu, pasId, sectiune, rand, dupaSalvare);
+    const rand = insemnari.find((x) => x.pas_id === pas.id && x.sectiune === sectiune);
+    unelte(titlu, pas.id, sectiune, rand, dupaSalvare, parti.find((s) => s.titlu === sectiune)?.sursa);
   }
   return nod;
 }
 
 export async function ecranCaiet() {
-  const insemnari = await api.insemnari();
+  const insemnari = await api.insemnari(true);
   const [pasi, subiecte] = await Promise.all([
     api.pasiDupaId([...new Set(insemnari.map((x) => x.pas_id))]),
     api.subiecte(),
@@ -91,6 +100,13 @@ export async function ecranCaiet() {
   const card = (x) => {
     const p = pas.get(x.pas_id);
     const parte = p && sectiuni(p.continut).find((s) => s.titlu === x.sectiune);
+    // Cât timp subtitlul există în lecție, se arată textul de acolo, iar copia se ține la zi.
+    // Când profesorul schimbă subtitlul, se arată copia, adică textul pe care l-a salvat elevul.
+    if (parte && x.text_salvat !== undefined && x.text_salvat !== parte.sursa && parte.sursa.length <= MAX_COPIE) {
+      api.actualizeazaCopia(x.id, parte.sursa).catch(() => {});
+      x.text_salvat = parte.sursa;
+    }
+    const copie = p && !parte && x.text_salvat;
     // Apăsarea pe titlu deschide lecția întreagă, la locul de unde e salvat.
     const titlu = h('h4', { class: 'grup' }, p
       ? h('a', {
@@ -104,9 +120,12 @@ export async function ecranCaiet() {
       h('div', { class: 'bogat' },
         titlu,
         parte ? textBogat(parte.sursa)
-          : h('p', { class: 'discret' }, p ? 'Subtitlul s-a schimbat în lecție.' : 'Lecția nu mai e disponibilă.')));
+          : copie ? [
+            h('p', { class: 'discret' }, 'Subtitlul s-a schimbat în lecție. Mai jos e textul pe care l-ai salvat.'),
+            textBogat(copie)]
+            : h('p', { class: 'discret' }, p ? 'Subtitlul s-a schimbat în lecție.' : 'Lecția nu mai e disponibilă.')));
     // În caiet, butoanele stau doar la subtitlul salvat.
-    unelte(titlu, x.pas_id, x.sectiune, x, reimprospateaza);
+    unelte(titlu, x.pas_id, x.sectiune, x, reimprospateaza, parte?.sursa);
     return nod;
   };
 
