@@ -181,6 +181,16 @@ test('însemnările sunt personale și doar la pașii pe care îi vezi', async (
   for (const c of [bogdan, prof]) assert.deepEqual(ok(await c.client.from('insemnari').select('*')), []);
   await bogdan.client.from('insemnari').delete().eq('pas_id', pasPublic.id);
   assert.equal(ok(await ana.client.from('insemnari').select('*')).length, 1);
+  // copia textului de sub subtitlu (text_salvat): o scrie doar proprietarul, cel mult 20000 de caractere
+  ok(await ana.client.from('insemnari')
+    .insert({ pas_id: pasPublic.id, sectiune: 'Formule', stea: true, text_salvat: '> [verde] Formule' }));
+  ok(await ana.client.from('insemnari').update({ text_salvat: '> [verde] Formule, corectat' }).eq('sectiune', 'Formule'));
+  assert.ok((await ana.client.from('insemnari').update({ text_salvat: 'x'.repeat(20001) }).eq('sectiune', 'Formule')).error,
+    'a salvat o copie mai lungă de 20000 de caractere');
+  await bogdan.client.from('insemnari').update({ text_salvat: 'schimbat de altcineva' }).eq('sectiune', 'Formule');
+  const [formule] = ok(await ana.client.from('insemnari').select('text_salvat').eq('sectiune', 'Formule'));
+  assert.equal(formule.text_salvat, '> [verde] Formule, corectat');
+  ok(await ana.client.from('insemnari').delete().eq('sectiune', 'Formule'));
 });
 
 test('după blocare, accesul dispare imediat', async () => {
