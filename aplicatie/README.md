@@ -21,7 +21,7 @@ Conturile și datele sunt în Supabase, iar drepturile sunt impuse de baza de da
 
 Contul din aplicație și contul Supabase sunt separate, deci pot avea parole diferite. Mai există parola bazei de date (cea aleasă la crearea proiectului): aplicația nu o folosește și se poate reseta din panoul Supabase, la setările bazei de date.
 
-**Parolele nu se scriu aici: depozitul e public.** Ține-le într-un manager de parole sau în `privat/logare.txt`, care rămâne doar pe calculator.
+**Parolele nu se scriu aici: depozitul e public.** Ține-le într-un manager de parole sau în `privat/parole.txt`, care rămâne doar pe calculator.
 
 ## Legarea la baza de date (o singură dată)
 
