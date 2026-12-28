@@ -9,6 +9,20 @@
 
 Conturile și datele sunt în Supabase, iar drepturile sunt impuse de baza de date, nu de pagină.
 
+## Logare
+
+**În aplicație (profesor și elevi):** deschizi pagina, alegi **Intră** și scrii emailul și parola contului din aplicație.
+
+**În Supabase (baza de date):**
+
+1. Intră pe https://supabase.com/dashboard/project/jdggkyjlnxoetijvgvvp.
+2. Loghează-te la fel cum ai făcut contul: cu **GitHub** sau cu **email și parolă**.
+3. Ai uitat parola (la email și parolă): https://supabase.com/dashboard/forgot-password.
+
+Contul din aplicație și contul Supabase sunt separate, deci pot avea parole diferite. Mai există parola bazei de date (cea aleasă la crearea proiectului): aplicația nu o folosește și se poate reseta din panoul Supabase, la setările bazei de date.
+
+**Parolele nu se scriu aici: depozitul e public.** Ține-le într-un manager de parole sau în `privat/logare.txt`, care rămâne doar pe calculator.
+
 ## Legarea la baza de date (o singură dată)
 
 1. Pe https://supabase.com, un proiect nou într-o regiune din Europa.
