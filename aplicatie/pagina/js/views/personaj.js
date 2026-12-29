@@ -17,7 +17,7 @@ export async function ecranPersonaj() {
     return h('div');
   }
   const eu = stare.eu;
-  const a = stare.agent ?? await situatiaMea(eu.id);
+  const a = stare.agent ?? await situatiaMea(eu);
   const salvat = stare.personaj;
   const prima = !salvat.exista;
   const alegere = { aspect: { ...salvat.aspect }, nume_cod: salvat.nume_cod };

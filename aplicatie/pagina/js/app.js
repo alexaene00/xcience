@@ -11,9 +11,10 @@ import { ecranCont } from './views/cont.js';
 import { ecranManuale } from './views/manuale.js';
 import { ecranCaiet } from './views/caiet.js';
 import { ecranPersonaj, amSaritAlegerea } from './views/personaj.js';
+import { ecranPuzzle } from './views/puzzle.js';
 import { personajulMeu } from './personaj.js';
 import { puneFiligran } from './filigran.js';
-import { agent, hud, noutati, sarbatoreste, xpPlutitor } from './joc.js';
+import { agent, hud, noutati, sarbatoreste, xpPlutitor, subiectelePentru, puzzleleMele } from './joc.js';
 import { butonTema } from './tema.js';
 
 const antet = document.getElementById('antet');
@@ -88,6 +89,7 @@ export async function navigheaza() {
     else if (ruta === 'manuale' && esteProfesor()) nod = ecranManuale();
     else if (ruta === 'cont') nod = await ecranCont();
     else if (ruta === 'personaj') nod = await ecranPersonaj();
+    else if (ruta === 'puzzle' && !esteProfesor()) nod = await ecranPuzzle(id);
     else nod = await ecranPrograma();
     // Dacă între timp utilizatorul a mers în altă parte, nu mai desenăm.
     if (cerere === numarCerere) afiseaza(nod);
@@ -177,8 +179,8 @@ export function deseneazaHud() {
 const titluMisiune = async (id) => (await api.subiect(id))?.titlu ?? 'Misiune';
 
 async function actualizeazaAgentul(pasi, teme, intrebari) {
-  const progres = await api.progres(stare.eu.id);
-  const a = agent({ pasi: pasi.filter((p) => p.publicat), progres, teme, intrebari });
+  const [progres, subiecte, puzzle] = await Promise.all([api.progres(stare.eu.id), subiectelePentru(stare.eu), puzzleleMele(stare.eu.id)]);
+  const a = agent({ pasi: pasi.filter((p) => p.publicat), progres, teme, intrebari, subiecte, puzzle, clasa: stare.eu.clasa || 9 });
   const inainte = stare.agent;
   stare.agent = a;
   deseneazaHud();

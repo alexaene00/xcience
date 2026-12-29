@@ -3,8 +3,10 @@
 import { api } from '../api.js';
 import { h, icon, baraProgres, gol, CLASE, PROFILURI, PROFILURI_SCURT } from '../ui.js';
 import { stare, esteProfesor } from '../app.js';
-import { CAIETE, GRADE, peSubiect, aduna, goala, mers, fileScrise, fileGoale } from '../statistici.js';
-import { agent, figuraAgent, stele, steleMisiune, medalieEl, MEDALII } from '../joc.js';
+import { CAIETE, peSubiect, aduna, goala, mers, fileScrise, fileGoale } from '../statistici.js';
+import { agent, figuraAgent, stele, steleMisiune, medalieEl, insignaRang, puzzleleMele, MEDALII } from '../joc.js';
+import { capitole, RANGURI } from '../sezoane.js';
+import { mozaic } from '../puzzle.js';
 
 const filtre = {};
 
@@ -63,7 +65,7 @@ const antetFile = () => h('li', { class: 'antet-file', 'aria-hidden': 'true' },
 export async function ecranPrograma() {
   citesteFiltre();
   const prof = esteProfesor();
-  const [subiecte, pasi, progres, acces, teme, aplicatii, intrebari] = await Promise.all([
+  const [subiecte, pasi, progres, acces, teme, aplicatii, intrebari, puzzle] = await Promise.all([
     api.subiecte(),
     api.toatePasii(),
     prof ? [] : api.progres(stare.eu.id),
@@ -71,7 +73,14 @@ export async function ecranPrograma() {
     api.teme(),
     prof ? api.toateAplicatiile() : [],
     prof ? [] : api.intrebari(),
+    prof ? [] : puzzleleMele(stare.eu.id),
   ]);
+  // Jocul elevului: anii, capitolele și piesele se calculează după profilul lui, nu după filtrul ales pe pagină.
+  const profilulMeu = stare.eu.profil || 'm1';
+  const joc = prof ? null : agent({
+    pasi: pasi.filter((p) => p.publicat), progres, teme, intrebari, puzzle, clasa: stare.eu.clasa || 9,
+    subiecte: subiecte.filter((s) => s.profiluri.includes(profilulMeu)),
+  });
   const deschise = new Set(acces.map((a) => a.subiect_id));
   const situatii = peSubiect(pasi, progres, teme);
   const file = fileScrise(pasi, aplicatii);
@@ -86,6 +95,7 @@ export async function ecranPrograma() {
     const l = lectia(s);
     let fel = 'noua';
     if (!deschise.has(s.id)) fel = 'inchisa';
+    else if (!joc.ani.find((x) => x.clasa === s.clasa)?.deschis) fel = 'sezon';
     else if (!l.total) fel = 'pregatire';
     else if (l.gata === l.total) fel = 'gata';
     else if (l.gata) fel = 'curs';
@@ -127,11 +137,24 @@ export async function ecranPrograma() {
       numere.set(s.id, cate[s.clasa]);
     }
 
+    // Elevul vede capitolele (domeniile, cele lungi împărțite în părți); profesorul, domeniile.
+    const capitoleAfisate = prof ? null : capitole(subiecte.filter((s) => s.profiluri.includes(filtre.profil)));
+    const dupaId = new Map(alese.map((s) => [s.id, s]));
     const grupe = new Map();
     for (const s of alese) {
       const cheie = `${s.clasa}|${s.domeniu}`;
       if (!grupe.has(cheie)) grupe.set(cheie, []);
       grupe.get(cheie).push(s);
+    }
+    const capitolDe = (s) => capitoleAfisate.get(s.clasa)?.find((c) => c.ids.includes(s.id));
+    if (!prof) {
+      grupe.clear();
+      for (const s of alese) {
+        const c = capitolDe(s);
+        const cheie = c ? c.cheie : `${s.clasa}|${s.domeniu}`;
+        if (!grupe.has(cheie)) grupe.set(cheie, []);
+        grupe.get(cheie).push(s);
+      }
     }
 
     const noduri = [];
@@ -141,12 +164,18 @@ export async function ecranPrograma() {
       if (ale[0].clasa !== clasa) {
         clasa = ale[0].clasa;
         domenii = h('div', { class: prof ? 'domenii unu' : 'domenii' });
-        noduri.push(h('h2', null, `Clasa ${CLASE[clasa]}`), domenii);
+        const an = !prof && filtre.profil === profilulMeu ? joc.ani.find((x) => x.clasa === clasa) : null;
+        noduri.push(
+          h('h2', null, prof ? `Clasa ${CLASE[clasa]}` : `Anul ${clasa - 8} · clasa ${CLASE[clasa]}`),
+          an && antetSezon(an), domenii);
       }
       const prima = numere.get(ale[0].id);
       const ultima = numere.get(ale.at(-1).id);
       if (!prof) {
-        domenii.append(sectorElev(ale, numere, misiune));
+        const c = capitolDe(ale[0]);
+        const an = filtre.profil === profilulMeu ? joc.ani.find((x) => x.clasa === clasa) : null;
+        const castigat = c && an?.capitole.find((x) => x.cheie === c.cheie)?.gata;
+        domenii.append(sectorElev(ale, numere, misiune, { titlu: c?.titlu ?? ale[0].domeniu, castigat, piesa: c ? c.nr + 1 : null, total: an?.total }));
         continue;
       }
       domenii.append(h('section', { class: 'card grup' },
@@ -187,7 +216,7 @@ export async function ecranPrograma() {
   deseneaza();
   return h('div', null,
     prof ? antetProfesor(subiecte, pasi, teme, aplicatii)
-      : antetElev(subiecte, deschise, lectia, agent({ pasi: pasi.filter((p) => p.publicat), progres, teme, intrebari })),
+      : antetElev(subiecte, deschise, lectia, joc),
     h('div', { class: 'filtre' },
       comutator('profil', Object.keys(PROFILURI).map((p) => [p, PROFILURI_SCURT[p]]), 'Profil'),
       comutator('clasa', [[0, 'Toate'], ...Object.keys(CLASE).map((v) => [Number(v), CLASE[v].replace('a ', '').replace('-a', '')])], 'Clasa'),
@@ -243,8 +272,8 @@ function cardAgent(a, despre) {
       !p?.lipsa && h('a', { class: 'schimba-agent', href: '#/personaj' }, icon('fulger'), p?.exista ? 'Schimbă înfățișarea' : 'Alege-ți agentul'),
       baraProgres(n.facut, n.total),
       h('small', null, n.ramase
-        ? `${n.puncte} XP · încă ${n.ramase} XP până la gradul ${GRADE[n.numar]}`
-        : `${n.puncte} XP · ai ajuns la cel mai înalt grad`),
+        ? `${n.puncte} XP · încă ${n.ramase} XP până la nivelul ${n.numar + 1}`
+        : `${n.puncte} XP · ai ajuns la cel mai înalt nivel`),
       h('small', null, indemn)),
     h('div', { class: 'cifre' },
       cifra(a.zile, a.zile === 1 ? 'zi la rând' : 'zile la rând'),
@@ -252,27 +281,66 @@ function cardAgent(a, despre) {
       cifra(`${castigate}/${MEDALII.length}`, 'medalii')));
 }
 
-// Un sector (domeniu) al unei clase: misiunile lui, una sub alta, pe o potecă cu noduri heptagonale.
-function sectorElev(ale, numere, misiune) {
+// Antetul unui an (sezon): fotografia anului, descoperită bucată cu bucată pe măsură ce se încheie capitolele,
+// și ce urmează: strâns piese, așezat puzzle-ul sau intrat în anul următor.
+function antetSezon(an) {
+  const castigate = new Set(an.capitole.map((c, i) => (c.gata ? i : -1)).filter((i) => i >= 0));
+  let titlu;
+  let text;
+  let leg = null;
+  if (!an.deschis) {
+    titlu = 'An închis';
+    text = `Ca să intri aici, pune în ordine puzzle-ul anului ${an.clasa - 9}.`;
+  } else if (an.rezolvat) {
+    titlu = `An încheiat · grad ${RANGURI[an.clasa - 8]}`;
+    text = 'Puzzle-ul e în ordine. Fotografia anului e completă.';
+    leg = ['Vezi fotografia', `#/puzzle/${an.clasa}`];
+  } else if (an.deAsamblat) {
+    titlu = 'Ai toate piesele!';
+    text = 'Pune-le în ordine ca să primești gradul și să intri în anul următor.';
+    leg = ['Asamblează puzzle-ul', `#/puzzle/${an.clasa}`, true];
+  } else if (an.scoala) {
+    titlu = 'An făcut la școală';
+    text = 'Îl ai deja în urmă. Poți totuși să încheii capitolele, pentru medalii.';
+  } else {
+    titlu = 'Fotografia anului';
+    text = 'Fiecare capitol încheiat îți aduce o medalie și o piesă din fotografie.';
+    if (an.piese) leg = ['Vezi piesele', `#/puzzle/${an.clasa}`];
+  }
+  return h('section', { class: `card sezon${an.deschis ? '' : ' inchis'}${an.rezolvat ? ' rezolvat' : ''}` },
+    mozaic(an.clasa, an.total, castigate, 'mic'),
+    h('div', { class: 'sezon-text' },
+      h('small', { class: 'agent-gradul' }, `Anul ${an.clasa - 8} · ${an.piese} din ${an.total} capitole încheiate`),
+      h('strong', null, titlu),
+      h('p', { class: 'discret' }, text),
+      baraProgres(an.piese, an.total),
+      leg && h('a', { class: leg[2] ? 'cta-puzzle' : 'schimba-agent', href: leg[1] }, leg[0], icon('inainte'))),
+    an.rezolvat && insignaRang(an.clasa - 8, 'mare'));
+}
+
+// Un sector (un capitol): misiunile lui, una sub alta, pe o potecă cu noduri heptagonale.
+// capitol: titlul capitolului, dacă e încheiat (are medalia și piesa de puzzle) și a câta piesă dă.
+function sectorElev(ale, numere, misiune, capitol) {
   const prima = numere.get(ale[0].id);
   const ultima = numere.get(ale.at(-1).id);
   const gata = ale.filter((s) => misiune(s).fel === 'gata').length;
-  return h('section', { class: 'card sector' },
-    h('h3', null, ale[0].domeniu,
+  return h('section', { class: `card sector${capitol.castigat ? ' capitol-gata' : ''}` },
+    h('h3', null, capitol.titlu,
       h('span', { class: 'numar' }, prima === ultima ? `misiunea ${prima}` : `misiunile ${prima}–${ultima}`),
-      h('span', { class: gata === ale.length ? 'scor gata' : 'scor', title: 'Misiuni îndeplinite din acest sector' }, `${gata}/${ale.length}`)),
+      capitol.castigat && h('span', { class: 'premiu', title: 'Capitol încheiat: ai medalia și piesa de puzzle' }, icon('stea'), 'medalie + piesă'),
+      h('span', { class: gata === ale.length ? 'scor gata' : 'scor', title: 'Misiuni îndeplinite din acest capitol' }, `${gata}/${ale.length}`)),
     h('ul', { class: 'misiuni' }, ale.map((s) => {
       const { l, fel } = misiune(s);
       const nr = numere.get(s.id);
       const laBac = s.bac.includes(filtre.profil);
-      const nod = fel === 'gata' ? icon('bifat') : fel === 'inchisa' ? icon('lacat') : nr;
+      const nod = fel === 'gata' ? icon('bifat') : fel === 'inchisa' || fel === 'sezon' ? icon('lacat') : nr;
       const stare_ = {
         gata: 'Îndeplinită', curs: `În desfășurare · ${l.gata}/${l.total}`, noua: 'Disponibilă',
-        pregatire: 'În pregătire', inchisa: 'Închisă',
+        pregatire: 'În pregătire', inchisa: 'Închisă', sezon: 'Anul e încă închis',
       }[fel];
       const stelute = fel === 'gata' ? steleMisiune(l.situatie) : null;
       return h('li', { class: `misiune ${fel}` },
-        h('a', { href: `#/subiect/${s.id}` },
+        h('a', { href: fel === 'sezon' ? null : `#/subiect/${s.id}`, 'aria-disabled': fel === 'sezon' ? 'true' : null },
           h('span', { class: 'nod', 'aria-hidden': 'true' }, nod),
           h('span', { class: 'misiune-corp' },
             h('span', { class: 'titlu' }, s.titlu),
@@ -292,7 +360,7 @@ const caieteMic = (situatie) => h('span', { class: 'caiete-mic' },
   }));
 
 function antetElev(subiecte, deschise, lectia, a) {
-  const ale = subiecte.filter((s) => deschise.has(s.id));
+  const ale = subiecte.filter((s) => deschise.has(s.id) && a.ani.find((x) => x.clasa === s.clasa)?.deschis);
   const suma = aduna(ale.map((s) => lectia(s).situatie));
   const deFacut = suma.tema.total - suma.tema.corecte - suma.tema.asteapta;
   const despre = [stare.eu.clasa && `clasa ${CLASE[stare.eu.clasa]}`, PROFILURI[stare.eu.profil]].filter(Boolean).join(' · ');
@@ -318,7 +386,10 @@ function antetElev(subiecte, deschise, lectia, a) {
             baraProgres(deAzi.l.gata, deAzi.l.total)),
           h('span', { class: 'mergi' }, deAzi.l.gata ? 'Continuă misiunea' : 'Începe misiunea', icon('inainte')))
         : h('div', { class: 'card' }, ale.length
-          ? gol('bifat', 'Toate misiunile deschise sunt îndeplinite', 'Bravo! Profesorul îți deschide următoarele misiuni pe rând.')
+          ? (a.ani.find((x) => x.deAsamblat)
+            ? gol('bifat', 'Anul e încheiat, ai toate piesele!', 'Pune puzzle-ul în ordine ca să primești gradul și să intri în anul următor.',
+              h('a', { class: 'cta-puzzle', href: `#/puzzle/${a.ani.find((x) => x.deAsamblat).clasa}` }, 'Asamblează puzzle-ul', icon('inainte')))
+            : gol('bifat', 'Toate misiunile deschise sunt îndeplinite', 'Bravo! Profesorul îți deschide următoarele misiuni pe rând.'))
           : gol('lacat', 'Încă nu ai misiuni deschise', 'Profesorul ți le deschide pe rând. Mai jos vezi toată harta.'))),
     h('section', { class: 'card medalii-rand' },
       h('div', { class: 'medalii-cap' },

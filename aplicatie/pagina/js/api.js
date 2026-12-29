@@ -80,6 +80,10 @@ export const api = {
     q(exista ? sb.from('personaje').update({ nume_cod, aspect }).eq('elev_id', elevId)
              : sb.from('personaje').insert({ nume_cod, aspect })),
 
+  // Anii (clasele) la care elevul a pus puzzle-ul în ordine; baza întoarce doar ale celui autentificat.
+  puzzle: (elevId) => q(sb.from('puzzle').select('*').eq('elev_id', elevId)),
+  salveazaPuzzle: (clasa) => q(sb.from('puzzle').insert({ clasa })),
+
   // Ce subiecte sunt deschise fiecărui elev.
   acces: (elevId) => q(sb.from('acces').select('subiect_id').eq('elev_id', elevId)),
   toatAccesul: () => q(sb.from('acces').select('*')),
