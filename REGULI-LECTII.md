@@ -62,3 +62,8 @@ Reguli de urmat la orice lecție nouă sau modificată.
 ## Publicare
 
 - Lecțiile rămân ciornă până le aprobă profesorul.
+
+## Ordine în proiect
+
+- Fișierele de lucru (ciorne, SQL, scripturi de o singură folosință) stau doar în `privat/lucru/`.
+- După ce textul e în Supabase și verificat, fișierele de lucru se șterg. Nu se țin copii și versiuni vechi.
