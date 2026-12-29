@@ -107,7 +107,7 @@ export function logo() {
     // pe fundal întunecat semnul stă singur; pe fundal luminos (tema luminoasă) stă pe un pătrat închis
     h('img', { class: 'marca-semn pe-intuneric', src: 'img/marca/heptagon-unit.svg', alt: '', width: 40, height: 40 }),
     h('img', { class: 'marca-semn pe-lumina', src: 'img/marca/favicon.svg', alt: '', width: 40, height: 40 }),
-    h('span', { class: 'marca-nume' }, h('b', null, 'HEPTAGON UNIT')));
+    h('span', { class: 'marca-nume' }, h('b', null, 'HEPTAGON'), h('b', null, 'UNIT')));
 }
 
 // Cerc cu inițialele, în culorile mărcii.
