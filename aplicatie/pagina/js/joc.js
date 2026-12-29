@@ -1,4 +1,4 @@
-// Jocul din The Heptagon Unit: gradele, medaliile, XP-ul și sărbătorile la avansare.
+// Jocul din Heptagon Unit: gradele, medaliile, XP-ul și sărbătorile la avansare.
 // Totul se calculează în pagină, din ce vede elevul (pași, bife, teme, întrebări), la fel ca punctele din statistici.js.
 import { api } from './api.js';
 import { h, icon, baraProgres } from './ui.js';

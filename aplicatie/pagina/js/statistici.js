@@ -91,7 +91,7 @@ export function puncte(s) {
 
 export const PRAGURI = [0, 50, 120, 220, 350, 520, 750, 1050, 1400, 1850];
 
-// Gradele din The Heptagon Unit, câte unul pentru fiecare nivel.
+// Gradele din Heptagon Unit, câte unul pentru fiecare nivel.
 export const GRADE = ['Recrut', 'Cadet', 'Agent stagiar', 'Agent', 'Agent special', 'Strateg',
   'Cercetător principal', 'Șef de laborator', 'Maestru', 'Director'];
 

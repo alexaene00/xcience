@@ -102,7 +102,7 @@ function deseneazaAntet() {
   const cont = link('cont', avatar(stare.eu.nume, 'mic'), stare.eu.nume.trim());
   cont.classList.add('link-cont');
   antet.replaceChildren(
-    h('a', { class: 'logo', href: '#/', 'aria-label': 'The Heptagon Unit, prima pagină' }, logo()),
+    h('a', { class: 'logo', href: '#/', 'aria-label': 'Heptagon Unit, prima pagină' }, logo()),
     // gradul și XP-ul elevului; se completează în verifica()
     ...(esteProfesor() ? [] : [h('div', { id: 'hud-loc', class: 'hud-loc' })]),
     h('nav', { 'aria-label': 'Meniu' },
@@ -138,7 +138,7 @@ export async function verifica() {
       insigna('n-intrebari', noi.length);
       insigna('n-teme', deCorectat);
       insigna('n-elevi', elevi.filter((e) => e.stare === 'asteptare').length);
-      document.title = noi.length + deCorectat ? `(${noi.length + deCorectat}) The Heptagon Unit` : 'The Heptagon Unit';
+      document.title = noi.length + deCorectat ? `(${noi.length + deCorectat}) Heptagon Unit` : 'Heptagon Unit';
       if (cunoscute) for (const i of noi.filter((x) => !cunoscute.has(x.id))) anunta(i);
       cunoscute = new Set(intrebari.map((i) => i.id));
     } else {
@@ -147,7 +147,7 @@ export async function verifica() {
       const facute = new Set(teme.filter((t) => t.verdict !== 'refacut').map((t) => t.pas_id));
       const pasi = await api.toatePasii();
       insigna('n-teme', pasi.filter((p) => p.caiet === 'tema' && p.publicat && !facute.has(p.id)).length);
-      document.title = necitite ? `(${necitite}) The Heptagon Unit` : 'The Heptagon Unit';
+      document.title = necitite ? `(${necitite}) Heptagon Unit` : 'Heptagon Unit';
       await actualizeazaAgentul(pasi, teme, intrebari);
     }
   } catch (e) {
@@ -185,7 +185,7 @@ function opresteVerificarea() {
   clearInterval(ceas);
   ceas = null;
   cunoscute = null;
-  document.title = 'The Heptagon Unit';
+  document.title = 'Heptagon Unit';
 }
 
 window.addEventListener('hashchange', () => { window.scrollTo(0, 0); navigheaza(); });

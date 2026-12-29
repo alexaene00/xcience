@@ -1,4 +1,4 @@
-/* The Heptagon Unit: culori, apoi piesele comune, apoi fiecare ecran, la urmă telefonul.
+/* Heptagon Unit: culori, apoi piesele comune, apoi fiecare ecran, la urmă telefonul.
    Laboratorul e întunecat: negru, auriul mărcii și portocaliul („tu”, misiunea la care lucrezi). */
 
 :root {
@@ -110,8 +110,7 @@ main { max-width: 1640px; margin: 0 auto; padding: 16px 24px 56px; }
 :root[data-tema="luminos"] .vitrina .marca-semn.pe-intuneric { display: block; }
 :root[data-tema="luminos"] .vitrina .marca-semn.pe-lumina { display: none; }
 .marca-nume { display: flex; flex-direction: column; line-height: 1; font-family: var(--afisaj); text-transform: uppercase; color: var(--auriu-text); }
-.marca-nume small { margin-bottom: 3px; font-size: .8rem; font-weight: 700; letter-spacing: .14em; color: var(--auriu-text); }
-.marca-nume b { font-size: .8rem; font-weight: 700; letter-spacing: .14em; white-space: nowrap; }
+.marca-nume b { font-size: .9rem; font-weight: 700; letter-spacing: .13em; white-space: nowrap; }
 
 #antet nav a {
   display: inline-flex;
@@ -370,7 +369,7 @@ progress::-moz-progress-bar { background: var(--accent); border-radius: 99px; }
 .vitrina::after { content: ""; position: absolute; right: -90px; bottom: -90px; width: 430px; height: 430px; background: url("../img/marca/heptagon-unit.svg") center / contain no-repeat; opacity: .1; pointer-events: none; }
 .vitrina .logo { position: absolute; top: 30px; left: 44px; }
 .vitrina .marca-semn { width: 52px; height: 52px; }
-.vitrina .marca-nume small, .vitrina .marca-nume b { font-size: 1rem; }
+.vitrina .marca-nume b { font-size: 1.1rem; }
 .vitrina h1 { font-size: clamp(2rem, 1rem + 2.6vw, 3.1rem); line-height: 1.08; margin: 64px 0 18px; }
 .vitrina ul { list-style: none; margin: 0; padding: 0; font-size: 1.02rem; }
 .vitrina li { display: flex; gap: 12px; margin: 10px 0; }

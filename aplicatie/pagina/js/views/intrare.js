@@ -91,5 +91,5 @@ export function ecranAsteptare(eu) {
 
 export function ecranNeconfigurat() {
   return h('div', { class: 'card ingust' },
-    gol('ceas', 'The Heptagon Unit', 'Aplicația nu este încă legată la baza de date. Revino puțin mai târziu.'));
+    gol('ceas', 'Heptagon Unit', 'Aplicația nu este încă legată la baza de date. Revino puțin mai târziu.'));
 }

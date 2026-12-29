@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="-400 -400 800 800" width="800" height="800"><title>The Heptagon Unit</title><defs>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-400 -400 800 800" width="800" height="800"><title>Heptagon Unit</title><defs>
 <linearGradient id="gold" gradientUnits="userSpaceOnUse" x1="-384" y1="-384" x2="384" y2="384"><stop offset="0" stop-color="#ead49b"/><stop offset=".3" stop-color="#d4b476"/><stop offset=".52" stop-color="#bf9e60"/><stop offset=".78" stop-color="#d2b374"/><stop offset="1" stop-color="#e6cd92"/></linearGradient>
 <linearGradient id="goldL" gradientUnits="userSpaceOnUse" x1="-110" y1="-110" x2="110" y2="110"><stop offset="0" stop-color="#efdba3"/><stop offset=".5" stop-color="#ddc083"/><stop offset="1" stop-color="#cbaa6b"/></linearGradient>
 <linearGradient id="bev" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f8e9b8" stop-opacity=".95"/><stop offset=".4" stop-color="#f8e9b8" stop-opacity="0"/><stop offset=".6" stop-color="#5c4115" stop-opacity="0"/><stop offset="1" stop-color="#5c4115" stop-opacity=".85"/></linearGradient>
