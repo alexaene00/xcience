@@ -173,15 +173,14 @@ main { max-width: 1640px; margin: 0 auto; padding: 16px 24px 56px; }
 }
 
 .avatar {
-  --nuanta: 250;
   display: inline-grid;
   place-items: center;
   flex: none;
   width: 42px;
   height: 42px;
   border-radius: 50%;
-  background: linear-gradient(135deg, hsl(var(--nuanta) 68% 52%), hsl(calc(var(--nuanta) + 45) 68% 46%));
-  color: #fff;
+  background: linear-gradient(135deg, var(--auriu), color-mix(in srgb, var(--auriu) 55%, var(--portocaliu)));
+  color: #17130a;
   font-weight: 700;
   font-size: .95rem;
   letter-spacing: .02em;

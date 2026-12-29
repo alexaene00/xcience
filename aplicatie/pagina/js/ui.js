@@ -110,13 +110,11 @@ export function logo() {
     h('span', { class: 'marca-nume' }, h('b', null, 'HEPTAGON UNIT')));
 }
 
-// Cerc cu inițialele, cu o culoare care ține de nume.
+// Cerc cu inițialele, în culorile mărcii.
 export function avatar(nume, clasa = '') {
   const cuvinte = String(nume || '?').trim().split(/\s+/);
   const initiale = (cuvinte[0][0] + (cuvinte.length > 1 ? cuvinte.at(-1)[0] : '')).toUpperCase();
   const el = h('span', { class: `avatar ${clasa}`, 'aria-hidden': 'true' }, initiale);
-  const nuanta = [...String(nume)].reduce((n, c) => (n * 31 + c.codePointAt(0)) % 360, 7);
-  el.style.setProperty('--nuanta', nuanta);
   return el;
 }
 
