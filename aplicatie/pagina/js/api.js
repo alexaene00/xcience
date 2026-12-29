@@ -74,6 +74,12 @@ export const api = {
   stergeInsemnare: (id) => q(sb.from('insemnari').delete().eq('id', id)),
   pasiDupaId: async (ids) => (ids.length ? q(sb.from('pasi').select('*').in('id', ids)) : []),
 
+  // Agentul elevului (aspect și nume de cod); null dacă nu și l-a ales încă. Baza întoarce doar personajul celui autentificat.
+  personaj: (elevId) => q(sb.from('personaje').select('*').eq('elev_id', elevId).maybeSingle()),
+  salveazaPersonaj: (elevId, exista, { nume_cod, aspect }) =>
+    q(exista ? sb.from('personaje').update({ nume_cod, aspect }).eq('elev_id', elevId)
+             : sb.from('personaje').insert({ nume_cod, aspect })),
+
   // Ce subiecte sunt deschise fiecărui elev.
   acces: (elevId) => q(sb.from('acces').select('subiect_id').eq('elev_id', elevId)),
   toatAccesul: () => q(sb.from('acces').select('*')),

@@ -2,7 +2,7 @@
 import { api } from '../api.js';
 import { h, actiune, mesaj, icon, avatar, campParola, baraProgres, CLASE, PROFILURI } from '../ui.js';
 import { stare, porneste } from '../app.js';
-import { situatiaMea, insigna, medalieEl } from '../joc.js';
+import { situatiaMea, insigna, medalieEl, figuraAgent } from '../joc.js';
 import { GRADE, PRAGURI } from '../statistici.js';
 
 export async function ecranCont() {
@@ -45,11 +45,12 @@ function dosar(a, eu, despre) {
   const n = a.nivel;
   return h('div', null,
     h('section', { class: 'card agent dosar-cap' },
-      insigna(n.numar, 'mare'),
+      figuraAgent(a, stare.personaj),
       h('div', { class: 'agent-text' },
         h('small', { class: 'agent-gradul' }, `${a.grad} · nivelul ${n.numar}`),
         h('h1', null, eu.nume),
-        h('p', { class: 'discret' }, eu.email),
+        h('p', { class: 'discret' }, stare.personaj?.nume_cod ? `Nume de cod: ${stare.personaj.nume_cod} · ${eu.email}` : eu.email),
+        !stare.personaj?.lipsa && h('a', { class: 'schimba-agent', href: '#/personaj' }, icon('fulger'), stare.personaj?.exista ? 'Schimbă înfățișarea' : 'Alege-ți agentul'),
         despre && h('p', null, h('span', { class: 'eticheta accent' }, despre)),
         baraProgres(n.facut, n.total),
         h('small', null, n.ramase ? `${n.puncte} XP · încă ${n.ramase} XP până la gradul ${GRADE[n.numar]}` : `${n.puncte} XP · cel mai înalt grad`))),

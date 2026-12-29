@@ -3,6 +3,7 @@
 import { api } from './api.js';
 import { h, icon, baraProgres } from './ui.js';
 import { peSubiect, aduna, puncte, nivel, mers, calificativ, zileLaRand } from './statistici.js';
+import { portret } from './personaj.js';
 
 const NS = 'http://www.w3.org/2000/svg';
 const svg = (tag, atribute = {}, ...copii) => {
@@ -132,12 +133,20 @@ export function medalieEl(m, { mare = false } = {}) {
   mare && h('span', { class: 'medalie-text' }, h('strong', null, m.nume), h('small', null, m.cum)));
 }
 
-// Gradul, insigna și XP-ul, în meniu.
-export function hud(a) {
+// Portretul mare al agentului, cu insigna nivelului lipită în colț (pe cardul agentului și în dosar).
+export function figuraAgent(a, personaj) {
+  return h('span', { class: 'agent-figura' }, portret(personaj?.aspect, 'mare'), insigna(a.nivel.numar, 'colt'));
+}
+
+// Agentul, gradul și XP-ul, în meniu.
+export function hud(a, personaj) {
   const n = a.nivel;
-  return h('a', { class: 'hud', href: '#/cont', title: `${a.grad}, nivelul ${n.numar}, ${n.puncte} XP. Deschide dosarul tău.` },
-    insigna(n.numar, 'in-hud'),
+  return h('a', { class: 'hud', href: '#/cont', title: `${personaj?.nume_cod ? `${personaj.nume_cod}, ` : ''}${a.grad}, nivelul ${n.numar}, ${n.puncte} XP. Deschide dosarul tău.` },
+    h('span', { class: 'hud-figura' },
+      portret(personaj?.aspect, 'in-hud'),
+      h('span', { class: 'nivel-chip', 'aria-hidden': 'true' }, n.numar)),
     h('span', { class: 'hud-text' },
+      personaj?.nume_cod && h('small', { class: 'hud-cod' }, personaj.nume_cod),
       h('strong', null, a.grad),
       h('small', { class: 'hud-linie' },
         h('span', null, `${n.puncte} XP`),

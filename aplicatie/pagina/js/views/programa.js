@@ -4,7 +4,7 @@ import { api } from '../api.js';
 import { h, icon, baraProgres, gol, CLASE, PROFILURI, PROFILURI_SCURT } from '../ui.js';
 import { stare, esteProfesor } from '../app.js';
 import { CAIETE, GRADE, peSubiect, aduna, goala, mers, fileScrise, fileGoale } from '../statistici.js';
-import { agent, insigna, stele, steleMisiune, medalieEl, MEDALII } from '../joc.js';
+import { agent, figuraAgent, stele, steleMisiune, medalieEl, MEDALII } from '../joc.js';
 
 const filtre = {};
 
@@ -233,12 +233,14 @@ function cardAgent(a, despre) {
   const indemn = a.azi ? 'Ai lucrat azi. Bravo!'
     : a.zile ? 'Lucrează și azi ca să nu rupi șirul.' : 'Fă un pas azi și începi un șir nou.';
   const castigate = a.medalii.filter((m) => m.castigata).length;
+  const p = stare.personaj;
   return h('section', { class: 'card agent' },
-    insigna(n.numar, 'mare'),
+    figuraAgent(a, p),
     h('div', { class: 'agent-text' },
       h('small', { class: 'agent-gradul' }, `${a.grad} · nivelul ${n.numar}`),
       h('h1', null, `Salut, ${stare.eu.nume.split(' ').at(-1)}!`),
-      h('p', { class: 'discret' }, despre || 'Matematică de liceu, pas cu pas.'),
+      h('p', { class: 'discret' }, p?.nume_cod ? `Nume de cod: ${p.nume_cod}` : (despre || 'Matematică de liceu, pas cu pas.')),
+      !p?.lipsa && h('a', { class: 'schimba-agent', href: '#/personaj' }, icon('fulger'), p?.exista ? 'Schimbă înfățișarea' : 'Alege-ți agentul'),
       baraProgres(n.facut, n.total),
       h('small', null, n.ramase
         ? `${n.puncte} XP · încă ${n.ramase} XP până la gradul ${GRADE[n.numar]}`

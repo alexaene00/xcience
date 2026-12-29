@@ -10,6 +10,8 @@ import { ecranTeme } from './views/teme.js';
 import { ecranCont } from './views/cont.js';
 import { ecranManuale } from './views/manuale.js';
 import { ecranCaiet } from './views/caiet.js';
+import { ecranPersonaj, amSaritAlegerea } from './views/personaj.js';
+import { personajulMeu } from './personaj.js';
 import { puneFiligran } from './filigran.js';
 import { agent, hud, noutati, sarbatoreste, xpPlutitor } from './joc.js';
 import { butonTema } from './tema.js';
@@ -17,7 +19,7 @@ import { butonTema } from './tema.js';
 const antet = document.getElementById('antet');
 const continut = document.getElementById('continut');
 
-export const stare = { eu: null, agent: null };
+export const stare = { eu: null, agent: null, personaj: null };
 export const esteProfesor = () => stare.eu?.rol === 'profesor';
 
 let numarCerere = 0;
@@ -28,6 +30,7 @@ export async function porneste() {
   opresteVerificarea();
   stare.eu = null;
   stare.agent = null;
+  stare.personaj = null;
   antet.hidden = true;
   document.body.classList.remove('in-aplicatie');
   puneFiligran(null);
@@ -41,6 +44,13 @@ export async function porneste() {
       return afiseaza(ecranIntrare());
     }
     if (stare.eu.stare !== 'aprobat') return afiseaza(ecranAsteptare(stare.eu));
+    if (!esteProfesor()) {
+      stare.personaj = await personajulMeu(stare.eu);
+      // Elevul nou își alege întâi agentul (o singură dată; „Mai târziu” îl lasă să intre).
+      if (!stare.personaj.exista && !stare.personaj.lipsa && !amSaritAlegerea(stare.eu.id) && !location.hash.replace(/^#\/?/, '')) {
+        location.hash = '#/personaj';
+      }
+    }
     deseneazaAntet();
     await navigheaza();
     await verifica();
@@ -77,6 +87,7 @@ export async function navigheaza() {
     else if (ruta === 'elevi' && esteProfesor()) nod = await ecranElevi();
     else if (ruta === 'manuale' && esteProfesor()) nod = ecranManuale();
     else if (ruta === 'cont') nod = await ecranCont();
+    else if (ruta === 'personaj') nod = await ecranPersonaj();
     else nod = await ecranPrograma();
     // Dacă între timp utilizatorul a mers în altă parte, nu mai desenăm.
     if (cerere === numarCerere) afiseaza(nod);
@@ -158,6 +169,11 @@ export async function verifica() {
 // Gradul, XP-ul și medaliile elevului. Ce e nou față de data trecută se sărbătorește (fără să blocheze pagina).
 let sarbatori = Promise.resolve();
 
+// Agentul, gradul și XP-ul din meniu; se redesenează când se schimbă ceva din ele.
+export function deseneazaHud() {
+  if (stare.agent) document.getElementById('hud-loc')?.replaceChildren(hud(stare.agent, stare.personaj));
+}
+
 const titluMisiune = async (id) => (await api.subiect(id))?.titlu ?? 'Misiune';
 
 async function actualizeazaAgentul(pasi, teme, intrebari) {
@@ -165,7 +181,7 @@ async function actualizeazaAgentul(pasi, teme, intrebari) {
   const a = agent({ pasi: pasi.filter((p) => p.publicat), progres, teme, intrebari });
   const inainte = stare.agent;
   stare.agent = a;
-  document.getElementById('hud-loc')?.replaceChildren(hud(a));
+  deseneazaHud();
   if (inainte && a.xp > inainte.xp) xpPlutitor(a.xp - inainte.xp);
   const noi = noutati(stare.eu.id, a);
   if (noi.length) sarbatori = sarbatori.then(() => sarbatoreste(noi, a, titluMisiune)).catch(eroare);

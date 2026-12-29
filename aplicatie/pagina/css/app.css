@@ -752,7 +752,6 @@ body.cu-filigran::after {
 .hud-loc:empty { display: none; }
 .hud { position: relative; display: grid; grid-template-columns: 54px minmax(0, 1fr); align-items: center; gap: 0 10px; margin: 0 4px; padding: 10px; border: 1px solid var(--linie); border-radius: 14px; background: linear-gradient(160deg, var(--card-2), var(--card)); color: var(--text); text-decoration: none; transition: border-color .15s; }
 .hud:hover { border-color: color-mix(in srgb, var(--auriu) 55%, var(--linie)); }
-.hud .insigna-grad { width: 54px; height: 54px; }
 .hud-text { min-width: 0; }
 .hud-text strong { display: block; font-family: var(--afisaj); font-size: .92rem; line-height: 1.15; }
 .hud-text small { font-size: .72rem; }
@@ -897,6 +896,10 @@ dialog.sarbatoare::backdrop { background: rgb(5 5 7 / .8); backdrop-filter: blur
 
 @media (max-width: 900px) {
   .agent { grid-template-columns: auto minmax(0, 1fr); gap: 16px; padding: 16px; }
+  .agent-figura, .agent-figura .portret.mare { width: 92px; height: 92px; }
+  .agent-figura .insigna-grad.colt { width: 44px; height: 44px; right: -12px; bottom: -10px; }
+  .creator { grid-template-columns: 1fr; }
+  .previz { position: static; }
   .agent .cifre { grid-column: 1 / -1; }
   .agent .cifra { flex: 1; min-width: 0; }
   .insigna-grad.mare { width: 84px; height: 84px; }
@@ -907,7 +910,9 @@ dialog.sarbatoare::backdrop { background: rgb(5 5 7 / .8); backdrop-filter: blur
   #antet .comuta-tema .nume-link { display: none; }
   .hud-loc:not(:empty) ~ .comuta-tema { margin-left: 8px; }
   .hud { grid-template-columns: 34px auto; margin: 0; padding: 4px 10px 4px 6px; border-radius: 99px; }
-  .hud .insigna-grad { width: 34px; height: 34px; }
+  .hud-figura, .portret.in-hud { width: 34px; height: 34px; }
+  .nivel-chip { right: -5px; bottom: -4px; width: 17px; height: 18px; font-size: .56rem; }
+  .hud-cod { display: none; }
   .hud-text strong, .hud-text progress { display: none; }
   .hud-text small { font-size: .74rem; font-weight: 700; color: var(--text); }
   .hud-linie { justify-content: flex-start; }
@@ -923,6 +928,54 @@ dialog.sarbatoare::backdrop { background: rgb(5 5 7 / .8); backdrop-filter: blur
   .misiune .etichete { flex-basis: 100%; justify-content: flex-start; }
   .medalii.mari { grid-template-columns: 1fr; }
 }
+
+/* ------------------------------------------------ personajul */
+
+/* Portretul agentului, în rama heptagonală aurie a mărcii. */
+.portret { display: block; flex: none; width: 56px; height: 56px; padding: 2.5px; background: var(--auriu); clip-path: var(--hepta); }
+.portret svg { display: block; width: 100%; height: 100%; clip-path: var(--hepta); }
+.portret.mic { width: 54px; height: 54px; padding: 2px; }
+.portret.mare { width: 120px; height: 120px; padding: 3px; }
+.portret.in-hud { width: 54px; height: 54px; padding: 2px; }
+
+.hud-figura { position: relative; display: block; width: 54px; height: 54px; }
+.nivel-chip { position: absolute; right: -6px; bottom: -4px; display: grid; place-items: center; width: 23px; height: 24px; clip-path: var(--hepta);
+  background: var(--auriu); color: #17130a; font: 700 .68rem/1 var(--afisaj); }
+.hud-cod { margin-bottom: 1px; color: var(--auriu-text); font-family: var(--afisaj); font-size: .66rem !important; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.agent-figura { position: relative; display: block; width: 120px; height: 120px; filter: drop-shadow(0 8px 20px rgb(226 196 127 / .25)); }
+.agent-figura .insigna-grad.colt { position: absolute; right: -16px; bottom: -12px; width: 54px; height: 54px; filter: drop-shadow(0 3px 8px rgb(0 0 0 / .4)); }
+.schimba-agent { display: inline-flex; align-items: center; gap: 6px; margin: 8px 0 0; color: var(--auriu-text); font-size: .86rem; font-weight: 650; text-decoration: none; }
+.schimba-agent:hover { text-decoration: underline; }
+
+/* ecranul „Agentul tău”: la stânga previzualizarea (rămâne pe loc), la dreapta piesele */
+.personaj-pagina { max-width: 1100px; margin: 0 auto; }
+.personaj-cap h1 { margin-top: 2px; }
+.personaj-cap p { max-width: 70ch; margin: 0 0 14px; }
+.creator { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 20px; align-items: start; }
+.previz { position: sticky; top: 16px; display: grid; justify-items: center; gap: 12px; padding: 22px 20px; text-align: center;
+  background: radial-gradient(18rem 12rem at 50% 0, color-mix(in srgb, var(--auriu) 14%, transparent), transparent 70%), var(--card); }
+.previz .portret.mare { width: 220px; height: 220px; padding: 4px; }
+.previz-portret { filter: drop-shadow(0 12px 28px rgb(226 196 127 / .25)); }
+.nume-cod { display: grid; gap: 4px; width: 100%; text-align: left; font-size: .86rem; font-weight: 650; }
+.previz small { text-align: left; }
+.previz .butoane { flex-direction: column; width: 100%; }
+.previz .butoane button { width: 100%; }
+.optiuni-personaj { display: grid; gap: 14px; }
+.optiuni-grup { padding: 14px 18px 18px; }
+.optiuni-grup h2 { display: flex; align-items: baseline; gap: 12px; margin: 0 0 12px; font-size: 1rem; }
+.nume-ales { display: inline; font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; font-weight: 500; color: var(--auriu-text); }
+.optiuni-rand { display: flex; flex-wrap: wrap; gap: 10px; }
+button.optiune { position: relative; display: grid; justify-items: center; gap: 4px; padding: 6px 6px 5px; color: var(--text); font-weight: 500; background: var(--card-2); border: 2px solid var(--linie); border-radius: 14px; }
+button.optiune:hover { filter: none; box-shadow: none; border-color: color-mix(in srgb, var(--auriu) 55%, var(--linie)); }
+button.optiune.activa { border-color: var(--auriu); background: var(--accent-slab); }
+button.optiune.blocata { opacity: .6; }
+button.optiune.culoare { padding: 4px; border-radius: 99px; }
+.optiune .proba { display: block; width: 32px; height: 32px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .22); }
+.optiune-nume { max-width: 78px; font-size: .7rem; line-height: 1.2; text-align: center; color: var(--discret); }
+.optiune.activa .optiune-nume { color: var(--text); }
+.lacat-mic { position: absolute; right: -5px; top: -5px; display: grid; place-items: center; width: 19px; height: 19px; border-radius: 50%; background: var(--card); border: 1px solid var(--linie); color: var(--discret); }
+.lacat-mic .icon { width: 11px; height: 11px; }
 
 /* ------------------------------------------------ telefon și tabletă */
 
