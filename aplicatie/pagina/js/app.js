@@ -11,11 +11,12 @@ import { ecranCont } from './views/cont.js';
 import { ecranManuale } from './views/manuale.js';
 import { ecranCaiet } from './views/caiet.js';
 import { puneFiligran } from './filigran.js';
+import { agent, hud, noutati, sarbatoreste, xpPlutitor } from './joc.js';
 
 const antet = document.getElementById('antet');
 const continut = document.getElementById('continut');
 
-export const stare = { eu: null };
+export const stare = { eu: null, agent: null };
 export const esteProfesor = () => stare.eu?.rol === 'profesor';
 
 let numarCerere = 0;
@@ -25,6 +26,7 @@ let cunoscute = null; // întrebările deja văzute, ca să notificăm doar ce e
 export async function porneste() {
   opresteVerificarea();
   stare.eu = null;
+  stare.agent = null;
   antet.hidden = true;
   document.body.classList.remove('in-aplicatie');
   puneFiligran(null);
@@ -73,7 +75,7 @@ export async function navigheaza() {
     else if (ruta === 'intrebari') nod = await ecranIntrebari();
     else if (ruta === 'elevi' && esteProfesor()) nod = await ecranElevi();
     else if (ruta === 'manuale' && esteProfesor()) nod = ecranManuale();
-    else if (ruta === 'cont') nod = ecranCont();
+    else if (ruta === 'cont') nod = await ecranCont();
     else nod = await ecranPrograma();
     // Dacă între timp utilizatorul a mers în altă parte, nu mai desenăm.
     if (cerere === numarCerere) afiseaza(nod);
@@ -99,9 +101,11 @@ function deseneazaAntet() {
   const cont = link('cont', avatar(stare.eu.nume, 'mic'), stare.eu.nume.trim());
   cont.classList.add('link-cont');
   antet.replaceChildren(
-    h('a', { class: 'logo', href: '#/' }, logo()),
+    h('a', { class: 'logo', href: '#/', 'aria-label': 'The Heptagon Unit, prima pagină' }, logo()),
+    // gradul și XP-ul elevului; se completează în verifica()
+    ...(esteProfesor() ? [] : [h('div', { id: 'hud-loc', class: 'hud-loc' })]),
     h('nav', { 'aria-label': 'Meniu' },
-      link('', icon('carte'), 'Programa'),
+      esteProfesor() ? link('', icon('carte'), 'Programa') : link('', icon('baza'), 'Baza'),
       link('teme', icon('teme'), 'Teme', 'n-teme'),
       link('caiet', icon('stea'), 'Caietul meu'),
       link('intrebari', icon('chat'), 'Întrebări', 'n-intrebari'),
@@ -132,7 +136,7 @@ export async function verifica() {
       insigna('n-intrebari', noi.length);
       insigna('n-teme', deCorectat);
       insigna('n-elevi', elevi.filter((e) => e.stare === 'asteptare').length);
-      document.title = noi.length + deCorectat ? `(${noi.length + deCorectat}) xcience` : 'xcience';
+      document.title = noi.length + deCorectat ? `(${noi.length + deCorectat}) The Heptagon Unit` : 'The Heptagon Unit';
       if (cunoscute) for (const i of noi.filter((x) => !cunoscute.has(x.id))) anunta(i);
       cunoscute = new Set(intrebari.map((i) => i.id));
     } else {
@@ -141,11 +145,28 @@ export async function verifica() {
       const facute = new Set(teme.filter((t) => t.verdict !== 'refacut').map((t) => t.pas_id));
       const pasi = await api.toatePasii();
       insigna('n-teme', pasi.filter((p) => p.caiet === 'tema' && p.publicat && !facute.has(p.id)).length);
-      document.title = necitite ? `(${necitite}) xcience` : 'xcience';
+      document.title = necitite ? `(${necitite}) The Heptagon Unit` : 'The Heptagon Unit';
+      await actualizeazaAgentul(pasi, teme, intrebari);
     }
   } catch (e) {
     console.warn('Verificarea întrebărilor a eșuat:', e.message);
   }
+}
+
+// Gradul, XP-ul și medaliile elevului. Ce e nou față de data trecută se sărbătorește (fără să blocheze pagina).
+let sarbatori = Promise.resolve();
+
+const titluMisiune = async (id) => (await api.subiect(id))?.titlu ?? 'Misiune';
+
+async function actualizeazaAgentul(pasi, teme, intrebari) {
+  const progres = await api.progres(stare.eu.id);
+  const a = agent({ pasi: pasi.filter((p) => p.publicat), progres, teme, intrebari });
+  const inainte = stare.agent;
+  stare.agent = a;
+  document.getElementById('hud-loc')?.replaceChildren(hud(a));
+  if (inainte && a.xp > inainte.xp) xpPlutitor(a.xp - inainte.xp);
+  const noi = noutati(stare.eu.id, a);
+  if (noi.length) sarbatori = sarbatori.then(() => sarbatoreste(noi, a, titluMisiune)).catch(eroare);
 }
 
 function anunta(i) {
@@ -162,7 +183,7 @@ function opresteVerificarea() {
   clearInterval(ceas);
   ceas = null;
   cunoscute = null;
-  document.title = 'xcience';
+  document.title = 'The Heptagon Unit';
 }
 
 window.addEventListener('hashchange', () => { window.scrollTo(0, 0); navigheaza(); });

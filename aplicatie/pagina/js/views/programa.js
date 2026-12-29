@@ -3,7 +3,8 @@
 import { api } from '../api.js';
 import { h, icon, baraProgres, gol, CLASE, PROFILURI, PROFILURI_SCURT } from '../ui.js';
 import { stare, esteProfesor } from '../app.js';
-import { CAIETE, peSubiect, aduna, goala, mers, calificativ, puncte, nivel, zileLaRand, fileScrise, fileGoale } from '../statistici.js';
+import { CAIETE, GRADE, peSubiect, aduna, goala, mers, fileScrise, fileGoale } from '../statistici.js';
+import { agent, insigna, stele, steleMisiune, medalieEl, MEDALII } from '../joc.js';
 
 const filtre = {};
 
@@ -62,13 +63,14 @@ const antetFile = () => h('li', { class: 'antet-file', 'aria-hidden': 'true' },
 export async function ecranPrograma() {
   citesteFiltre();
   const prof = esteProfesor();
-  const [subiecte, pasi, progres, acces, teme, aplicatii] = await Promise.all([
+  const [subiecte, pasi, progres, acces, teme, aplicatii, intrebari] = await Promise.all([
     api.subiecte(),
     api.toatePasii(),
     prof ? [] : api.progres(stare.eu.id),
     prof ? [] : api.acces(stare.eu.id),
     api.teme(),
     prof ? api.toateAplicatiile() : [],
+    prof ? [] : api.intrebari(),
   ]);
   const deschise = new Set(acces.map((a) => a.subiect_id));
   const situatii = peSubiect(pasi, progres, teme);
@@ -77,6 +79,17 @@ export async function ecranPrograma() {
     const situatie = situatii.get(s.id) || goala();
     const { facut, total } = mers(situatie);
     return { situatie, total, gata: facut };
+  };
+
+  // Elevul: misiunea e închisă, în pregătire, nouă, în desfășurare sau îndeplinită.
+  const misiune = (s) => {
+    const l = lectia(s);
+    let fel = 'noua';
+    if (!deschise.has(s.id)) fel = 'inchisa';
+    else if (!l.total) fel = 'pregatire';
+    else if (l.gata === l.total) fel = 'gata';
+    else if (l.gata) fel = 'curs';
+    return { l, fel };
   };
 
   const lista = h('div');
@@ -132,6 +145,10 @@ export async function ecranPrograma() {
       }
       const prima = numere.get(ale[0].id);
       const ultima = numere.get(ale.at(-1).id);
+      if (!prof) {
+        domenii.append(sectorElev(ale, numere, misiune));
+        continue;
+      }
       domenii.append(h('section', { class: 'card grup' },
         h('h3', null, ale[0].domeniu,
           h('span', { class: 'numar' }, prima === ultima ? `lecția ${prima}` : `lecțiile ${prima}–${ultima}`)),
@@ -169,7 +186,8 @@ export async function ecranPrograma() {
 
   deseneaza();
   return h('div', null,
-    prof ? antetProfesor(subiecte, pasi, teme, aplicatii) : antetElev(subiecte, deschise, lectia, progres, teme),
+    prof ? antetProfesor(subiecte, pasi, teme, aplicatii)
+      : antetElev(subiecte, deschise, lectia, agent({ pasi: pasi.filter((p) => p.publicat), progres, teme, intrebari })),
     h('div', { class: 'filtre' },
       comutator('profil', Object.keys(PROFILURI).map((p) => [p, PROFILURI_SCURT[p]]), 'Profil'),
       comutator('clasa', [[0, 'Toate'], ...Object.keys(CLASE).map((v) => [Number(v), CLASE[v].replace('a ', '').replace('-a', '')])], 'Clasa'),
@@ -182,7 +200,8 @@ export async function ecranPrograma() {
         h('label', { class: 'intrerupator' },
           h('input', { type: 'checkbox', checked: filtre.doarBac, onchange: (ev) => { filtre.doarBac = ev.target.checked; deseneaza(); } }),
           'Doar la bac'))),
-    h('p', { class: 'discret' }, 'Numerele arată ordinea în care se fac lecțiile, în fiecare clasă.'),
+    h('p', { class: 'discret' }, prof ? 'Numerele arată ordinea în care se fac lecțiile, în fiecare clasă.'
+      : 'Numerele arată ordinea în care se fac misiunile, în fiecare clasă. Stelele arată cât din exercițiile și temele unei misiuni ai rezolvat singur: 3 stele pentru cel puțin 80%, 2 pentru cel puțin 50%, altfel 1.'),
     lista,
     h('p', { class: 'nota' },
       'Programa de bacalaureat 2027. Elevii care sunt în clasa a IX-a în 2026-2027 învață după programa nouă și dau bacul pe ea în 2030.'));
@@ -208,22 +227,58 @@ function antetProfesor(subiecte, pasi, teme, aplicatii) {
 const chemare = (text, buton) => h('a', { class: 'card chemare', href: '#/teme' },
   icon('teme'), h('strong', null, text), h('span', { class: 'mergi' }, buton, icon('inainte')));
 
-// Nivelul și șirul de zile, ca elevul să vadă că a avansat.
-function cardNivel(suma, progres, teme) {
-  const n = nivel(puncte(suma));
-  const { zile, azi } = zileLaRand(progres, teme);
-  const indemn = azi ? 'Ai lucrat azi. Bravo!'
-    : zile ? 'Lucrează și azi ca să nu rupi șirul.' : 'Fă un pas azi și începi un șir nou.';
-  return h('div', { class: 'card nivel' },
-    h('span', { class: 'nivel-numar', 'aria-hidden': 'true' }, n.numar),
-    h('div', null,
-      h('strong', null, `Nivelul ${n.numar}`),
-      h('small', null, `${n.puncte} puncte${n.ramase ? ` · încă ${n.ramase} până la nivelul ${n.numar + 1}` : ''}`),
+// Cardul agentului: gradul, insigna, XP-ul și șirul de zile, ca elevul să vadă că a avansat.
+function cardAgent(a, despre) {
+  const n = a.nivel;
+  const indemn = a.azi ? 'Ai lucrat azi. Bravo!'
+    : a.zile ? 'Lucrează și azi ca să nu rupi șirul.' : 'Fă un pas azi și începi un șir nou.';
+  const castigate = a.medalii.filter((m) => m.castigata).length;
+  return h('section', { class: 'card agent' },
+    insigna(n.numar, 'mare'),
+    h('div', { class: 'agent-text' },
+      h('small', { class: 'agent-gradul' }, `${a.grad} · nivelul ${n.numar}`),
+      h('h1', null, `Salut, ${stare.eu.nume.split(' ').at(-1)}!`),
+      h('p', { class: 'discret' }, despre || 'Matematică de liceu, pas cu pas.'),
       baraProgres(n.facut, n.total),
+      h('small', null, n.ramase
+        ? `${n.puncte} XP · încă ${n.ramase} XP până la gradul ${GRADE[n.numar]}`
+        : `${n.puncte} XP · ai ajuns la cel mai înalt grad`),
       h('small', null, indemn)),
     h('div', { class: 'cifre' },
-      cifra(zile, zile === 1 ? 'zi la rând' : 'zile la rând'),
-      cifra(`${suma.tema.corecte}/${suma.tema.total}`, 'teme corecte')));
+      cifra(a.zile, a.zile === 1 ? 'zi la rând' : 'zile la rând'),
+      cifra(a.misiuniGata.size, a.misiuniGata.size === 1 ? 'misiune îndeplinită' : 'misiuni îndeplinite'),
+      cifra(`${castigate}/${MEDALII.length}`, 'medalii')));
+}
+
+// Un sector (domeniu) al unei clase: misiunile lui, una sub alta, pe o potecă cu noduri heptagonale.
+function sectorElev(ale, numere, misiune) {
+  const prima = numere.get(ale[0].id);
+  const ultima = numere.get(ale.at(-1).id);
+  const gata = ale.filter((s) => misiune(s).fel === 'gata').length;
+  return h('section', { class: 'card sector' },
+    h('h3', null, ale[0].domeniu,
+      h('span', { class: 'numar' }, prima === ultima ? `misiunea ${prima}` : `misiunile ${prima}–${ultima}`),
+      h('span', { class: gata === ale.length ? 'scor gata' : 'scor', title: 'Misiuni îndeplinite din acest sector' }, `${gata}/${ale.length}`)),
+    h('ul', { class: 'misiuni' }, ale.map((s) => {
+      const { l, fel } = misiune(s);
+      const nr = numere.get(s.id);
+      const laBac = s.bac.includes(filtre.profil);
+      const nod = fel === 'gata' ? icon('bifat') : fel === 'inchisa' ? icon('lacat') : nr;
+      const stare_ = {
+        gata: 'Îndeplinită', curs: `În desfășurare · ${l.gata}/${l.total}`, noua: 'Disponibilă',
+        pregatire: 'În pregătire', inchisa: 'Închisă',
+      }[fel];
+      const stelute = fel === 'gata' ? steleMisiune(l.situatie) : null;
+      return h('li', { class: `misiune ${fel}` },
+        h('a', { href: `#/subiect/${s.id}` },
+          h('span', { class: 'nod', 'aria-hidden': 'true' }, nod),
+          h('span', { class: 'misiune-corp' },
+            h('span', { class: 'titlu' }, s.titlu),
+            h('span', { class: 'misiune-sub' }, stare_, stelute && stele(stelute)),
+            fel === 'curs' && baraProgres(l.gata, l.total)),
+          h('span', { class: 'etichete' }, h('span', { class: laBac ? 'eticheta bac' : 'eticheta' }, laBac ? 'BAC' : 'la școală')),
+          icon('inainte')));
+    })));
 }
 
 // Cele trei caiete ale unei lecții, pe scurt.
@@ -234,40 +289,40 @@ const caieteMic = (situatie) => h('span', { class: 'caiete-mic' },
     return c.total > 0 && h('span', { class: cheie }, `${nume} ${facut}/${c.total}`);
   }));
 
-function antetElev(subiecte, deschise, lectia, progres, teme) {
+function antetElev(subiecte, deschise, lectia, a) {
   const ale = subiecte.filter((s) => deschise.has(s.id));
   const suma = aduna(ale.map((s) => lectia(s).situatie));
   const deFacut = suma.tema.total - suma.tema.corecte - suma.tema.asteapta;
   const despre = [stare.eu.clasa && `clasa ${CLASE[stare.eu.clasa]}`, PROFILURI[stare.eu.profil]].filter(Boolean).join(' · ');
 
-  // Întâi lecțiile începute, apoi cele neîncepute, la urmă cele terminate.
-  const rang = (l) => (!l.total ? 3 : l.gata === l.total ? 2 : l.gata ? 0 : 1);
-  const ordonate = [...ale].sort((a, b) => rang(lectia(a)) - rang(lectia(b)));
+  // Misiunea de azi: prima începută, altfel prima neîncepută. Cele îndeplinite nu mai apar aici.
+  const rang = (l) => (l.gata ? 0 : 1);
+  const deAzi = ale.map((s) => ({ s, l: lectia(s) }))
+    .filter(({ l }) => l.total && l.gata < l.total)
+    .sort((x, y) => rang(x.l) - rang(y.l))[0];
 
   return [
-    h('header', { class: 'erou' },
-      h('div', null,
-        h('h1', null, `Salut, ${stare.eu.nume.split(' ').at(-1)}!`),
-        h('p', null, despre || 'Matematică de liceu, pas cu pas.'))),
-    cardNivel(suma, progres, teme),
+    cardAgent(a, despre),
     deFacut > 0 && chemare(deFacut === 1 ? 'Ai o temă de făcut' : `Ai ${deFacut} teme de făcut`, 'Deschide'),
     h('section', null,
-      h('h2', null, 'Lecțiile tale'),
-      ordonate.length
-        ? h('div', { class: 'grila' }, ordonate.map((s) => {
-          const l = lectia(s);
-          const c = calificativ(l.situatie);
-          const buton = !l.total ? 'În pregătire' : l.gata === l.total ? 'Recitește' : l.gata ? 'Continuă' : 'Începe';
-          return h('a', { class: 'card lectie', href: `#/subiect/${s.id}` },
-            h('small', null, `${s.domeniu} · clasa ${CLASE[s.clasa]}`),
-            h('strong', null, s.titlu),
-            l.total ? caieteMic(l.situatie) : h('span', { class: 'discret' }, 'fără pași încă'),
-            baraProgres(l.gata, l.total),
-            h('span', { class: 'lectie-jos' },
-              c ? h('span', { class: `eticheta ${c.fel}` }, c.alTau) : h('span'),
-              h('span', { class: 'mergi' }, buton, icon('inainte'))));
-        }))
-        : h('div', { class: 'card' }, gol('lacat', 'Încă nu ai lecții deschise', 'Profesorul ți le deschide pe rând. Mai jos vezi toată programa.'))),
-    h('h2', { class: 'titlu-programa' }, 'Programa'),
+      h('h2', null, 'Misiunea de azi'),
+      deAzi
+        ? h('a', { class: 'card misiune-azi', href: `#/subiect/${deAzi.s.id}` },
+          h('span', { class: 'nod mare', 'aria-hidden': 'true' }, icon('start')),
+          h('div', null,
+            h('small', null, `${deAzi.s.domeniu} · clasa ${CLASE[deAzi.s.clasa]}`),
+            h('strong', null, deAzi.s.titlu),
+            caieteMic(deAzi.l.situatie),
+            baraProgres(deAzi.l.gata, deAzi.l.total)),
+          h('span', { class: 'mergi' }, deAzi.l.gata ? 'Continuă misiunea' : 'Începe misiunea', icon('inainte')))
+        : h('div', { class: 'card' }, ale.length
+          ? gol('bifat', 'Toate misiunile deschise sunt îndeplinite', 'Bravo! Profesorul îți deschide următoarele misiuni pe rând.')
+          : gol('lacat', 'Încă nu ai misiuni deschise', 'Profesorul ți le deschide pe rând. Mai jos vezi toată harta.'))),
+    h('section', { class: 'card medalii-rand' },
+      h('div', { class: 'medalii-cap' },
+        h('h2', null, 'Medalii'),
+        h('a', { class: 'mergi', href: '#/cont' }, 'Dosarul meu', icon('inainte'))),
+      h('div', { class: 'medalii' }, a.medalii.map((m) => medalieEl(m)))),
+    h('h2', { class: 'titlu-programa' }, 'Harta misiunilor'),
   ];
 }

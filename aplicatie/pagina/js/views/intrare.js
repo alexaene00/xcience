@@ -9,11 +9,12 @@ function vitrina() {
   ];
   return h('section', { class: 'vitrina' },
     h('p', { class: 'logo' }, logo()),
-    h('h1', null, 'Matematică de liceu, pas cu pas.'),
+    h('h1', null, 'Matematica de liceu, ca o misiune.'),
     h('ul', null,
-      h('li', null, 'Lecții împărțite în pași mici'),
+      h('li', null, 'Misiuni împărțite în pași mici'),
       h('li', null, 'Rezolvarea apare doar când o ceri'),
-      h('li', null, 'Întrebi exact acolo unde te-ai blocat')),
+      h('li', null, 'Întrebi exact acolo unde te-ai blocat'),
+      h('li', null, 'Câștigi XP, urci în grad și aduni medalii')),
     h('div', { class: 'simboluri', 'aria-hidden': 'true' }, simboluri.map((s) => formula(s))));
 }
 
@@ -27,7 +28,7 @@ export function ecranIntrare() {
   function autentificare() {
     cutie.replaceChildren(
       file('intra'),
-      h('h2', null, 'Bine ai revenit'),
+      h('h2', null, 'Bine ai revenit, agent'),
       h('form', {
         onsubmit: actiune(async (ev) => {
           const f = new FormData(ev.target);
@@ -43,7 +44,7 @@ export function ecranIntrare() {
   function contNou() {
     cutie.replaceChildren(
       file('nou'),
-      h('h2', null, 'Creează-ți contul'),
+      h('h2', null, 'Alătură-te Unității'),
       h('p', { class: 'discret' }, 'Intri după ce profesorul îți aprobă contul.'),
       h('form', {
         onsubmit: actiune(async (ev) => {
@@ -89,5 +90,5 @@ export function ecranAsteptare(eu) {
 
 export function ecranNeconfigurat() {
   return h('div', { class: 'card ingust' },
-    gol('ceas', 'xcience', 'Aplicația nu este încă legată la baza de date. Revino puțin mai târziu.'));
+    gol('ceas', 'The Heptagon Unit', 'Aplicația nu este încă legată la baza de date. Revino puțin mai târziu.'));
 }

@@ -1,0 +1,252 @@
+// Jocul din The Heptagon Unit: gradele, medaliile, XP-ul și sărbătorile la avansare.
+// Totul se calculează în pagină, din ce vede elevul (pași, bife, teme, întrebări), la fel ca punctele din statistici.js.
+import { api } from './api.js';
+import { h, icon, baraProgres } from './ui.js';
+import { peSubiect, aduna, puncte, nivel, mers, calificativ, zileLaRand } from './statistici.js';
+
+const NS = 'http://www.w3.org/2000/svg';
+const svg = (tag, atribute = {}, ...copii) => {
+  const el = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(atribute)) el.setAttribute(k, v);
+  el.append(...copii);
+  return el;
+};
+
+// ---------------------------------------------------------------- situația agentului
+
+const ZI = 86_400_000;
+
+// Cel mai lung șir de zile la rând în care a lucrat, din toată istoria lui.
+function celMaiLungSir(progres, teme) {
+  const zile = new Set([...progres.map((p) => p.facut_la), ...teme.map((t) => t.trimis_la)]
+    .filter(Boolean).map((t) => { const d = new Date(t); return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / ZI; }));
+  let cel = 0;
+  for (const z of zile) {
+    if (zile.has(z - 1)) continue; // începe un șir doar din prima lui zi
+    let n = 0;
+    while (zile.has(z + n)) n += 1;
+    cel = Math.max(cel, n);
+  }
+  return cel;
+}
+
+export const MEDALII = [
+  { id: 'primul-pas', nume: 'Primul pas', cum: 'Parcurge primul pas dintr-o misiune.', ico: 'start', ok: (a) => a.pasiFacuti >= 1 },
+  { id: 'misiune', nume: 'Misiune îndeplinită', cum: 'Termină toate fazele unei misiuni.', ico: 'bifat', ok: (a) => a.misiuniGata.size >= 1 },
+  { id: 'cinci', nume: 'Cinci misiuni', cum: 'Îndeplinește 5 misiuni.', ico: 'carte', ok: (a) => a.misiuniGata.size >= 5 },
+  { id: 'singur', nume: 'Singur pe teren', cum: 'Rezolvă 5 exerciții la clasă fără ajutor.', ico: 'stea', ok: (a) => a.singur >= 5 },
+  { id: 'tema', nume: 'Tema perfectă', cum: 'Primește prima temă corectă.', ico: 'teme', ok: (a) => a.temeCorecte >= 1 },
+  { id: 'stapan', nume: 'Stăpân pe subiect', cum: 'Îndeplinește o misiune și rezolvă singur cel puțin 80% din exercițiile și temele ei.', ico: 'fulger', ok: (a) => a.stapanite >= 1 },
+  { id: 'serie3', nume: 'Trei zile la rând', cum: 'Lucrează 3 zile la rând.', ico: 'foc', ok: (a) => a.maxSir >= 3 },
+  { id: 'serie7', nume: 'Șapte zile la rând', cum: 'Lucrează 7 zile la rând.', ico: 'foc', ok: (a) => a.maxSir >= 7 },
+  { id: 'curios', nume: 'Curios', cum: 'Pune prima întrebare profesorului.', ico: 'chat', ok: (a) => a.intrebari >= 1 },
+  { id: 'a-saptea', nume: 'A șaptea piesă', cum: 'Ajungi la nivelul 7.', ico: 'baza', ok: (a) => a.nivel.numar >= 7 },
+];
+
+// pasi: cei pe care îi vede elevul; progres, teme, intrebari: ale lui.
+export function agent({ pasi, progres, teme, intrebari = [] }) {
+  const situatii = peSubiect(pasi, progres, teme);
+  const suma = aduna([...situatii.values()]);
+  const xp = puncte(suma);
+  const misiuniGata = new Set();
+  let stapanite = 0;
+  for (const [id, s] of situatii) {
+    const m = mers(s);
+    if (!m.total || m.facut < m.total) continue;
+    misiuniGata.add(id);
+    if (calificativ(s)?.fel === 'gata') stapanite += 1;
+  }
+  const { zile, azi } = zileLaRand(progres, teme);
+  const a = {
+    situatii, suma, xp, nivel: nivel(xp), misiuniGata, stapanite, zile, azi,
+    maxSir: celMaiLungSir(progres, teme),
+    pasiFacuti: suma.teorie.facut + suma.clasa.facut + suma.tema.corecte + suma.tema.asteapta + suma.tema.refacut,
+    singur: suma.clasa.singur,
+    temeCorecte: suma.tema.corecte,
+    intrebari: intrebari.length,
+  };
+  a.grad = a.nivel.grad;
+  a.medalii = MEDALII.map((m) => ({ ...m, castigata: m.ok(a) }));
+  return a;
+}
+
+// Situația elevului autentificat, citită acum din baza de date.
+export async function situatiaMea(elevId) {
+  const [pasi, progres, teme, intrebari] = await Promise.all([api.toatePasii(), api.progres(elevId), api.teme(), api.intrebari()]);
+  return agent({ pasi: pasi.filter((p) => p.publicat), progres, teme, intrebari });
+}
+
+// Câte stele (1–3) primește o misiune îndeplinită, după cât a rezolvat singur; null dacă încă nu se poate judeca.
+export function steleMisiune(situatie) {
+  const c = calificativ(situatie);
+  return c ? { gata: 3, accent: 2, asteapta: 1 }[c.fel] : null;
+}
+
+// ---------------------------------------------------------------- desene: insignă, stele, medalii
+
+const colt = (r, i, c = 50) => {
+  const unghi = -Math.PI / 2 + (i * 2 * Math.PI) / 7;
+  // heptagonul are mai puțin sub centru decât deasupra; îl coborâm puțin ca să stea la mijloc
+  return [c + r * Math.cos(unghi), c + r * Math.sin(unghi) + r * 0.05];
+};
+const punct = ([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`;
+
+// Insigna gradului: heptagonul mărcii, cu atâtea laturi aprinse câte niveluri are (cele 7 piese);
+// de la nivelul 8 apare al doilea heptagon, la 9 inelul, la 10 cele patru semne ale vizorului.
+export function insigna(n, clasa = '') {
+  const R = 33;
+  const laturi = Array.from({ length: 7 }, (_, i) =>
+    svg('path', { class: `latura${i < Math.min(n, 7) ? ' aprinsa' : ''}`, d: `M${punct(colt(R, i))}L${punct(colt(R, (i + 1) % 7))}` }));
+  const el = svg('svg', { viewBox: '0 0 100 100', class: `insigna-grad ${clasa}`, role: 'img', 'aria-label': `Nivelul ${n}` },
+    svg('path', { class: 'baza-ins', d: `M${Array.from({ length: 7 }, (_, i) => punct(colt(R, i))).join('L')}Z` }),
+    ...laturi);
+  if (n >= 8) el.append(svg('path', { class: 'extern', d: `M${Array.from({ length: 7 }, (_, i) => punct(colt(44, i))).join('L')}Z` }));
+  if (n >= 9) el.append(svg('circle', { class: 'inel', cx: 50, cy: 51, r: 24 }));
+  if (n >= 10) {
+    for (const [x1, y1, x2, y2] of [[50, 1, 50, 7], [50, 95, 50, 99], [1, 52, 7, 52], [93, 52, 99, 52]]) {
+      el.append(svg('line', { class: 'semn', x1, y1, x2, y2 }));
+    }
+  }
+  const text = svg('text', { class: 'nr', x: 50, y: 51, 'text-anchor': 'middle', 'dominant-baseline': 'central' });
+  text.textContent = String(n);
+  if (n >= 10) text.setAttribute('font-size', '24');
+  el.append(text);
+  return el;
+}
+
+export function stele(n, total = 3) {
+  return h('span', { class: 'stele', role: 'img', 'aria-label': `${n} din ${total} stele` },
+    Array.from({ length: total }, (_, i) => {
+      const s = icon('stea');
+      if (i < n) s.classList.add('plina');
+      return s;
+    }));
+}
+
+export function medalieEl(m, { mare = false } = {}) {
+  return h('div', {
+    class: `medalie ${m.castigata ? 'castigata' : 'blocata'}${mare ? ' mare' : ''}`,
+    title: `${m.nume}: ${m.cum}${m.castigata ? '' : ' (încă nu o ai)'}`,
+  },
+  h('span', { class: 'medalie-forma' }, h('span', { class: 'medalie-miez' }, icon(m.castigata ? m.ico : 'lacat'))),
+  mare && h('span', { class: 'medalie-text' }, h('strong', null, m.nume), h('small', null, m.cum)));
+}
+
+// Gradul, insigna și XP-ul, în meniu.
+export function hud(a) {
+  const n = a.nivel;
+  return h('a', { class: 'hud', href: '#/cont', title: `${a.grad}, nivelul ${n.numar}, ${n.puncte} XP. Deschide dosarul tău.` },
+    insigna(n.numar, 'in-hud'),
+    h('span', { class: 'hud-text' },
+      h('strong', null, a.grad),
+      h('small', { class: 'hud-linie' },
+        h('span', null, `${n.puncte} XP`),
+        a.zile > 0 && h('span', { class: 'hud-sir', title: `${a.zile} ${a.zile === 1 ? 'zi' : 'zile'} la rând` }, icon('foc'), a.zile)),
+      baraProgres(n.facut, n.total)));
+}
+
+// ---------------------------------------------------------------- ce s-a schimbat de data trecută
+
+const cheie = (id) => `hu:v1:${id}`;
+
+function citeste(id) {
+  try { return JSON.parse(localStorage.getItem(cheie(id))); } catch { return null; }
+}
+
+function scrie(id, valoare) {
+  try { localStorage.setItem(cheie(id), JSON.stringify(valoare)); } catch { /* browser fără memorie locală: fără sărbători, dar totul merge */ }
+}
+
+// Compară situația de acum cu cea văzută data trecută și întoarce ce e nou: misiuni îndeplinite, medalii, nivel.
+// La prima vizită doar notează unde a ajuns elevul, ca să nu primească sărbători pentru tot ce a făcut deja.
+export function noutati(elevId, a) {
+  const acum = {
+    nivel: a.nivel.numar,
+    gata: [...a.misiuniGata],
+    medalii: a.medalii.filter((m) => m.castigata).map((m) => m.id),
+  };
+  const vechi = citeste(elevId);
+  scrie(elevId, vechi ? {
+    nivel: Math.max(vechi.nivel, acum.nivel),
+    gata: [...new Set([...vechi.gata, ...acum.gata])],
+    medalii: [...new Set([...vechi.medalii, ...acum.medalii])],
+  } : acum);
+  if (!vechi) return [];
+  return [
+    ...acum.gata.filter((id) => !vechi.gata.includes(id)).map((id) => ({ tip: 'misiune', id })),
+    ...a.medalii.filter((m) => m.castigata && !vechi.medalii.includes(m.id)).map((medalie) => ({ tip: 'medalie', medalie })),
+    ...(acum.nivel > vechi.nivel ? [{ tip: 'nivel' }] : []),
+  ];
+}
+
+// ---------------------------------------------------------------- sărbători
+
+function particule() {
+  return h('div', { class: 'particule', 'aria-hidden': 'true' }, Array.from({ length: 30 }, (_, i) => {
+    const el = h('span');
+    const unghi = (i / 30) * 2 * Math.PI + Math.random() * 0.4;
+    const distanta = 120 + Math.random() * 190;
+    el.style.setProperty('--x', `${Math.cos(unghi) * distanta}px`);
+    el.style.setProperty('--y', `${Math.sin(unghi) * distanta - 60}px`);
+    el.style.setProperty('--rot', `${Math.round(Math.random() * 540 - 270)}deg`);
+    el.style.setProperty('--mar', `${8 + Math.round(Math.random() * 10)}px`);
+    el.style.setProperty('--intarziere', `${Math.round(Math.random() * 180)}ms`);
+    el.className = i % 5 === 0 ? 'p portocaliu' : 'p';
+    return el;
+  }));
+}
+
+function fereastraSarbatoare({ eticheta, titlu, text, vizual, buton = 'Mai departe' }) {
+  return new Promise((gata) => {
+    const d = h('dialog', { class: 'sarbatoare' },
+      particule(),
+      h('div', { class: 'sarbatoare-corp' },
+        h('small', { class: 'sarbatoare-eticheta' }, eticheta),
+        h('div', { class: 'sarbatoare-vizual' }, vizual),
+        h('h2', null, titlu),
+        text && h('p', null, text),
+        h('button', { type: 'button', autofocus: true, onclick: () => d.close() }, buton)));
+    d.addEventListener('close', () => { d.remove(); gata(); });
+    document.body.append(d);
+    d.showModal();
+  });
+}
+
+// evenimente: ce întoarce noutati(); titlu: id misiune -> titlul ei (se caută doar la nevoie).
+export async function sarbatoreste(evenimente, a, titluMisiune) {
+  for (const ev of evenimente) {
+    if (ev.tip === 'misiune') {
+      const s = a.situatii.get(ev.id);
+      const stelute = s ? steleMisiune(s) : null;
+      await fereastraSarbatoare({
+        eticheta: 'Misiune îndeplinită',
+        titlu: await titluMisiune(ev.id),
+        text: stelute ? 'Stelele arată cât din exercițiile și temele misiunii ai rezolvat singur: 3 stele pentru cel puțin 80%, 2 pentru cel puțin 50%, altfel 1.' : 'Temele predate sunt în corectare; stelele apar după ce profesorul le corectează.',
+        vizual: h('div', { class: 'nod-mare' }, icon('bifat'), stelute ? stele(stelute) : null),
+      });
+    } else if (ev.tip === 'medalie') {
+      await fereastraSarbatoare({
+        eticheta: 'Medalie nouă',
+        titlu: ev.medalie.nume,
+        text: ev.medalie.cum,
+        vizual: medalieEl(ev.medalie, { mare: false }),
+      });
+    } else {
+      const n = a.nivel;
+      await fereastraSarbatoare({
+        eticheta: `Nivelul ${n.numar}`,
+        titlu: `Ai devenit ${a.grad}`,
+        text: n.ramase ? `Mai ai ${n.ramase} XP până la nivelul ${n.numar + 1}.` : 'Ai ajuns la cel mai înalt grad.',
+        vizual: insigna(n.numar, 'mare'),
+        buton: 'Continuă',
+      });
+    }
+  }
+}
+
+// „+10 XP”, care plutește o clipă deasupra paginii.
+export function xpPlutitor(n) {
+  const el = h('div', { class: 'xp-plutitor', role: 'status' }, icon('fulger'), `+${n} XP`);
+  document.body.append(el);
+  setTimeout(() => el.remove(), 2200);
+}

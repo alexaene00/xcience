@@ -1,15 +1,19 @@
 // Contul meu: date, schimbare de parolă, ieșire.
 import { api } from '../api.js';
-import { h, actiune, mesaj, icon, avatar, campParola, CLASE, PROFILURI } from '../ui.js';
+import { h, actiune, mesaj, icon, avatar, campParola, baraProgres, CLASE, PROFILURI } from '../ui.js';
 import { stare, porneste } from '../app.js';
+import { situatiaMea, insigna, medalieEl } from '../joc.js';
+import { GRADE, PRAGURI } from '../statistici.js';
 
-export function ecranCont() {
+export async function ecranCont() {
   const eu = stare.eu;
+  const elev = eu.rol !== 'profesor';
+  const a = elev ? await situatiaMea(eu.id) : null;
   const despre = [eu.rol === 'profesor' ? 'profesor' : null,
     eu.clasa && `clasa ${CLASE[eu.clasa]}`, PROFILURI[eu.profil]].filter(Boolean).join(' · ');
   return h('div', null,
-    h('div', { class: 'pagina-cont' },
-    h('div', { class: 'card profil' },
+    h('div', { class: elev ? 'pagina-cont dosar' : 'pagina-cont' },
+    elev ? dosar(a, eu, despre) : h('div', { class: 'card profil' },
       avatar(eu.nume, 'mare'),
       h('h1', null, eu.nume),
       h('p', { class: 'discret' }, eu.email),
@@ -32,4 +36,39 @@ export function ecranCont() {
       class: 'secundar',
       onclick: async () => { await api.iesire(); location.hash = ''; porneste(); },
     }, icon('iesire'), 'Ieși din cont')));
+}
+
+const cifra = (numar, text) => h('div', { class: 'cifra' }, h('strong', null, numar), h('span', null, text));
+
+// Dosarul agentului: gradul, cifrele, medaliile și drumul spre cel mai înalt grad.
+function dosar(a, eu, despre) {
+  const n = a.nivel;
+  return h('div', null,
+    h('section', { class: 'card agent dosar-cap' },
+      insigna(n.numar, 'mare'),
+      h('div', { class: 'agent-text' },
+        h('small', { class: 'agent-gradul' }, `${a.grad} · nivelul ${n.numar}`),
+        h('h1', null, eu.nume),
+        h('p', { class: 'discret' }, eu.email),
+        despre && h('p', null, h('span', { class: 'eticheta accent' }, despre)),
+        baraProgres(n.facut, n.total),
+        h('small', null, n.ramase ? `${n.puncte} XP · încă ${n.ramase} XP până la gradul ${GRADE[n.numar]}` : `${n.puncte} XP · cel mai înalt grad`))),
+    h('div', { class: 'card' },
+      h('h2', null, 'Dosarul meu'),
+      h('div', { class: 'cifre mari' },
+        cifra(a.xp, 'XP'),
+        cifra(a.misiuniGata.size, 'misiuni îndeplinite'),
+        cifra(a.singur, 'exerciții rezolvate singur'),
+        cifra(a.temeCorecte, 'teme corecte'),
+        cifra(a.zile, a.zile === 1 ? 'zi la rând acum' : 'zile la rând acum'),
+        cifra(a.maxSir, 'cel mai lung șir de zile'))),
+    h('div', { class: 'card' },
+      h('h2', null, 'Medalii'),
+      h('div', { class: 'medalii mari' }, a.medalii.map((m) => medalieEl(m, { mare: true })))),
+    h('div', { class: 'card' },
+      h('h2', null, 'Drumul gradelor'),
+      h('ol', { class: 'grade' }, GRADE.map((nume, i) => h('li', { class: i + 1 < n.numar ? 'parcurs' : i + 1 === n.numar ? 'curent' : '' },
+        insigna(i + 1, 'mica'),
+        h('strong', null, nume),
+        h('small', null, `de la ${PRAGURI[i]} XP`))))));
 }

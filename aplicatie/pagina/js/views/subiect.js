@@ -5,10 +5,14 @@ import { stare, esteProfesor, reimprospateaza, verifica } from '../app.js';
 import { cartonasIntrebare } from './intrebari.js';
 import { temaElev, rezolvare } from './teme.js';
 import { citesteInsemnari, cuInsemnari } from './caiet.js';
-import { CAIETE } from '../statistici.js';
+import { CAIETE, peSubiect, mers } from '../statistici.js';
+import { stele, steleMisiune } from '../joc.js';
 
 // Filele unei lecții: cele trei caiete și, la urmă, „Curiozități”.
 const FILE = { ...CAIETE, folos: 'Curiozități' };
+// Elevul își parcurge misiunea în patru faze; sub nume rămâne cuvântul obișnuit.
+const FAZE = { teorie: 'Briefing', clasa: 'Antrenament', tema: 'Teren', folos: 'Dosar secret' };
+const FAZE_SUB = { teorie: 'teorie', clasa: 'exerciții', tema: 'teme', folos: 'curiozități' };
 
 export async function ecranSubiect(id, caietCerut) {
   const prof = esteProfesor();
@@ -55,7 +59,8 @@ export async function ecranSubiect(id, caietCerut) {
         h('p', { class: 'etichete' }, s.profiluri.map((p) =>
           h('span', { class: s.bac.includes(p) ? 'eticheta bac' : 'eticheta' },
             `${PROFILURI_SCURT[p]}: ${s.bac.includes(p) ? 'intră la bac' : 'doar la școală'}`)))),
-      s.detalii && textBogat(s.detalii)),
+      s.detalii && textBogat(s.detalii),
+      !prof && deschis && bandaMisiunii(pasi, progres, teme)),
     h('div', { class: 'subiect-grila' },
       h('div', null, lectie),
       h('aside', { class: 'subiect-lateral' },
@@ -70,6 +75,23 @@ export async function ecranSubiect(id, caietCerut) {
 
 // ---------------------------------------------------------------- lecția, pentru elev
 
+// Starea misiunii, sub titlu: cât s-a făcut și, la final, stelele.
+function bandaMisiunii(pasi, progres, teme) {
+  const situatie = peSubiect(pasi, progres, teme).values().next().value;
+  if (!situatie) return null;
+  const { facut, total } = mers(situatie);
+  if (!total) return null;
+  const gata = facut === total;
+  const stelute = gata ? steleMisiune(situatie) : null;
+  return h('div', { class: 'banda-misiune' },
+    h('span', { class: gata ? 'nod gata' : 'nod', 'aria-hidden': 'true' }, icon(gata ? 'bifat' : 'start')),
+    h('div', { class: 'banda-text' },
+      h('strong', null, gata ? 'Misiune îndeplinită' : 'Misiune în desfășurare'),
+      baraProgres(facut, total),
+      h('small', null, `${facut} din ${total} pași`)),
+    stelute && stele(stelute));
+}
+
 function lectieInchisa(intrebare) {
   return h('section', { class: 'card' },
     gol('lacat', 'Lecția nu îți e deschisă încă', 'Profesorul îți deschide lecțiile pe rând.',
@@ -77,11 +99,11 @@ function lectieInchisa(intrebare) {
 }
 
 // Filele lecției. panouri: filă -> conținut, în ordinea în care apar; numar: filă -> text mic.
-function caiete(s, curent, panouri, numar) {
+function caiete(s, curent, panouri, numar, nume = FILE) {
   const panou = h('div');
   const file = Object.keys(panouri).map((cheie) => h('button', {
     type: 'button', role: 'tab', class: cheie, 'data-caiet': cheie, onclick: () => arata(cheie),
-  }, h('strong', null, FILE[cheie]), h('small', null, numar[cheie])));
+  }, h('strong', null, nume[cheie]), h('small', null, numar[cheie])));
   function arata(cheie) {
     for (const f of file) {
       const ales = f.dataset.caiet === cheie;
@@ -137,9 +159,9 @@ function lectieElev(s, pasi, aplicatie, progres, teme, solutii, intrebare, caiet
       // Elevul primește fila abia după ce textul e aprobat.
       ...(aplicatie && { folos: folosElev(aplicatie, intrebare) }),
     }, {
-      ...Object.fromEntries(Object.keys(CAIETE).map((c) => [c, dinCaiet[c].length ? `${gata[c]} din ${dinCaiet[c].length}` : '–'])),
+      ...Object.fromEntries(Object.keys(CAIETE).map((c) => [c, `${FAZE_SUB[c]} · ${dinCaiet[c].length ? `${gata[c]} din ${dinCaiet[c].length}` : '–'}`])),
       folos: 'de ce învăț asta',
-    }));
+    }, FAZE));
 }
 
 // Teoria și exercițiile de la clasă: se văd pașii terminați și următorul.
