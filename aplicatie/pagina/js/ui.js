@@ -40,6 +40,8 @@ const heptagon = (r, c = 12) => `M${Array.from({ length: 7 }, (_, i) => {
 
 const PICTOGRAME = {
   baza: heptagon(10),
+  soare: 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4',
+  luna: 'M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z',
   foc: 'M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.4-.5-2-1-3-1.1-2.1-.2-4 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.2.4-2.3 1-3a2.5 2.5 0 0 0 2.5 2.5z',
   fulger: 'M13 2 4 14h7l-1 8 9-12h-7z',
   carte: 'M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5v14A2.5 2.5 0 0 0 6.5 22H20v-5',
@@ -102,7 +104,9 @@ export function campParola(atribute) {
 // Marca: semnul vector (img/marca/heptagon-unit.svg) și numele, scris ca text.
 export function logo() {
   return h('span', { class: 'marca' },
-    h('img', { class: 'marca-semn', src: 'img/marca/heptagon-unit.svg', alt: '', width: 40, height: 40 }),
+    // pe fundal întunecat semnul stă singur; pe fundal luminos (tema luminoasă) stă pe un pătrat închis
+    h('img', { class: 'marca-semn pe-intuneric', src: 'img/marca/heptagon-unit.svg', alt: '', width: 40, height: 40 }),
+    h('img', { class: 'marca-semn pe-lumina', src: 'img/marca/favicon.svg', alt: '', width: 40, height: 40 }),
     h('span', { class: 'marca-nume' }, h('small', null, 'THE'), h('b', null, 'HEPTAGON UNIT')));
 }
 

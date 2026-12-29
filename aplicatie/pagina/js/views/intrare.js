@@ -2,6 +2,7 @@
 import { api } from '../api.js';
 import { h, actiune, mesaj, gol, formula, logo, campParola, CLASE, PROFILURI } from '../ui.js';
 import { porneste } from '../app.js';
+import { butonTema } from '../tema.js';
 
 function vitrina() {
   const simboluri = [
@@ -72,7 +73,7 @@ export function ecranIntrare() {
   }
 
   autentificare();
-  return h('div', { class: 'intrare' }, vitrina(), cutie);
+  return h('div', { class: 'intrare' }, butonTema('plutitor'), vitrina(), cutie);
 }
 
 export function ecranAsteptare(eu) {

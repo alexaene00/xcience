@@ -12,6 +12,7 @@ import { ecranManuale } from './views/manuale.js';
 import { ecranCaiet } from './views/caiet.js';
 import { puneFiligran } from './filigran.js';
 import { agent, hud, noutati, sarbatoreste, xpPlutitor } from './joc.js';
+import { butonTema } from './tema.js';
 
 const antet = document.getElementById('antet');
 const continut = document.getElementById('continut');
@@ -111,7 +112,8 @@ function deseneazaAntet() {
       link('intrebari', icon('chat'), 'Întrebări', 'n-intrebari'),
       esteProfesor() && link('manuale', icon('manuale'), 'Materiale'),
       esteProfesor() && link('elevi', icon('elevi'), 'Elevi', 'n-elevi'),
-      cont));
+      cont),
+    butonTema());
   antet.hidden = false;
   document.body.classList.add('in-aplicatie');
 }

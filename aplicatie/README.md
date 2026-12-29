@@ -40,6 +40,7 @@ Cheia publishable e făcută să fie publică. **Cheia secret (service_role) nu 
 - Pozele stau în spațiul privat `teme` din Supabase Storage (`elev/pas/fișier.jpg`). Elevul adaugă și vede doar în folderul lui și nu poate înlocui un fișier. Pagina le micșorează înainte de trimitere (și scoate datele ascunse din fotografie) și le arată prin legături care expiră într-o oră.
 - Punctele (XP), nivelul, gradul, stelele misiunilor și medaliile se calculează în pagină (`pagina/js/statistici.js` și `pagina/js/joc.js`) din ce a bifat elevul; nu sunt salvate în baza de date. „L-am rezolvat singur” e spus de elev; temele sunt singurul lucru verificat de profesor. Sărbătorile (misiune îndeplinită, medalie, grad nou) se arată o singură dată, după ce pagina compară situația cu cea ținută în browser (`localStorage`, cheia `hu:v1:<id elev>`).
 - Marca The Heptagon Unit (semnul vector, pictogramele și poza de profil) stă în `pagina/img/marca/`.
+- Tema e întunecată implicit; comutatorul din meniu (și de pe ecranul de intrare) trece la tema luminoasă. Alegerea rămâne în browser (`localStorage`, cheia `hu:tema`), iar `pagina/js/tema-init.js` o aplică înainte să se deseneze pagina. Culorile ambelor teme sunt la începutul lui `pagina/css/app.css`.
 - Peste lecții și răspunsuri apare un filigran cu numele și emailul elevului (`pagina/js/filigran.js`). Descurajează distribuirea, dar cine se pricepe la browser îl poate scoate.
 - Lecțiile reale se scriu din aplicație. Nu le pune în fișiere din depozit: e public.
 

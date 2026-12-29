@@ -14,8 +14,9 @@
   --accent-slab: #2a2416;
   --pe-accent: #17130a;
   --auriu: #e2c47f;
-  --auriu-adanc: #a8884a;
+  --auriu-text: #e2c47f;
   --portocaliu: #ff6a2a;
+  --pe-portocaliu: #1d0e05;
   --bac: #3f2f08;
   --bac-text: #fcd66b;
   --bac-linie: #b97a10;
@@ -34,6 +35,40 @@
   /* heptagon regulat, cu vârful în sus (pentru noduri și medalii) */
   --hepta: polygon(50% 0, 90.1% 19.8%, 100% 64.3%, 72.3% 100%, 27.7% 100%, 0 64.3%, 9.9% 19.8%);
 }
+
+/* Tema luminoasă (comutatorul din meniu): hârtie caldă, auriul mărcii mai închis ca să se citească. */
+:root[data-tema="luminos"] {
+  color-scheme: light;
+  --fundal: #f6f3ec;
+  --card: #ffffff;
+  --card-2: #f1ede3;
+  --text: #1b1912;
+  --discret: #675f4f;
+  --linie: #e1dac8;
+  --accent: #8a6a1f;
+  --accent-2: #c2410c;
+  --accent-slab: #f6ecd0;
+  --pe-accent: #ffffff;
+  --auriu: #c49a3a;
+  --auriu-text: #8a6a1f;
+  --portocaliu: #c2410c;
+  --pe-portocaliu: #ffffff;
+  --bac: #fef0c3;
+  --bac-text: #8a4b08;
+  --bac-linie: #f59e0b;
+  --bine: #0c8a5f;
+  --bine-slab: #d9f7e8;
+  --ciorna: #cc4a0a;
+  --ciorna-slab: #fff0e6;
+  --pe-ciorna: #ffffff;
+  --rau: #cf2947;
+  --rau-slab: #fde7eb;
+  --umbra: 0 1px 2px rgb(60 45 10 / .07), 0 10px 30px -18px rgb(90 65 10 / .32);
+  --umbra-sus: 0 2px 4px rgb(60 45 10 / .07), 0 18px 40px -18px rgb(90 65 10 / .42);
+}
+:root[data-tema="luminos"] .folos { --caiet: #b8327f; }
+:root[data-tema="luminos"] .clasa { --caiet: #0e8fb0; }
+:root[data-tema="luminos"] .tema { --caiet: #c77700; }
 
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
@@ -69,7 +104,12 @@ main { max-width: 1640px; margin: 0 auto; padding: 16px 24px 56px; }
 .logo { display: inline-flex; flex: none; margin: 0; color: var(--text); text-decoration: none; }
 .marca { display: inline-flex; align-items: center; gap: 11px; }
 .marca-semn { display: block; width: 42px; height: 42px; flex: none; filter: drop-shadow(0 2px 10px rgb(226 196 127 / .22)); }
-.marca-nume { display: flex; flex-direction: column; line-height: 1; font-family: var(--afisaj); text-transform: uppercase; color: var(--auriu); }
+.marca-semn.pe-lumina { display: none; }
+:root[data-tema="luminos"] .marca-semn.pe-intuneric { display: none; }
+:root[data-tema="luminos"] .marca-semn.pe-lumina { display: block; filter: none; }
+:root[data-tema="luminos"] .vitrina .marca-semn.pe-intuneric { display: block; }
+:root[data-tema="luminos"] .vitrina .marca-semn.pe-lumina { display: none; }
+.marca-nume { display: flex; flex-direction: column; line-height: 1; font-family: var(--afisaj); text-transform: uppercase; color: var(--auriu-text); }
 .marca-nume small { margin-bottom: 4px; font-size: .6rem; letter-spacing: .5em; color: var(--discret); }
 .marca-nume b { font-size: .8rem; font-weight: 700; letter-spacing: .14em; white-space: nowrap; }
 
@@ -110,11 +150,16 @@ main { max-width: 1640px; margin: 0 auto; padding: 16px 24px 56px; }
   #antet nav a .icon { font-size: 1.25rem; }
   #antet nav .insigna { margin-left: auto; }
   #antet nav a.link-cont { margin-top: auto; padding: 8px 10px; }
+  #antet .comuta-tema { margin: 0 4px 2px; }
   /* numele complet; dacă e lung, trece pe rândul următor */
   #antet .link-cont .nume-link { min-width: 0; line-height: 1.25; overflow-wrap: anywhere; }
   body.in-aplicatie #mesaje { left: calc(var(--lat-meniu) + 16px); }
 }
 
+.comuta-tema { display: inline-flex; align-items: center; gap: 10px; padding: 8px 12px; background: transparent; color: var(--discret); border: 1px solid var(--linie); border-radius: 10px; font-size: .9rem; font-weight: 600; }
+.comuta-tema:hover { color: var(--text); background: var(--card-2); box-shadow: none; filter: none; }
+.comuta-tema .icon { font-size: 1.2rem; }
+.comuta-tema.plutitor { position: fixed; top: 16px; right: 16px; z-index: 20; background: var(--card); box-shadow: var(--umbra); }
 .insigna {
   display: inline-grid;
   place-items: center;
@@ -314,6 +359,13 @@ progress::-moz-progress-bar { background: var(--accent); border-radius: 99px; }
     radial-gradient(30rem 20rem at 0 0, color-mix(in srgb, var(--portocaliu) 9%, transparent), transparent 70%),
     linear-gradient(160deg, #16140f, #0b0b0d);
   color: var(--text);
+  /* rămâne întunecat și în tema luminoasă */
+  --text: #f2eee4;
+  --discret: #a9a395;
+  --linie: #2b2b33;
+  --auriu: #e2c47f;
+  --auriu-text: #e2c47f;
+  --portocaliu: #ff6a2a;
 }
 .vitrina::after { content: ""; position: absolute; right: -90px; bottom: -90px; width: 430px; height: 430px; background: url("../img/marca/heptagon-unit.svg") center / contain no-repeat; opacity: .1; pointer-events: none; }
 .vitrina .logo { position: absolute; top: 30px; left: 44px; }
@@ -720,9 +772,9 @@ body.cu-filigran::after {
 .agent h1 { margin: 2px 0 4px; font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem); }
 .agent .discret { margin: 0; }
 .agent progress { height: 10px; margin: 12px 0 6px; }
-.agent-gradul { font-family: var(--afisaj); font-size: .78rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--auriu); }
+.agent-gradul { font-family: var(--afisaj); font-size: .78rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--auriu-text); }
 .agent .cifra { background: color-mix(in srgb, var(--fundal) 55%, var(--card)); border: 1px solid var(--linie); }
-.agent .cifra strong { font-family: var(--afisaj); color: var(--auriu); }
+.agent .cifra strong { font-family: var(--afisaj); color: var(--auriu-text); }
 .agent .etichete { margin: 6px 0; }
 
 /* nodul heptagonal al unei misiuni */
@@ -731,10 +783,10 @@ body.cu-filigran::after {
 .nod::before { content: ""; position: absolute; inset: 2.5px; z-index: -1; clip-path: var(--hepta); background: var(--fund, var(--card)); }
 .nod .icon { width: 1.25em; height: 1.25em; stroke-width: 2.2; }
 .nod.mare { width: 68px; height: 74px; font-size: 1.4rem; }
-.misiune.noua .nod { --bord: var(--auriu); --culoare: var(--auriu); }
+.misiune.noua .nod { --bord: var(--auriu); --culoare: var(--auriu-text); }
 .misiune.curs .nod, .misiune-azi .nod, .banda-misiune .nod { --bord: var(--portocaliu); --culoare: var(--portocaliu); --fund: color-mix(in srgb, var(--portocaliu) 16%, var(--card)); }
 .misiune.curs .nod, .misiune-azi .nod { animation: puls 2.4s ease-in-out infinite; }
-.misiune.gata .nod, .banda-misiune .nod.gata { --bord: var(--auriu); --fund: var(--auriu); --culoare: var(--pe-accent); }
+.misiune.gata .nod, .banda-misiune .nod.gata { --bord: var(--auriu); --fund: var(--auriu); --culoare: #17130a; }
 @keyframes puls { 50% { transform: scale(1.08); } }
 
 /* misiunea de azi */
@@ -744,13 +796,13 @@ a.misiune-azi { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; 
 a.misiune-azi:hover { transform: translateY(-2px); box-shadow: var(--umbra-sus); }
 a.misiune-azi strong { display: block; margin: 2px 0 8px; font-family: var(--afisaj); font-size: 1.25rem; line-height: 1.25; }
 a.misiune-azi progress { max-width: 340px; margin-top: 8px; }
-a.misiune-azi .mergi { padding: 9px 18px; border-radius: 99px; background: linear-gradient(135deg, var(--portocaliu), #ff8f45); color: #1d0e05; white-space: nowrap; }
+a.misiune-azi .mergi { padding: 9px 18px; border-radius: 99px; background: linear-gradient(135deg, var(--portocaliu), #ff8f45); color: var(--pe-portocaliu); white-space: nowrap; }
 
 /* harta: un sector are misiunile pe o potecă */
 .sector { padding: 8px 6px 8px; }
 .sector h3 { display: flex; align-items: center; gap: 10px; margin: 0; padding: 6px 12px 8px; font-size: 1.02rem; }
 .scor { margin-left: auto; padding: 0 9px; border-radius: 99px; background: var(--card-2); color: var(--discret); font-size: .76rem; font-weight: 700; }
-.scor.gata { background: var(--auriu); color: var(--pe-accent); }
+.scor.gata { background: var(--auriu); color: #17130a; }
 .misiuni { list-style: none; margin: 0; padding: 0; }
 .misiune { position: relative; }
 .misiune a { display: flex; align-items: center; gap: 12px; padding: 8px 12px; border-radius: 12px; color: var(--text); text-decoration: none; transition: background .12s; }
@@ -762,7 +814,7 @@ a.misiune-azi .mergi { padding: 9px 18px; border-radius: 99px; background: linea
 .misiune .titlu { font-weight: 600; line-height: 1.35; }
 .misiune-sub { display: flex; align-items: center; gap: 8px; color: var(--discret); font-size: .8rem; }
 .misiune.curs .misiune-sub { color: var(--portocaliu); }
-.misiune.gata .misiune-sub { color: var(--auriu); }
+.misiune.gata .misiune-sub { color: var(--auriu-text); }
 .misiune progress { width: 150px; height: 4px; margin-top: 2px; }
 .misiune.inchisa .titlu, .misiune.pregatire .titlu { color: var(--discret); font-weight: 450; }
 .misiune .etichete { margin: 0; justify-content: flex-end; }
@@ -800,7 +852,7 @@ a.misiune-azi .mergi { padding: 9px 18px; border-radius: 99px; background: linea
 .dosar h2 { margin-top: 0; }
 .cifre.mari { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .cifre.mari .cifra { padding: 10px 14px; }
-.cifre.mari .cifra strong { font-family: var(--afisaj); font-size: 1.7rem; color: var(--auriu); }
+.cifre.mari .cifra strong { font-family: var(--afisaj); font-size: 1.7rem; color: var(--auriu-text); }
 .grade { display: grid; gap: 6px; margin: 8px 0 0; padding: 0; list-style: none; }
 .grade li { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 6px 10px; border-radius: 12px; opacity: .5; }
 .grade li.parcurs { opacity: .85; }
@@ -812,7 +864,7 @@ dialog.sarbatoare { width: min(92vw, 420px); padding: 0; overflow: visible; colo
   background: radial-gradient(30rem 15rem at 50% 0, color-mix(in srgb, var(--auriu) 17%, transparent), transparent 70%), var(--card); box-shadow: 0 30px 90px -20px rgb(0 0 0 / .95); }
 dialog.sarbatoare::backdrop { background: rgb(5 5 7 / .8); backdrop-filter: blur(4px); }
 .sarbatoare-corp { position: relative; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 36px 28px 28px; text-align: center; animation: apare .55s cubic-bezier(.2, 1.4, .4, 1) both; }
-.sarbatoare-eticheta { font-family: var(--afisaj); font-size: .8rem; font-weight: 700; letter-spacing: .22em; text-transform: uppercase; color: var(--auriu); }
+.sarbatoare-eticheta { font-family: var(--afisaj); font-size: .8rem; font-weight: 700; letter-spacing: .22em; text-transform: uppercase; color: var(--auriu-text); }
 .sarbatoare h2 { margin: 6px 0 0; font-size: 1.65rem; line-height: 1.2; }
 .sarbatoare p { margin: 0 0 10px; color: var(--discret); max-width: 32ch; }
 .sarbatoare-vizual { display: grid; place-items: center; min-height: 130px; margin: 4px 0; }
@@ -821,7 +873,7 @@ dialog.sarbatoare::backdrop { background: rgb(5 5 7 / .8); backdrop-filter: blur
 .sarbatoare-vizual .medalie-miez { width: 94px; height: 101px; }
 .sarbatoare-vizual .medalie-miez .icon { width: 2.4rem; height: 2.4rem; }
 .nod-mare { display: flex; flex-direction: column; align-items: center; gap: 12px; }
-.nod-mare > .icon { display: grid; place-items: center; width: 104px; height: 112px; padding: 30px 28px; clip-path: var(--hepta); background: var(--auriu); color: var(--pe-accent); stroke-width: 2.6; }
+.nod-mare > .icon { display: grid; place-items: center; width: 104px; height: 112px; padding: 30px 28px; clip-path: var(--hepta); background: var(--auriu); color: #17130a; stroke-width: 2.6; }
 .nod-mare .stele .icon { width: 28px; height: 28px; }
 .particule { position: absolute; left: 50%; top: 150px; width: 0; height: 0; pointer-events: none; }
 .particule .p { position: absolute; left: 0; top: 0; width: var(--mar); height: calc(var(--mar) * .96); clip-path: var(--hepta); background: var(--auriu); opacity: 0;
@@ -836,7 +888,7 @@ dialog.sarbatoare::backdrop { background: rgb(5 5 7 / .8); backdrop-filter: blur
 @media (prefers-reduced-motion: reduce) { .particule { display: none; } }
 
 .xp-plutitor { position: fixed; left: 50%; bottom: 92px; z-index: 60; translate: -50% 0; display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; border-radius: 99px;
-  background: linear-gradient(135deg, var(--auriu), #f6e2ac); color: var(--pe-accent); font-family: var(--afisaj); font-size: 1.1rem; font-weight: 800;
+  background: linear-gradient(135deg, var(--auriu), #f6e2ac); color: #17130a; font-family: var(--afisaj); font-size: 1.1rem; font-weight: 800;
   box-shadow: 0 12px 30px -8px rgb(226 196 127 / .55); animation: pluteste 2.1s ease-out both; pointer-events: none; }
 @keyframes pluteste {
   0% { opacity: 0; transform: translateY(16px) scale(.9); }
@@ -853,6 +905,9 @@ dialog.sarbatoare::backdrop { background: rgb(5 5 7 / .8); backdrop-filter: blur
 }
 @media (max-width: 700px) {
   .hud-loc { margin-left: auto; }
+  #antet .comuta-tema { margin-left: auto; padding: 7px 9px; border-radius: 99px; }
+  #antet .comuta-tema .nume-link { display: none; }
+  .hud-loc:not(:empty) ~ .comuta-tema { margin-left: 8px; }
   .hud { grid-template-columns: 34px auto; margin: 0; padding: 4px 10px 4px 6px; border-radius: 99px; }
   .hud .insigna-grad { width: 34px; height: 34px; }
   .hud-text strong, .hud-text progress { display: none; }
