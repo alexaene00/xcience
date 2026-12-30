@@ -7,6 +7,7 @@ import { temaElev, rezolvare } from './teme.js';
 import { citesteInsemnari, cuInsemnari } from './caiet.js';
 import { CAIETE, peSubiect, mers } from '../statistici.js';
 import { stele, steleMisiune } from '../joc.js';
+import { corpPoveste, personalizeaza } from '../poveste.js';
 
 // Filele unei lecții: cele trei caiete și, la urmă, „Curiozități”.
 const FILE = { ...CAIETE, folos: 'Curiozități', poveste: 'Poveste' };
@@ -131,13 +132,17 @@ const folosElev = (aplicatie, intrebare) => h('div', { class: 'card curiozitati'
       h('button', { class: 'secundar', onclick: () => intrebare.despre('') }, icon('chat'), 'Am o întrebare'))));
 
 // Povestea misiunii: dosarul de la început și, când misiunea e îndeplinită, raportul final.
+// Un episod se întinde pe mai multe lecții: începutul stă la prima, încheierea la ultima; cealaltă parte poate lipsi.
 function povesteElev(misiune, terminat) {
   if (!misiune) return null;
+  const eu = stare.eu;
+  const raport = terminat && misiune.epilog;
+  if (!misiune.briefing && !raport) return null;
   return h('div', { class: 'povestea' },
-    h('details', { class: 'card poveste-dosar', open: !terminat },
+    misiune.briefing && h('details', { class: 'card poveste-dosar', open: !terminat },
       h('summary', null, icon('carte'), h('span', null, h('small', null, 'Dosarul misiunii'), h('strong', null, misiune.titlu))),
-      textBogat(misiune.briefing)),
-    terminat && misiune.epilog && h('div', { class: 'card poveste-final' }, h('small', null, 'Raport final'), textBogat(misiune.epilog)));
+      corpPoveste(personalizeaza(misiune.briefing, eu))),
+    raport && h('div', { class: 'card poveste-final' }, h('small', null, 'Raport final'), corpPoveste(personalizeaza(misiune.epilog, eu))));
 }
 
 function lectieElev(s, pasi, aplicatie, misiune, progres, teme, solutii, intrebare, caietCerut, legaturi, text) {
@@ -304,18 +309,20 @@ function povesteProfesor(s, misiune) {
       { nume: 'titlu', eticheta: 'Numele cazului', necesar: true, valoare: misiune?.titlu, maxim: 120 },
       {
         nume: 'briefing', eticheta: 'Briefingul: începutul poveștii și ce are de făcut agentul', tip: 'formule',
-        randuri: 14, necesar: true, valoare: misiune?.briefing, maxim: 8000,
+        randuri: 14, valoare: misiune?.briefing, maxim: 20000,
+        ajutor: 'Scrie [NUME] unde apare numele elevului. Poate lipsi, dacă lecția doar încheie un episod început la o lecție anterioară.',
       },
       {
         nume: 'epilog', eticheta: 'Raportul final: ce se întâmplă când misiunea e îndeplinită (primul paragraf apare și în sărbătoare)', tip: 'formule',
-        randuri: 10, valoare: misiune?.epilog, maxim: 4000,
+        randuri: 10, valoare: misiune?.epilog, maxim: 20000,
+        ajutor: 'Dosarul de ghicit: un rând pe afirmație, scris „? afirmația || real (sau contestat, sau inventat) || ce se știe”.',
       },
     ],
     ok: public_ ? 'Salvează' : 'Salvează ciorna',
     nota: h('span', { class: 'numarator' }, semnStare(public_),
       public_ ? ' Modificările se văd imediat la elevi.' : ' Elevii nu o văd până nu aprobi.'),
     salveaza: async ({ titlu, briefing, epilog }) => {
-      if (!titlu || !briefing) throw new Error('Scrie numele cazului și briefingul.');
+      if (!titlu || (!briefing && !epilog)) throw new Error('Scrie numele cazului și cel puțin briefingul sau raportul final.');
       await api.salveazaMisiune(s.id, { titlu, briefing, epilog });
       mesaj('Salvat.');
       await reimprospateaza();
@@ -331,8 +338,8 @@ function povesteProfesor(s, misiune) {
     h('div', { class: 'coloana' },
       semnStare(public_),
       h('h3', null, misiune.titlu),
-      textBogat(misiune.briefing),
-      misiune.epilog && h('div', { class: 'poveste-final-prof' }, h('small', null, 'Raport final'), textBogat(misiune.epilog)),
+      misiune.briefing && corpPoveste(misiune.briefing),
+      misiune.epilog && h('div', { class: 'poveste-final-prof' }, h('small', null, 'Raport final'), corpPoveste(misiune.epilog)),
       h('div', { class: 'butoane' },
         h('button', {
           class: public_ ? 'secundar' : 'aproba',

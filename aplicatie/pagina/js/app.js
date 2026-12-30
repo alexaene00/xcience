@@ -16,6 +16,7 @@ import { personajulMeu } from './personaj.js';
 import { puneFiligran } from './filigran.js';
 import { agent, hud, noutati, sarbatoreste, xpPlutitor, subiectelePentru, puzzleleMele } from './joc.js';
 import { butonTema } from './tema.js';
+import { personalizeaza } from './poveste.js';
 
 const antet = document.getElementById('antet');
 const continut = document.getElementById('continut');
@@ -179,7 +180,7 @@ export function deseneazaHud() {
 // Titlul misiunii și, dacă profesorul a scris povestea și a aprobat-o, raportul ei final.
 const infoMisiune = async (id) => ({
   titlu: (await api.subiect(id))?.titlu ?? 'Misiune',
-  epilog: (await api.misiune(id))?.epilog ?? '',
+  epilog: personalizeaza((await api.misiune(id))?.epilog ?? '', stare.eu),
 });
 
 async function actualizeazaAgentul(pasi, teme, intrebari) {

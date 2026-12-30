@@ -1069,6 +1069,17 @@ button.piesa.aleasa { outline-color: var(--portocaliu); transform: scale(.94); }
 .sarbatoare-poveste { max-width: 36ch; max-height: 30vh; margin: 0 auto 10px; overflow-y: auto; font-size: .92rem; text-align: left; }
 .sarbatoare-poveste p { margin: 0; }
 
+/* Dosarul unui episod: afirmații de ghicit */
+.dosar-ghici { display: grid; gap: 12px; margin: 12px 0; max-width: 78ch; }
+.dosar-afirmatie { padding: 12px 16px; border: 1px solid var(--linie); border-radius: var(--raza); background: var(--card-2); }
+.dosar-afirmatie > p { margin: 0 0 10px; }
+.dosar-butoane { display: flex; flex-wrap: wrap; gap: 8px; }
+.dosar-buton:disabled { opacity: 1; cursor: default; }
+.dosar-buton.corect { border-color: var(--bine); background: var(--bine-slab); color: var(--bine); }
+.dosar-buton.gresit { border-color: var(--rau); background: var(--rau-slab); color: var(--rau); }
+.dosar-raspuns { margin: 10px 0 0; padding-top: 10px; border-top: 1px dashed var(--linie); }
+.dosar-raspuns[hidden] { display: none; }
+
 /* ------------------------------------------------ telefon și tabletă */
 
 @media (max-width: 860px) {
