@@ -1,7 +1,7 @@
 // Jocul din Heptagon Unit: gradele, medaliile, XP-ul și sărbătorile la avansare.
 // Totul se calculează în pagină, din ce vede elevul (pași, bife, teme, întrebări), la fel ca punctele din statistici.js.
 import { api } from './api.js';
-import { h, icon, baraProgres } from './ui.js';
+import { h, icon, baraProgres, textBogat } from './ui.js';
 import { peSubiect, aduna, puncte, nivel, mers, calificativ, zileLaRand } from './statistici.js';
 import { portret } from './personaj.js';
 import { capitole, ANI, RANGURI, LATIME, INALTIME } from './sezoane.js';
@@ -269,7 +269,7 @@ function particule() {
   }));
 }
 
-function fereastraSarbatoare({ eticheta, titlu, text, vizual, buton = 'Mai departe', spre }) {
+function fereastraSarbatoare({ eticheta, titlu, text, vizual, buton = 'Mai departe', spre, poveste }) {
   return new Promise((gata) => {
     // spre: o adresă (#/...) la care duce butonul principal; atunci apare și „Mai târziu”.
     const d = h('dialog', { class: 'sarbatoare' },
@@ -278,6 +278,7 @@ function fereastraSarbatoare({ eticheta, titlu, text, vizual, buton = 'Mai depar
         h('small', { class: 'sarbatoare-eticheta' }, eticheta),
         h('div', { class: 'sarbatoare-vizual' }, vizual),
         h('h2', null, titlu),
+        poveste && h('div', { class: 'sarbatoare-poveste' }, textBogat(poveste)),
         text && h('p', null, text),
         h('div', { class: 'butoane centru' },
           h('button', { type: 'button', autofocus: true, onclick: () => { if (spre) location.hash = spre; d.close(); } }, buton),
@@ -288,15 +289,19 @@ function fereastraSarbatoare({ eticheta, titlu, text, vizual, buton = 'Mai depar
   });
 }
 
-// evenimente: ce întoarce noutati(); titlu: id misiune -> titlul ei (se caută doar la nevoie).
-export async function sarbatoreste(evenimente, a, titluMisiune) {
+// evenimente: ce întoarce noutati(); infoMisiune: id misiune -> { titlu, epilog } (se caută doar la nevoie).
+export async function sarbatoreste(evenimente, a, infoMisiune) {
   for (const ev of evenimente) {
     if (ev.tip === 'misiune') {
       const s = a.situatii.get(ev.id);
       const stelute = s ? steleMisiune(s) : null;
+      const { titlu, epilog } = await infoMisiune(ev.id);
+      // Povestea se încheie cu primul paragraf din raportul final; restul se citește în dosarul misiunii.
+      const finalPoveste = epilog.split(/\n\s*\n/)[0].trim();
       await fereastraSarbatoare({
         eticheta: 'Misiune îndeplinită',
-        titlu: await titluMisiune(ev.id),
+        titlu,
+        poveste: finalPoveste || null,
         text: stelute ? 'Stelele arată cât din exercițiile și temele misiunii ai rezolvat singur: 3 stele pentru cel puțin 80%, 2 pentru cel puțin 50%, altfel 1.' : 'Temele predate sunt în corectare; stelele apar după ce profesorul le corectează.',
         vizual: h('div', { class: 'nod-mare' }, icon('bifat'), stelute ? stele(stelute) : null),
       });

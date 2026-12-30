@@ -51,6 +51,8 @@ export const api = {
   async publicaLectia(subiectId, publicat) {
     await q(sb.from('pasi').update({ publicat }).eq('subiect_id', subiectId));
     await api.publicaAplicatia(subiectId, publicat);
+    // Povestea se aprobă odată cu lecția; fără tabel (migrația nerulată) lecția se publică oricum.
+    try { await api.publicaMisiunea(subiectId, publicat); } catch (e) { console.warn('Povestea nu a putut fi publicată:', e.message); }
   },
 
   // „Curiozități”: un text pe lecție; null dacă nu e scris sau nu ai voie să-l vezi.
@@ -79,6 +81,19 @@ export const api = {
   salveazaPersonaj: (elevId, exista, { nume_cod, aspect }) =>
     q(exista ? sb.from('personaje').update({ nume_cod, aspect }).eq('elev_id', elevId)
              : sb.from('personaje').insert({ nume_cod, aspect })),
+
+  // Povestea unei misiuni (lecții): briefing și raport final. Ca „Curiozități”, e ciornă până o aprobă profesorul.
+  // Citirea e îngăduitoare: dacă baza nu are încă tabelul, lecția merge fără poveste.
+  async misiune(subiectId) {
+    try { return await q(sb.from('misiuni').select('*').eq('subiect_id', subiectId).maybeSingle()); } catch (e) { console.warn('Povestea nu a putut fi citită:', e.message); return null; }
+  },
+  async toateMisiunile() {
+    try { return await q(sb.from('misiuni').select('subiect_id, publicat')); } catch (e) { console.warn('Poveștile nu au putut fi citite:', e.message); return []; }
+  },
+  salveazaMisiune: (subiectId, { titlu, briefing, epilog }) =>
+    q(sb.from('misiuni').upsert({ subiect_id: subiectId, titlu, briefing, epilog }, { onConflict: 'subiect_id' })),
+  publicaMisiunea: (subiectId, publicat) => q(sb.from('misiuni').update({ publicat }).eq('subiect_id', subiectId)),
+  stergeMisiunea: (subiectId) => q(sb.from('misiuni').delete().eq('subiect_id', subiectId)),
 
   // Anii (clasele) la care elevul a pus puzzle-ul în ordine; baza întoarce doar ale celui autentificat.
   puzzle: (elevId) => q(sb.from('puzzle').select('*').eq('elev_id', elevId)),

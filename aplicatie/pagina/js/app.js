@@ -176,7 +176,11 @@ export function deseneazaHud() {
   if (stare.agent) document.getElementById('hud-loc')?.replaceChildren(hud(stare.agent, stare.personaj));
 }
 
-const titluMisiune = async (id) => (await api.subiect(id))?.titlu ?? 'Misiune';
+// Titlul misiunii și, dacă profesorul a scris povestea și a aprobat-o, raportul ei final.
+const infoMisiune = async (id) => ({
+  titlu: (await api.subiect(id))?.titlu ?? 'Misiune',
+  epilog: (await api.misiune(id))?.epilog ?? '',
+});
 
 async function actualizeazaAgentul(pasi, teme, intrebari) {
   const [progres, subiecte, puzzle] = await Promise.all([api.progres(stare.eu.id), subiectelePentru(stare.eu), puzzleleMele(stare.eu.id)]);
@@ -186,7 +190,7 @@ async function actualizeazaAgentul(pasi, teme, intrebari) {
   deseneazaHud();
   if (inainte && a.xp > inainte.xp) xpPlutitor(a.xp - inainte.xp);
   const noi = noutati(stare.eu.id, a);
-  if (noi.length) sarbatori = sarbatori.then(() => sarbatoreste(noi, a, titluMisiune)).catch(eroare);
+  if (noi.length) sarbatori = sarbatori.then(() => sarbatoreste(noi, a, infoMisiune)).catch(eroare);
 }
 
 function anunta(i) {

@@ -9,7 +9,7 @@ import { CAIETE, peSubiect, mers } from '../statistici.js';
 import { stele, steleMisiune } from '../joc.js';
 
 // Filele unei lecții: cele trei caiete și, la urmă, „Curiozități”.
-const FILE = { ...CAIETE, folos: 'Curiozități' };
+const FILE = { ...CAIETE, folos: 'Curiozități', poveste: 'Poveste' };
 // Elevul își parcurge misiunea în patru faze; sub nume rămâne cuvântul obișnuit.
 const FAZE = { teorie: 'Briefing', clasa: 'Antrenament', tema: 'Teren', folos: 'Dosar secret' };
 const FAZE_SUB = { teorie: 'teorie', clasa: 'exerciții', tema: 'teme', folos: 'curiozități' };
@@ -18,9 +18,10 @@ export async function ecranSubiect(id, caietCerut) {
   const prof = esteProfesor();
   const s = await api.subiect(id);
   if (!s) return gol('cauta', 'Subiectul nu există.', null, h('a', { href: '#/' }, 'Înapoi la programă'));
-  const [pasi, aplicatie, notite, intrebari, progres, elevi, acces, teme, insemnari] = await Promise.all([
+  const [pasi, aplicatie, misiune, notite, intrebari, progres, elevi, acces, teme, insemnari] = await Promise.all([
     api.pasi(id),
     api.aplicatie(id),
+    api.misiune(id),
     api.notite(id),
     api.intrebari({ subiectId: id }),
     prof ? [] : api.progres(stare.eu.id),
@@ -43,8 +44,8 @@ export async function ecranSubiect(id, caietCerut) {
 
   const formularIntrebare = prof ? null : casetaIntrebare(s, pasi);
 
-  const lectie = prof ? lectieProfesor(s, pasi, aplicatie, solutii, caietCerut, text)
-    : deschis ? lectieElev(s, pasi, aplicatie, progres, teme, solutii, formularIntrebare, caietCerut, legaturi, text)
+  const lectie = prof ? lectieProfesor(s, pasi, aplicatie, misiune, solutii, caietCerut, text)
+    : deschis ? lectieElev(s, pasi, aplicatie, misiune, progres, teme, solutii, formularIntrebare, caietCerut, legaturi, text)
       : lectieInchisa(formularIntrebare);
 
   // Sus titlul, apoi lecția pe toată lățimea; notițele și întrebările vin dedesubt.
@@ -53,7 +54,7 @@ export async function ecranSubiect(id, caietCerut) {
       h('p', { class: 'traseu' },
         h('a', { class: 'inapoi', href: '#/' }, icon('inapoi'), 'Înapoi'),
         `Clasa ${CLASE[s.clasa]} · ${s.domeniu}`,
-        prof && stareLectie(s, pasi, aplicatie)),
+        prof && stareLectie(s, pasi, [aplicatie, misiune])),
       h('div', { class: 'cap-titlu' },
         h('h1', null, s.titlu),
         h('p', { class: 'etichete' }, s.profiluri.map((p) =>
@@ -129,9 +130,19 @@ const folosElev = (aplicatie, intrebare) => h('div', { class: 'card curiozitati'
     h('div', { class: 'butoane' },
       h('button', { class: 'secundar', onclick: () => intrebare.despre('') }, icon('chat'), 'Am o întrebare'))));
 
-function lectieElev(s, pasi, aplicatie, progres, teme, solutii, intrebare, caietCerut, legaturi, text) {
+// Povestea misiunii: dosarul de la început și, când misiunea e îndeplinită, raportul final.
+function povesteElev(misiune, terminat) {
+  if (!misiune) return null;
+  return h('div', { class: 'povestea' },
+    h('details', { class: 'card poveste-dosar', open: !terminat },
+      h('summary', null, icon('carte'), h('span', null, h('small', null, 'Dosarul misiunii'), h('strong', null, misiune.titlu))),
+      textBogat(misiune.briefing)),
+    terminat && misiune.epilog && h('div', { class: 'card poveste-final' }, h('small', null, 'Raport final'), textBogat(misiune.epilog)));
+}
+
+function lectieElev(s, pasi, aplicatie, misiune, progres, teme, solutii, intrebare, caietCerut, legaturi, text) {
   if (!pasi.length && !aplicatie) {
-    return h('section', { class: 'card' }, gol('ceas', 'Lecția nu este gata încă', 'Revino curând.'));
+    return h('section', null, povesteElev(misiune, false), h('div', { class: 'card' }, gol('ceas', 'Lecția nu este gata încă', 'Revino curând.')));
   }
   const bifate = new Map(progres.map((p) => [p.pas_id, p]));
   const lucrari = new Map(teme.map((t) => [t.pas_id, t]));
@@ -149,7 +160,10 @@ function lectieElev(s, pasi, aplicatie, progres, teme, solutii, intrebare, caiet
     : !pasi.length ? 'folos'
       : Object.keys(CAIETE).find((c) => gata[c] < dinCaiet[c].length) ?? 'teorie';
 
+  const total = pasi.length;
+  const terminat = total > 0 && Object.keys(CAIETE).every((c) => gata[c] === dinCaiet[c].length);
   return h('section', null,
+    povesteElev(misiune, terminat),
     caiete(s, curent, {
       teorie: caietPeRand('teorie', dinCaiet.teorie, bifate, intrebare, text),
       clasa: caietPeRand('clasa', dinCaiet.clasa, bifate, intrebare, text),
@@ -208,15 +222,14 @@ const semnStare = (publicat) => publicat
   : h('span', { class: 'stare ciorna' }, icon('creion'), 'CIORNĂ');
 
 // În antetul lecției, la dreapta: cât mai e în ciornă și butonul de publicare.
-function stareLectie(s, pasi, aplicatie) {
-  const parti = aplicatie ? [...pasi, aplicatie] : pasi;
+function stareLectie(s, pasi, anexe) {
+  // anexe: „Curiozități” și povestea misiunii, dacă sunt scrise.
+  const parti = [...pasi, ...anexe.filter(Boolean)];
   if (!parti.length) return null;
   const ciorne = parti.filter((p) => !p.publicat).length;
-  const folosCiorna = aplicatie && !aplicatie.publicat;
   const rezumat = !ciorne ? 'Lecție publicată'
     : ciorne === parti.length ? 'Lecție în ciornă'
-      : folosCiorna && ciorne === 1 ? '„Curiozități” în ciornă'
-        : ciorne === 1 ? 'O parte în ciornă' : `${ciorne} părți în ciornă`;
+      : ciorne === 1 ? 'O parte în ciornă' : `${ciorne} părți în ciornă`;
   const schimba = (publicat, intrebare) => actiune(async () => {
     if (!confirm(intrebare)) return;
     await api.publicaLectia(s.id, publicat);
@@ -283,7 +296,60 @@ function folosProfesor(s, aplicatie) {
         }, icon('cos'), 'Șterge'))));
 }
 
-function lectieProfesor(s, pasi, aplicatie, solutii, caietCerut, text) {
+function povesteProfesor(s, misiune) {
+  const public_ = Boolean(misiune?.publicat);
+  const editeaza = () => formular({
+    titlu: 'Povestea misiunii',
+    campuri: [
+      { nume: 'titlu', eticheta: 'Numele cazului', necesar: true, valoare: misiune?.titlu, maxim: 120 },
+      {
+        nume: 'briefing', eticheta: 'Briefingul: începutul poveștii și ce are de făcut agentul', tip: 'formule',
+        randuri: 14, necesar: true, valoare: misiune?.briefing, maxim: 8000,
+      },
+      {
+        nume: 'epilog', eticheta: 'Raportul final: ce se întâmplă când misiunea e îndeplinită (primul paragraf apare și în sărbătoare)', tip: 'formule',
+        randuri: 10, valoare: misiune?.epilog, maxim: 4000,
+      },
+    ],
+    ok: public_ ? 'Salvează' : 'Salvează ciorna',
+    nota: h('span', { class: 'numarator' }, semnStare(public_),
+      public_ ? ' Modificările se văd imediat la elevi.' : ' Elevii nu o văd până nu aprobi.'),
+    salveaza: async ({ titlu, briefing, epilog }) => {
+      if (!titlu || !briefing) throw new Error('Scrie numele cazului și briefingul.');
+      await api.salveazaMisiune(s.id, { titlu, briefing, epilog });
+      mesaj('Salvat.');
+      await reimprospateaza();
+    },
+  });
+
+  if (!misiune) {
+    return h('div', null,
+      h('p', { class: 'discret' }, 'Povestea misiunii: un caz în care agentul folosește ce învață în lecție. Elevii o văd la începutul lecției și la final, abia după ce o aprobi.'),
+      h('button', { onclick: editeaza }, icon('plus'), 'Scrie povestea'));
+  }
+  return h('div', { class: public_ ? 'card poveste-dosar' : 'card poveste-dosar nepublicat' },
+    h('div', { class: 'coloana' },
+      semnStare(public_),
+      h('h3', null, misiune.titlu),
+      textBogat(misiune.briefing),
+      misiune.epilog && h('div', { class: 'poveste-final-prof' }, h('small', null, 'Raport final'), textBogat(misiune.epilog)),
+      h('div', { class: 'butoane' },
+        h('button', {
+          class: public_ ? 'secundar' : 'aproba',
+          onclick: actiune(async () => { await api.publicaMisiunea(s.id, !public_); await reimprospateaza(); }),
+        }, !public_ && icon('bifat'), public_ ? 'Retrage' : 'Aprobă'),
+        h('button', { class: 'secundar', onclick: editeaza }, icon('creion'), 'Modifică'),
+        h('button', {
+          class: 'pericol',
+          onclick: actiune(async () => {
+            if (!confirm('Ștergi povestea de la lecția asta?')) return;
+            await api.stergeMisiunea(s.id);
+            await reimprospateaza();
+          }),
+        }, icon('cos'), 'Șterge'))));
+}
+
+function lectieProfesor(s, pasi, aplicatie, misiune, solutii, caietCerut, text) {
   const editeaza = (p, caiet = p.caiet) => formular({
     titlu: p.id ? 'Modifică pasul' : NOU[caiet],
     campuri: [
@@ -358,8 +424,10 @@ function lectieProfesor(s, pasi, aplicatie, solutii, caietCerut, text) {
     caiete(s, Object.hasOwn(FILE, caietCerut ?? '') ? caietCerut : 'teorie', {
       ...Object.fromEntries(Object.keys(CAIETE).map((c) => [c, panou(c)])),
       folos: folosProfesor(s, aplicatie),
+      poveste: povesteProfesor(s, misiune),
     }, {
       folos: !aplicatie ? 'nescris' : aplicatie.publicat ? 'publicat' : 'ciornă',
+      poveste: !misiune ? 'nescrisă' : misiune.publicat ? 'publicată' : 'ciornă',
       ...Object.fromEntries(Object.keys(CAIETE).map((c) => {
         const n = pasi.filter((p) => p.caiet === c).length;
         return [c, cuCiorne(c) ? `${n} · are ciorne` : String(n)];

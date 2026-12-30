@@ -22,9 +22,9 @@ function citesteFiltre() {
 }
 
 const faraDiacritice = (t) => t.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
-// Cele patru file ale unei lecții, pentru profesor: bec aprins și verde = publicat,
+// Cele cinci file ale unei lecții, pentru profesor: bec aprins și verde = publicat,
 // aprins și portocaliu = în ciornă, bec stins = gol.
-const NUME_FILE = { ...CAIETE, folos: 'Curiozități' };
+const NUME_FILE = { ...CAIETE, folos: 'Curiozități', poveste: 'Poveste' };
 const UNITATI = { teorie: ['pas', 'pași'], clasa: ['exercițiu', 'exerciții'], tema: ['temă', 'teme'] };
 const TITLURI = {
   gata: 'Publicat: elevii cărora le-ai deschis lecția o văd.',
@@ -34,9 +34,9 @@ const TITLURI = {
 };
 
 function stareFila(cheie, f) {
-  if (cheie === 'folos') {
-    if (f.folos === 'public') return { fel: 'gata', text: 'publicat' };
-    return f.folos === 'ciorna' ? { fel: 'ciorna', text: 'ciornă' } : { fel: 'goala', text: 'gol' };
+  if (cheie === 'folos' || cheie === 'poveste') {
+    if (f[cheie] === 'public') return { fel: 'gata', text: 'publicat' };
+    return f[cheie] === 'ciorna' ? { fel: 'ciorna', text: 'ciornă' } : { fel: 'goala', text: 'gol' };
   }
   const { publice, ciorne } = f[cheie];
   const [unu, mai] = UNITATI[cheie];
@@ -51,7 +51,7 @@ function fileLectie(f) {
   return h('span', { class: 'file-lectie' }, Object.keys(NUME_FILE).map((cheie) => {
     const { fel, text, titlu = fel } = stareFila(cheie, f);
     // Starea o arată becul. Numărul de părți apare la trecerea mouse-ului; textul rămâne pentru cititoarele de ecran.
-    const numar = cheie !== 'folos' && fel !== 'goala' ? `${NUME_FILE[cheie]}: ${text}\n` : '';
+    const numar = cheie !== 'folos' && cheie !== 'poveste' && fel !== 'goala' ? `${NUME_FILE[cheie]}: ${text}\n` : '';
     return h('span', { class: `fila ${fel}`, title: numar + TITLURI[titlu] },
       icon('bec'), h('b', null, NUME_FILE[cheie]), h('span', { class: 'cate' }, text));
   }));
@@ -65,7 +65,7 @@ const antetFile = () => h('li', { class: 'antet-file', 'aria-hidden': 'true' },
 export async function ecranPrograma() {
   citesteFiltre();
   const prof = esteProfesor();
-  const [subiecte, pasi, progres, acces, teme, aplicatii, intrebari, puzzle] = await Promise.all([
+  const [subiecte, pasi, progres, acces, teme, aplicatii, intrebari, puzzle, misiuni] = await Promise.all([
     api.subiecte(),
     api.toatePasii(),
     prof ? [] : api.progres(stare.eu.id),
@@ -74,6 +74,7 @@ export async function ecranPrograma() {
     prof ? api.toateAplicatiile() : [],
     prof ? [] : api.intrebari(),
     prof ? [] : puzzleleMele(stare.eu.id),
+    prof ? api.toateMisiunile() : [],
   ]);
   // Jocul elevului: anii, capitolele și piesele se calculează după profilul lui, nu după filtrul ales pe pagină.
   const profilulMeu = stare.eu.profil || 'm1';
@@ -83,7 +84,7 @@ export async function ecranPrograma() {
   });
   const deschise = new Set(acces.map((a) => a.subiect_id));
   const situatii = peSubiect(pasi, progres, teme);
-  const file = fileScrise(pasi, aplicatii);
+  const file = fileScrise(pasi, aplicatii, misiuni);
   const lectia = (s) => {
     const situatie = situatii.get(s.id) || goala();
     const { facut, total } = mers(situatie);
@@ -215,7 +216,7 @@ export async function ecranPrograma() {
 
   deseneaza();
   return h('div', null,
-    prof ? antetProfesor(subiecte, pasi, teme, aplicatii)
+    prof ? antetProfesor(subiecte, pasi, teme, [...aplicatii, ...misiuni])
       : antetElev(subiecte, deschise, lectia, joc),
     h('div', { class: 'filtre' },
       comutator('profil', Object.keys(PROFILURI).map((p) => [p, PROFILURI_SCURT[p]]), 'Profil'),
