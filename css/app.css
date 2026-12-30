@@ -1080,6 +1080,125 @@ button.piesa.aleasa { outline-color: var(--portocaliu); transform: scale(.94); }
 .dosar-raspuns { margin: 10px 0 0; padding-top: 10px; border-top: 1px dashed var(--linie); }
 .dosar-raspuns[hidden] { display: none; }
 
+/* ------------------------------------------------ serialul: „Până acum”, cartea și ce urmează */
+
+.serial-recap { padding: 12px 18px; border-left: 3px solid var(--auriu); border-radius: 0 var(--raza) var(--raza) 0;
+  background: color-mix(in srgb, var(--auriu) 7%, var(--card)); }
+.serial-recap > small { display: block; margin-bottom: 4px; color: var(--auriu-text); font-family: var(--afisaj); font-size: .72rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; }
+.serial-recap .bogat { max-width: 78ch; font-size: .95rem; }
+.serial-recap .bogat p { margin: 0 0 6px; }
+
+.carte { padding: 0; overflow: hidden; border-color: color-mix(in srgb, var(--auriu) 42%, var(--linie));
+  background: linear-gradient(170deg, color-mix(in srgb, var(--auriu) 9%, var(--card-2)), var(--card) 45%); }
+.carte-cap { display: flex; align-items: center; gap: 12px; padding: 12px 20px; border-bottom: 1px solid var(--linie); }
+.carte-cap > .icon { flex: none; width: 1.5rem; height: 1.5rem; color: var(--auriu-text); }
+.carte-cap small { display: block; color: var(--auriu-text); font-family: var(--afisaj); font-size: .72rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; }
+.carte-cap strong { display: block; font-family: var(--afisaj); font-size: 1.05rem; line-height: 1.3; }
+.carte-folio { margin-left: auto; color: var(--discret); font-size: .85rem; white-space: nowrap; }
+.carte-pagina { padding: 24px clamp(18px, 5vw, 56px) 10px; min-height: 19rem;
+  font-family: Georgia, "Iowan Old Style", "Palatino Linotype", "Book Antiqua", serif; font-size: 1.1rem; line-height: 1.78; }
+.carte-pagina .bogat { max-width: 64ch; margin: 0 auto; }
+.carte-pagina .bogat p { margin: 0 0 1em; }
+.carte-pagina .bogat h4, .carte-pagina .bogat li, .carte-pagina .bogat .formula { font-family: inherit; }
+.carte-pagina.intoarce { animation: intoarce .38s ease; }
+@keyframes intoarce { from { opacity: 0; transform: translateX(16px); } to { opacity: 1; transform: none; } }
+.carte-subsol { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 20px 18px; }
+.carte-puncte { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+button.carte-punct { min-height: 0; width: 10px; height: 10px; padding: 0; border: 1px solid var(--auriu-text); border-radius: 50%; background: transparent; box-shadow: none; }
+button.carte-punct.aici { background: var(--auriu); }
+.carte-mai-departe.ultima { animation: puls 2.4s ease-in-out infinite; }
+.carte-subsol button:disabled { opacity: .35; }
+
+.poveste-dosar summary em { display: block; margin-top: 2px; color: var(--discret); font-size: .84rem; font-style: normal; }
+.poveste-urmeaza { display: flex; align-items: center; gap: 14px; padding: 14px 20px; border-style: dashed; border-color: var(--auriu); color: inherit; text-decoration: none; }
+a.poveste-urmeaza:hover { background: var(--card-2); }
+.poveste-urmeaza > .icon { flex: none; width: 1.6rem; height: 1.6rem; color: var(--auriu-text); }
+.poveste-urmeaza small { display: block; color: var(--auriu-text); font-family: var(--afisaj); font-size: .72rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; }
+.poveste-urmeaza strong { display: block; font-family: var(--afisaj); font-size: 1.05rem; }
+.poveste-urmeaza.asteapta { border-color: var(--linie); }
+.poveste-urmeaza.asteapta strong, .poveste-urmeaza.asteapta > span > span { color: var(--discret); }
+
+/* ------------------------------------------------ harta anului */
+
+.harta-pagina { display: grid; gap: 14px; }
+.harta-cap h1 { margin: 10px 0 8px; }
+.harta-ani { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 12px; }
+.harta-ani a { display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border: 1px solid var(--linie); border-radius: 99px;
+  background: var(--card); color: var(--text); font-size: .88rem; font-weight: 650; text-decoration: none; }
+.harta-ani a.ales { border-color: var(--auriu); background: var(--auriu); color: #17130a; }
+.harta-ani a.inchis { opacity: .55; }
+.harta-ani .icon { width: 15px; height: 15px; }
+.harta-progres progress { display: block; max-width: 360px; height: 7px; margin-bottom: 6px; }
+.harta-progres small { color: var(--discret); }
+.harta-acum { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 20px; border-color: color-mix(in srgb, var(--auriu) 40%, var(--linie)); }
+.harta-acum small { display: block; color: var(--auriu-text); font-family: var(--afisaj); font-size: .72rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+.harta-acum strong { display: block; margin: 2px 0 4px; font-family: var(--afisaj); font-size: 1.2rem; line-height: 1.25; }
+.harta-acum progress { display: block; width: 260px; max-width: 100%; height: 7px; }
+.harta-acum a.cta-puzzle { margin-top: 0; }
+a.cta-harta { display: inline-flex; align-items: center; gap: 7px; margin: 8px 14px 0 0; padding: 7px 16px; border: 1px solid var(--auriu); border-radius: 99px;
+  background: var(--accent-slab); color: var(--auriu-text); font-size: .9rem; font-weight: 700; text-decoration: none; }
+a.cta-harta .icon { width: 15px; height: 15px; }
+.rand-titlu { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 14px; margin-bottom: 8px; }
+.rand-titlu h2 { margin: 0; }
+.rand-titlu a.cta-harta { margin: 0; }
+
+.harta-zona { position: relative; overflow: hidden; border: 1px solid var(--linie); border-radius: var(--raza); background: var(--card-2); }
+svg.harta { display: block; width: 100%; height: auto; }
+.h-fundal { fill: var(--card-2); }
+.h-scena { opacity: .34; }
+:root[data-tema="luminos"] .h-scena { opacity: .18; }
+.h-drum-umbra, .h-drum, .h-drum-axa, .h-drum-parcurs { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.h-drum-umbra { stroke: color-mix(in srgb, var(--auriu) 28%, var(--linie)); stroke-width: 26; }
+.h-drum { stroke: var(--card); stroke-width: 20; }
+.h-drum-axa { stroke: var(--discret); stroke-width: 2; stroke-dasharray: 2 11; opacity: .6; }
+.h-drum-parcurs { stroke: var(--auriu); stroke-width: 7; opacity: .95; filter: drop-shadow(0 0 5px rgb(226 196 127 / .7)); }
+
+.h-nod { color: var(--discret); }
+.h-nod .h-corp { fill: var(--card); stroke: var(--linie); stroke-width: 2.5; stroke-linejoin: round; transform-box: fill-box; transform-origin: center; transition: transform .18s, filter .18s; }
+a:hover > .h-nod .h-corp, a:focus-visible > .h-nod .h-corp { transform: scale(1.09); filter: brightness(1.18); }
+.h-nod.gata { color: #17130a; }
+.h-nod.gata .h-corp { fill: var(--auriu); stroke: color-mix(in srgb, var(--auriu) 55%, #000); }
+.h-nod.curs, .h-nod.noua { color: var(--text); }
+.h-nod.curs .h-corp { fill: color-mix(in srgb, var(--portocaliu) 20%, var(--card)); stroke: var(--portocaliu); stroke-width: 3.5; }
+.h-nod.noua .h-corp { stroke: var(--auriu); stroke-width: 3.5; }
+.h-nod.pregatire .h-corp { stroke-dasharray: 5 4; }
+.h-nod.inchisa, .h-nod.sezon { opacity: .75; }
+.h-nod.capitol:not(.gata) { color: var(--auriu-text); }
+.h-nod.capitol .h-corp { stroke: color-mix(in srgb, var(--auriu) 55%, var(--linie)); stroke-width: 3; }
+.h-nod.capitol.gata, .h-nod.seif.gata { filter: drop-shadow(0 0 9px rgb(226 196 127 / .65)); }
+.h-nod.seif:not(.gata) { color: var(--auriu-text); }
+.h-nod.seif .h-corp { stroke: var(--auriu); stroke-width: 3.5; }
+.h-nod.ceata { opacity: .7; }
+.h-halou { transform-box: fill-box; transform-origin: center; animation: respira 2.6s ease-in-out infinite; pointer-events: none; }
+@keyframes respira { 50% { transform: scale(1.14); opacity: .65; } }
+.h-nr { fill: currentColor; font-family: var(--afisaj); font-size: 17px; font-weight: 800; }
+.h-eticheta { fill: var(--text); font-size: 12.5px; }
+.h-titlu { font-weight: 650; }
+.h-sub { fill: var(--discret); font-size: 11.5px; }
+.h-sub.gata { fill: var(--auriu-text); }
+.h-sub.curs { fill: var(--portocaliu); font-weight: 700; }
+.h-sub.noua { fill: var(--auriu-text); font-weight: 650; }
+.h-carte-fond { fill: var(--auriu); stroke: var(--card-2); stroke-width: 2; }
+.h-carte-fond + .h-pic { color: #17130a; }
+.h-banner rect { fill: color-mix(in srgb, var(--auriu) 18%, var(--card)); stroke: color-mix(in srgb, var(--auriu) 55%, var(--linie)); }
+.h-banner text { fill: var(--text); font-size: 12px; font-weight: 700; }
+.h-banner.gata rect { fill: var(--auriu); }
+.h-banner.gata text { fill: #17130a; }
+.h-banner.ceata { opacity: .7; }
+.agent-pe-harta { position: absolute; transform: translate(-50%, -100%); pointer-events: none; filter: drop-shadow(0 7px 8px rgb(0 0 0 / .55)); animation: sare 1.9s ease-in-out infinite; }
+.agent-pe-harta .portret { width: 46px; height: 46px; }
+@keyframes sare { 50% { transform: translate(-50%, calc(-100% - 7px)); } }
+
+.harta-legenda { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 0; padding: 0; list-style: none; color: var(--discret); font-size: .84rem; }
+.harta-legenda li { display: inline-flex; align-items: center; gap: 7px; }
+.harta-legenda .semn { flex: none; width: 17px; height: 17px; background: var(--linie); clip-path: var(--hepta); }
+.harta-legenda .semn.gata { background: var(--auriu); }
+.harta-legenda .semn.curs { background: var(--portocaliu); }
+.harta-legenda .semn.noua { background: radial-gradient(var(--card) 52%, var(--auriu) 54%); }
+.harta-legenda .semn.pregatire { background: repeating-linear-gradient(45deg, var(--linie), var(--linie) 3px, var(--card) 3px, var(--card) 6px); }
+.harta-legenda .semn.carte { display: grid; place-items: center; width: 20px; height: 20px; clip-path: none; border-radius: 50%; background: var(--auriu); color: #17130a; }
+.harta-legenda .semn.carte .icon { width: 12px; height: 12px; }
+
 /* ------------------------------------------------ telefon și tabletă */
 
 @media (max-width: 860px) {
@@ -1171,4 +1290,18 @@ button.piesa.aleasa { outline-color: var(--portocaliu); transform: scale(.94); }
   .previz .portret.mare { width: 180px; height: 180px; }
   .vizual-capitol { gap: 16px; }
   .piesa-castigata { width: 120px; }
+}
+
+/* ------------------------------------------------ cartea și harta pe ecrane mici (după toate regulile de mai sus) */
+
+@media (max-width: 700px) {
+  .carte-cap { flex-wrap: wrap; padding: 10px 14px; }
+  .carte-folio { width: 100%; margin-left: 36px; }
+  .carte-pagina { min-height: 0; padding: 16px 16px 6px; font-size: 1.03rem; line-height: 1.7; }
+  .carte-subsol { padding: 10px 14px 14px; }
+  .carte-puncte { display: none; }
+  .carte-subsol { justify-content: space-between; }
+  .poveste-urmeaza { padding: 12px 14px; }
+  .agent-pe-harta .portret { width: 38px; height: 38px; }
+  .harta-acum a.cta-puzzle { width: 100%; justify-content: center; }
 }

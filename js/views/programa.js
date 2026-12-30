@@ -315,6 +315,7 @@ function antetSezon(an) {
       h('strong', null, titlu),
       h('p', { class: 'discret' }, text),
       baraProgres(an.piese, an.total),
+      an.deschis && h('a', { class: 'cta-harta', href: `#/harta/${an.clasa}` }, icon('start'), 'Harta anului'),
       leg && h('a', { class: leg[2] ? 'cta-puzzle' : 'schimba-agent', href: leg[1] }, leg[0], icon('inainte'))),
     an.rezolvat && insignaRang(an.clasa - 8, 'mare'));
 }
@@ -376,7 +377,9 @@ function antetElev(subiecte, deschise, lectia, a) {
     cardAgent(a, despre),
     deFacut > 0 && chemare(deFacut === 1 ? 'Ai o temă de făcut' : `Ai ${deFacut} teme de făcut`, 'Deschide'),
     h('section', null,
-      h('h2', null, 'Misiunea de azi'),
+      h('div', { class: 'rand-titlu' },
+        h('h2', null, 'Misiunea de azi'),
+        h('a', { class: 'cta-harta', href: `#/harta/${(deAzi?.s.clasa) ?? (a.ani.find((x) => x.deschis && !x.incheiat) ?? a.ani[0]).clasa}` }, icon('start'), 'Harta anului')),
       deAzi
         ? h('a', { class: 'card misiune-azi', href: `#/subiect/${deAzi.s.id}` },
           h('span', { class: 'nod mare', 'aria-hidden': 'true' }, icon('start')),

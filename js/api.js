@@ -90,8 +90,8 @@ export const api = {
   async toateMisiunile() {
     try { return await q(sb.from('misiuni').select('subiect_id, publicat')); } catch (e) { console.warn('Poveștile nu au putut fi citite:', e.message); return []; }
   },
-  salveazaMisiune: (subiectId, { titlu, briefing, epilog }) =>
-    q(sb.from('misiuni').upsert({ subiect_id: subiectId, titlu, briefing, epilog }, { onConflict: 'subiect_id' })),
+  salveazaMisiune: (subiectId, { titlu, recapitulare, briefing, epilog }) =>
+    q(sb.from('misiuni').upsert({ subiect_id: subiectId, titlu, recapitulare, briefing, epilog }, { onConflict: 'subiect_id' })),
   publicaMisiunea: (subiectId, publicat) => q(sb.from('misiuni').update({ publicat }).eq('subiect_id', subiectId)),
   stergeMisiunea: (subiectId) => q(sb.from('misiuni').delete().eq('subiect_id', subiectId)),
 
