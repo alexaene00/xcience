@@ -69,28 +69,47 @@ export function corpPoveste(text) {
 
 // ---------------------------------------------------------------- cartea
 
-// Paginile se fac singure: paragrafele se adună până la cam atâtea litere, fără să rupă un paragraf.
-// Un titlu nu rămâne singur la sfârșitul paginii.
-const LITERE_PE_PAGINA = 1800;
+// Paginile se fac singure. Între scene stă un rând „* * *”: fiecare scenă începe pe pagină nouă. O scenă lungă
+// se împarte în pagini egale (cam atâtea litere pe pagină), fără să rupă un paragraf, iar un titlu nu rămâne
+// singur la sfârșitul paginii. O scenă prea scurtă (sub vreo jumătate de pagină) rămâne pe pagina de dinainte.
+const LITERE_PE_PAGINA = 2200;
+const LITERE_MINIM_SCENA = 600;
 const esteTitlu = (bloc) => /^\*\*[^*\n]+\*\*$/.test(bloc);
+const esteDesparte = (bloc) => /^\*\s\*\s\*$/.test(bloc);
+const litere = (blocuri) => blocuri.reduce((s, b) => s + b.length, 0);
+
+function imparteScena(blocuri) {
+  const nr = Math.max(1, Math.ceil(litere(blocuri) / LITERE_PE_PAGINA));
+  const tinta = litere(blocuri) / nr;
+  const foi = [];
+  let curenta = [];
+  for (const bloc of blocuri) {
+    if (foi.length < nr - 1 && curenta.length && litere(curenta) + bloc.length / 2 > tinta) {
+      const coada = esteTitlu(curenta.at(-1)) ? [curenta.pop()] : [];
+      if (curenta.length) foi.push(curenta);
+      curenta = coada;
+    }
+    curenta.push(bloc);
+  }
+  if (curenta.length) foi.push(curenta);
+  return foi;
+}
 
 export function pagini(text) {
   const blocuri = String(text ?? '').split(/\n\s*\n/).map((b) => b.trim()).filter(Boolean);
-  const rezultat = [];
-  let curenta = [];
-  let lungime = 0;
+  const scene = [[]];
   for (const bloc of blocuri) {
-    if (curenta.length && lungime + bloc.length > LITERE_PE_PAGINA) {
-      const coada = esteTitlu(curenta.at(-1)) ? [curenta.pop()] : [];
-      if (curenta.length) rezultat.push(curenta);
-      curenta = coada;
-      lungime = coada.reduce((s, b) => s + b.length, 0);
-    }
-    curenta.push(bloc);
-    lungime += bloc.length;
+    if (!esteDesparte(bloc)) scene.at(-1).push(bloc);
+    else if (scene.at(-1).length) scene.push([]);
   }
-  if (curenta.length) rezultat.push(curenta);
-  return rezultat.map((p) => p.join('\n\n'));
+  // scena prea scurtă se lipește de cea dinainte, cu ornamentul între ele
+  const grupe = [];
+  for (const scena of scene.filter((s) => s.length)) {
+    const ultima = grupe.at(-1);
+    if (ultima && litere(scena) < LITERE_MINIM_SCENA) ultima.push('* * *', ...scena);
+    else grupe.push(scena);
+  }
+  return grupe.flatMap(imparteScena).map((p) => p.join('\n\n'));
 }
 
 // Locul unde a rămas elevul în carte, ținut în browser.

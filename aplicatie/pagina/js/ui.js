@@ -222,6 +222,10 @@ export function textBogat(sursa) {
       continue;
     }
     grup = null;
+    if (/^\s*\*\s\*\s\*\s*$/.test(bloc)) { // „* * *” despărțește două scene ale unei povești
+      radacina.append(h('div', { class: 'scena-desparte', role: 'separator' }, '⬡'));
+      continue;
+    }
     const titlu = titluGrup(bloc);
     const desen = linii.every((l) => /^\s*@\s/.test(l)) ? axa(linii) : null;
     const poza = POZA.exec(bloc.trim());
