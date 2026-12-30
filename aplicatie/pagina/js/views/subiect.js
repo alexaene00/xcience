@@ -7,7 +7,7 @@ import { temaElev, rezolvare } from './teme.js';
 import { citesteInsemnari, cuInsemnari } from './caiet.js';
 import { CAIETE, peSubiect, mers } from '../statistici.js';
 import { stele, steleMisiune } from '../joc.js';
-import { corpPoveste, personalizeaza } from '../poveste.js';
+import { carte, corpPoveste, personalizeaza } from '../poveste.js';
 
 // Filele unei lecții: cele trei caiete și, la urmă, „Curiozități”.
 const FILE = { ...CAIETE, folos: 'Curiozități', poveste: 'Poveste' };
@@ -45,8 +45,16 @@ export async function ecranSubiect(id, caietCerut) {
 
   const formularIntrebare = prof ? null : casetaIntrebare(s, pasi);
 
+  // Misiunea următoare din program, ca să se vadă că povestea continuă și când se deschide.
+  let urmatoarea = null;
+  if (!prof && deschis) {
+    const program = (await api.subiecte()).filter((x) => x.profiluri.includes(stare.eu.profil || 'm1'));
+    const urmator = program[program.findIndex((x) => x.id === s.id) + 1];
+    if (urmator && program.some((x) => x.id === s.id)) urmatoarea = { s: urmator, deschisa: acces.some((x) => x.subiect_id === urmator.id) };
+  }
+
   const lectie = prof ? lectieProfesor(s, pasi, aplicatie, misiune, solutii, caietCerut, text)
-    : deschis ? lectieElev(s, pasi, aplicatie, misiune, progres, teme, solutii, formularIntrebare, caietCerut, legaturi, text)
+    : deschis ? lectieElev(s, pasi, aplicatie, misiune, progres, teme, solutii, formularIntrebare, caietCerut, legaturi, text, urmatoarea)
       : lectieInchisa(formularIntrebare);
 
   // Sus titlul, apoi lecția pe toată lățimea; notițele și întrebările vin dedesubt.
@@ -133,19 +141,32 @@ const folosElev = (aplicatie, intrebare) => h('div', { class: 'card curiozitati'
 
 // Povestea misiunii: dosarul de la început și, când misiunea e îndeplinită, raportul final.
 // Un episod se întinde pe mai multe lecții: începutul stă la prima, încheierea la ultima; cealaltă parte poate lipsi.
-function povesteElev(misiune, terminat) {
+// Ca într-un serial: sus „Până acum”, apoi paginile din carte (elevul le citește înainte de lecție), iar după lecție raportul
+// final și ce urmează. urmatoarea: { s, deschisa } sau null.
+function povesteElev(misiune, terminat, urmatoarea = null) {
   if (!misiune) return null;
   const eu = stare.eu;
   const raport = terminat && misiune.epilog;
-  if (!misiune.briefing && !raport) return null;
+  const recapitulare = !terminat && misiune.recapitulare;
+  const pagini = misiune.briefing ? carte(misiune, eu) : null;
+  if (!pagini && !raport && !recapitulare) return null;
   return h('div', { class: 'povestea' },
-    misiune.briefing && h('details', { class: 'card poveste-dosar', open: !terminat },
-      h('summary', null, icon('carte'), h('span', null, h('small', null, 'Dosarul misiunii'), h('strong', null, misiune.titlu))),
-      corpPoveste(personalizeaza(misiune.briefing, eu))),
-    raport && h('div', { class: 'card poveste-final' }, h('small', null, 'Raport final'), corpPoveste(personalizeaza(misiune.epilog, eu))));
+    recapitulare && h('div', { class: 'card serial-recap' }, h('small', null, 'Până acum, în serial'), corpPoveste(personalizeaza(misiune.recapitulare, eu))),
+    pagini && (terminat
+      ? h('details', { class: 'card poveste-dosar' },
+        h('summary', null, icon('carte'), h('span', null, h('small', null, 'Cartea'), h('strong', null, misiune.titlu), h('em', null, 'Recitește paginile'))),
+        pagini)
+      : pagini),
+    raport && h('div', { class: 'card poveste-final' }, h('small', null, 'Raport final'), corpPoveste(personalizeaza(misiune.epilog, eu))),
+    terminat && urmatoarea && h(urmatoarea.deschisa ? 'a' : 'div', {
+      class: `card poveste-urmeaza${urmatoarea.deschisa ? '' : ' asteapta'}`, href: urmatoarea.deschisa ? `#/subiect/${urmatoarea.s.id}` : null,
+    },
+    icon(urmatoarea.deschisa ? 'inainte' : 'ceas'),
+    h('span', null, h('small', null, 'Urmează în serial'), h('strong', null, urmatoarea.s.titlu),
+      h('span', null, urmatoarea.deschisa ? 'Paginile următoare din carte te așteaptă. Deschide misiunea.' : 'Profesorul deschide misiunea în curând. Revino când apare următorul episod.'))));
 }
 
-function lectieElev(s, pasi, aplicatie, misiune, progres, teme, solutii, intrebare, caietCerut, legaturi, text) {
+function lectieElev(s, pasi, aplicatie, misiune, progres, teme, solutii, intrebare, caietCerut, legaturi, text, urmatoarea) {
   if (!pasi.length && !aplicatie) {
     return h('section', null, povesteElev(misiune, false), h('div', { class: 'card' }, gol('ceas', 'Lecția nu este gata încă', 'Revino curând.')));
   }
@@ -168,7 +189,7 @@ function lectieElev(s, pasi, aplicatie, misiune, progres, teme, solutii, intreba
   const total = pasi.length;
   const terminat = total > 0 && Object.keys(CAIETE).every((c) => gata[c] === dinCaiet[c].length);
   return h('section', null,
-    povesteElev(misiune, terminat),
+    povesteElev(misiune, terminat, urmatoarea),
     caiete(s, curent, {
       teorie: caietPeRand('teorie', dinCaiet.teorie, bifate, intrebare, text),
       clasa: caietPeRand('clasa', dinCaiet.clasa, bifate, intrebare, text),
@@ -308,7 +329,11 @@ function povesteProfesor(s, misiune) {
     campuri: [
       { nume: 'titlu', eticheta: 'Numele cazului', necesar: true, valoare: misiune?.titlu, maxim: 120 },
       {
-        nume: 'briefing', eticheta: 'Briefingul: începutul poveștii și ce are de făcut agentul', tip: 'formule',
+        nume: 'recapitulare', eticheta: 'Până acum: episodul trecut, pe scurt', tip: 'formule', randuri: 5, valoare: misiune?.recapitulare, maxim: 3000,
+        ajutor: 'Câteva propoziții, ca la începutul unui serial. Apare deasupra paginilor până când elevul termină misiunea. Poate lipsi.',
+      },
+      {
+        nume: 'briefing', eticheta: 'Paginile din carte, înainte de lecție: începutul poveștii și ce are de făcut agentul', tip: 'formule',
         randuri: 14, valoare: misiune?.briefing, maxim: 20000,
         ajutor: 'Scrie [NUME] unde apare numele elevului. Poate lipsi, dacă lecția doar încheie un episod început la o lecție anterioară.',
       },
@@ -321,9 +346,9 @@ function povesteProfesor(s, misiune) {
     ok: public_ ? 'Salvează' : 'Salvează ciorna',
     nota: h('span', { class: 'numarator' }, semnStare(public_),
       public_ ? ' Modificările se văd imediat la elevi.' : ' Elevii nu o văd până nu aprobi.'),
-    salveaza: async ({ titlu, briefing, epilog }) => {
+    salveaza: async ({ titlu, recapitulare, briefing, epilog }) => {
       if (!titlu || (!briefing && !epilog)) throw new Error('Scrie numele cazului și cel puțin briefingul sau raportul final.');
-      await api.salveazaMisiune(s.id, { titlu, briefing, epilog });
+      await api.salveazaMisiune(s.id, { titlu, recapitulare, briefing, epilog });
       mesaj('Salvat.');
       await reimprospateaza();
     },
@@ -338,6 +363,7 @@ function povesteProfesor(s, misiune) {
     h('div', { class: 'coloana' },
       semnStare(public_),
       h('h3', null, misiune.titlu),
+      misiune.recapitulare && h('div', { class: 'serial-recap' }, h('small', null, 'Până acum, în serial'), corpPoveste(misiune.recapitulare)),
       misiune.briefing && corpPoveste(misiune.briefing),
       misiune.epilog && h('div', { class: 'poveste-final-prof' }, h('small', null, 'Raport final'), corpPoveste(misiune.epilog)),
       h('div', { class: 'butoane' },

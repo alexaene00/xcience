@@ -6,7 +6,7 @@ import { situatiaMea, sarbatoreste, insignaRang } from '../joc.js';
 import { RANGURI, asezare, amestecata, estePusaCorect, imagineAn, LATIME, INALTIME } from '../sezoane.js';
 import { celula, mozaic } from '../puzzle.js';
 
-const inapoi = () => h('a', { class: 'inapoi', href: '#/' }, icon('inapoi'), 'Harta');
+const inapoi = (clasa) => h('a', { class: 'inapoi', href: `#/harta/${clasa}` }, icon('inapoi'), 'Harta');
 
 export async function ecranPuzzle(clasaText) {
   const clasa = Number(clasaText);
@@ -19,7 +19,7 @@ export async function ecranPuzzle(clasaText) {
   }
   const titlu = `Puzzle-ul anului ${clasa - 8}`;
   const cap = (text) => h('header', { class: 'puzzle-cap' },
-    inapoi(), h('small', { class: 'agent-gradul' }, `Anul ${clasa - 8} · clasa ${CLASE[clasa]}`), h('h1', null, titlu), text && h('p', { class: 'discret' }, text));
+    inapoi(clasa), h('small', { class: 'agent-gradul' }, `Anul ${clasa - 8} · clasa ${CLASE[clasa]}`), h('h1', null, titlu), text && h('p', { class: 'discret' }, text));
 
   if (!an.deschis) {
     return h('div', { class: 'puzzle-pagina' }, cap(),
