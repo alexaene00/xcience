@@ -10,12 +10,18 @@ import { ecranTeme } from './views/teme.js';
 import { ecranCont } from './views/cont.js';
 import { ecranManuale } from './views/manuale.js';
 import { ecranCaiet } from './views/caiet.js';
+import { ecranPersonaj, amSaritAlegerea } from './views/personaj.js';
+import { ecranPuzzle } from './views/puzzle.js';
+import { personajulMeu } from './personaj.js';
 import { puneFiligran } from './filigran.js';
+import { agent, hud, noutati, sarbatoreste, xpPlutitor, subiectelePentru, puzzleleMele } from './joc.js';
+import { butonTema } from './tema.js';
+import { personalizeaza } from './poveste.js';
 
 const antet = document.getElementById('antet');
 const continut = document.getElementById('continut');
 
-export const stare = { eu: null };
+export const stare = { eu: null, agent: null, personaj: null };
 export const esteProfesor = () => stare.eu?.rol === 'profesor';
 
 let numarCerere = 0;
@@ -25,6 +31,8 @@ let cunoscute = null; // întrebările deja văzute, ca să notificăm doar ce e
 export async function porneste() {
   opresteVerificarea();
   stare.eu = null;
+  stare.agent = null;
+  stare.personaj = null;
   antet.hidden = true;
   document.body.classList.remove('in-aplicatie');
   puneFiligran(null);
@@ -38,6 +46,13 @@ export async function porneste() {
       return afiseaza(ecranIntrare());
     }
     if (stare.eu.stare !== 'aprobat') return afiseaza(ecranAsteptare(stare.eu));
+    if (!esteProfesor()) {
+      stare.personaj = await personajulMeu(stare.eu);
+      // Elevul nou își alege întâi agentul (o singură dată; „Mai târziu” îl lasă să intre).
+      if (!stare.personaj.exista && !stare.personaj.lipsa && !amSaritAlegerea(stare.eu.id) && !location.hash.replace(/^#\/?/, '')) {
+        location.hash = '#/personaj';
+      }
+    }
     deseneazaAntet();
     await navigheaza();
     await verifica();
@@ -73,7 +88,9 @@ export async function navigheaza() {
     else if (ruta === 'intrebari') nod = await ecranIntrebari();
     else if (ruta === 'elevi' && esteProfesor()) nod = await ecranElevi();
     else if (ruta === 'manuale' && esteProfesor()) nod = ecranManuale();
-    else if (ruta === 'cont') nod = ecranCont();
+    else if (ruta === 'cont') nod = await ecranCont();
+    else if (ruta === 'personaj') nod = await ecranPersonaj();
+    else if (ruta === 'puzzle' && !esteProfesor()) nod = await ecranPuzzle(id);
     else nod = await ecranPrograma();
     // Dacă între timp utilizatorul a mers în altă parte, nu mai desenăm.
     if (cerere === numarCerere) afiseaza(nod);
@@ -99,15 +116,18 @@ function deseneazaAntet() {
   const cont = link('cont', avatar(stare.eu.nume, 'mic'), stare.eu.nume.trim());
   cont.classList.add('link-cont');
   antet.replaceChildren(
-    h('a', { class: 'logo', href: '#/' }, logo()),
+    h('a', { class: 'logo', href: '#/', 'aria-label': 'Heptagon Unit, prima pagină' }, logo()),
+    // gradul și XP-ul elevului; se completează în verifica()
+    ...(esteProfesor() ? [] : [h('div', { id: 'hud-loc', class: 'hud-loc' })]),
     h('nav', { 'aria-label': 'Meniu' },
-      link('', icon('carte'), 'Programa'),
+      esteProfesor() ? link('', icon('carte'), 'Programa') : link('', icon('baza'), 'Baza'),
       link('teme', icon('teme'), 'Teme', 'n-teme'),
       link('caiet', icon('stea'), 'Caietul meu'),
       link('intrebari', icon('chat'), 'Întrebări', 'n-intrebari'),
       esteProfesor() && link('manuale', icon('manuale'), 'Materiale'),
       esteProfesor() && link('elevi', icon('elevi'), 'Elevi', 'n-elevi'),
-      cont));
+      cont),
+    butonTema());
   antet.hidden = false;
   document.body.classList.add('in-aplicatie');
 }
@@ -132,7 +152,7 @@ export async function verifica() {
       insigna('n-intrebari', noi.length);
       insigna('n-teme', deCorectat);
       insigna('n-elevi', elevi.filter((e) => e.stare === 'asteptare').length);
-      document.title = noi.length + deCorectat ? `(${noi.length + deCorectat}) xcience` : 'xcience';
+      document.title = noi.length + deCorectat ? `(${noi.length + deCorectat}) Heptagon Unit` : 'Heptagon Unit';
       if (cunoscute) for (const i of noi.filter((x) => !cunoscute.has(x.id))) anunta(i);
       cunoscute = new Set(intrebari.map((i) => i.id));
     } else {
@@ -141,11 +161,37 @@ export async function verifica() {
       const facute = new Set(teme.filter((t) => t.verdict !== 'refacut').map((t) => t.pas_id));
       const pasi = await api.toatePasii();
       insigna('n-teme', pasi.filter((p) => p.caiet === 'tema' && p.publicat && !facute.has(p.id)).length);
-      document.title = necitite ? `(${necitite}) xcience` : 'xcience';
+      document.title = necitite ? `(${necitite}) Heptagon Unit` : 'Heptagon Unit';
+      await actualizeazaAgentul(pasi, teme, intrebari);
     }
   } catch (e) {
     console.warn('Verificarea întrebărilor a eșuat:', e.message);
   }
+}
+
+// Gradul, XP-ul și medaliile elevului. Ce e nou față de data trecută se sărbătorește (fără să blocheze pagina).
+let sarbatori = Promise.resolve();
+
+// Agentul, gradul și XP-ul din meniu; se redesenează când se schimbă ceva din ele.
+export function deseneazaHud() {
+  if (stare.agent) document.getElementById('hud-loc')?.replaceChildren(hud(stare.agent, stare.personaj));
+}
+
+// Titlul misiunii și, dacă profesorul a scris povestea și a aprobat-o, raportul ei final.
+const infoMisiune = async (id) => ({
+  titlu: (await api.subiect(id))?.titlu ?? 'Misiune',
+  epilog: personalizeaza((await api.misiune(id))?.epilog ?? '', stare.eu),
+});
+
+async function actualizeazaAgentul(pasi, teme, intrebari) {
+  const [progres, subiecte, puzzle] = await Promise.all([api.progres(stare.eu.id), subiectelePentru(stare.eu), puzzleleMele(stare.eu.id)]);
+  const a = agent({ pasi: pasi.filter((p) => p.publicat), progres, teme, intrebari, subiecte, puzzle, clasa: stare.eu.clasa || 9 });
+  const inainte = stare.agent;
+  stare.agent = a;
+  deseneazaHud();
+  if (inainte && a.xp > inainte.xp) xpPlutitor(a.xp - inainte.xp);
+  const noi = noutati(stare.eu.id, a);
+  if (noi.length) sarbatori = sarbatori.then(() => sarbatoreste(noi, a, infoMisiune)).catch(eroare);
 }
 
 function anunta(i) {
@@ -162,7 +208,7 @@ function opresteVerificarea() {
   clearInterval(ceas);
   ceas = null;
   cunoscute = null;
-  document.title = 'xcience';
+  document.title = 'Heptagon Unit';
 }
 
 window.addEventListener('hashchange', () => { window.scrollTo(0, 0); navigheaza(); });

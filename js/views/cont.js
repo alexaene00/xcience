@@ -1,15 +1,20 @@
 // Contul meu: date, schimbare de parolă, ieșire.
 import { api } from '../api.js';
-import { h, actiune, mesaj, icon, avatar, campParola, CLASE, PROFILURI } from '../ui.js';
+import { h, actiune, mesaj, icon, avatar, campParola, baraProgres, CLASE, PROFILURI } from '../ui.js';
 import { stare, porneste } from '../app.js';
+import { situatiaMea, insigna, insignaRang, medalieEl, figuraAgent } from '../joc.js';
+import { PRAGURI } from '../statistici.js';
+import { RANGURI } from '../sezoane.js';
 
-export function ecranCont() {
+export async function ecranCont() {
   const eu = stare.eu;
+  const elev = eu.rol !== 'profesor';
+  const a = elev ? await situatiaMea(eu) : null;
   const despre = [eu.rol === 'profesor' ? 'profesor' : null,
     eu.clasa && `clasa ${CLASE[eu.clasa]}`, PROFILURI[eu.profil]].filter(Boolean).join(' · ');
   return h('div', null,
-    h('div', { class: 'pagina-cont' },
-    h('div', { class: 'card profil' },
+    h('div', { class: elev ? 'pagina-cont dosar' : 'pagina-cont' },
+    elev ? dosar(a, eu, despre) : h('div', { class: 'card profil' },
       avatar(eu.nume, 'mare'),
       h('h1', null, eu.nume),
       h('p', { class: 'discret' }, eu.email),
@@ -32,4 +37,54 @@ export function ecranCont() {
       class: 'secundar',
       onclick: async () => { await api.iesire(); location.hash = ''; porneste(); },
     }, icon('iesire'), 'Ieși din cont')));
+}
+
+const cifra = (numar, text) => h('div', { class: 'cifra' }, h('strong', null, numar), h('span', null, text));
+
+// Dosarul agentului: gradul, cifrele, medaliile și drumul spre cel mai înalt grad.
+function dosar(a, eu, despre) {
+  const n = a.nivel;
+  return h('div', null,
+    h('section', { class: 'card agent dosar-cap' },
+      figuraAgent(a, stare.personaj),
+      h('div', { class: 'agent-text' },
+        h('small', { class: 'agent-gradul' }, `${a.grad} · nivelul ${n.numar}`),
+        h('h1', null, eu.nume),
+        h('p', { class: 'discret' }, stare.personaj?.nume_cod ? `Nume de cod: ${stare.personaj.nume_cod} · ${eu.email}` : eu.email),
+        !stare.personaj?.lipsa && h('a', { class: 'schimba-agent', href: '#/personaj' }, icon('fulger'), stare.personaj?.exista ? 'Schimbă înfățișarea' : 'Alege-ți agentul'),
+        despre && h('p', null, h('span', { class: 'eticheta accent' }, despre)),
+        baraProgres(n.facut, n.total),
+        h('small', null, n.ramase ? `${n.puncte} XP · încă ${n.ramase} XP până la nivelul ${n.numar + 1}` : `${n.puncte} XP · cel mai înalt nivel`))),
+    h('div', { class: 'card' },
+      h('h2', null, 'Dosarul meu'),
+      h('div', { class: 'cifre mari' },
+        cifra(a.xp, 'XP'),
+        cifra(a.misiuniGata.size, 'misiuni îndeplinite'),
+        cifra(a.singur, 'exerciții rezolvate singur'),
+        cifra(a.temeCorecte, 'teme corecte'),
+        cifra(a.zile, a.zile === 1 ? 'zi la rând acum' : 'zile la rând acum'),
+        cifra(a.maxSir, 'cel mai lung șir de zile'))),
+    h('div', { class: 'card' },
+      h('h2', null, 'Medalii'),
+      h('div', { class: 'medalii mari' }, a.medalii.map((m) => medalieEl(m, { mare: true })))),
+    h('div', { class: 'card' },
+      h('h2', null, 'Drumul spre Director'),
+      h('p', { class: 'discret' }, 'Gradul se primește la sfârșitul fiecărui an, după ce pui puzzle-ul în ordine.'),
+      h('ol', { class: 'grade' }, RANGURI.map((nume, i) => h('li', { class: i < a.rang ? 'parcurs' : i === a.rang ? 'curent' : '' },
+        insignaRang(i, 'mica'),
+        h('strong', null, nume),
+        h('small', null, i === 0 ? 'începutul' : `după anul ${i}`))))),
+    ...a.ani.map((an) => h('div', { class: 'card' },
+      h('h2', null, `Anul ${an.clasa - 8} · clasa ${CLASE[an.clasa]}`,
+        h('small', { class: 'nume-ales' }, an.total ? `${an.piese} din ${an.total} capitole încheiate` : 'capitolele apar când sunt scrise lecțiile')),
+      an.total > 0 && h('div', { class: 'medalii mari' }, an.capitole.map((c) => medalieEl({
+        castigata: c.gata, ico: 'stea', nume: c.titlu, cum: c.gata ? 'Capitol încheiat: medalie și piesă de puzzle.' : 'Îndeplinește toate misiunile capitolului.',
+      }, { mare: true }))))),
+    h('div', { class: 'card' },
+      h('h2', null, 'Nivelurile'),
+      h('p', { class: 'discret' }, 'Nivelul crește cu XP-ul: puncte pentru fiecare pas făcut, exercițiu rezolvat singur și temă corectă.'),
+      h('ol', { class: 'grade' }, PRAGURI.map((prag, i) => h('li', { class: i + 1 < n.numar ? 'parcurs' : i + 1 === n.numar ? 'curent' : '' },
+        insigna(i + 1, 'mica'),
+        h('strong', null, `Nivelul ${i + 1}`),
+        h('small', null, `de la ${prag} XP`))))));
 }

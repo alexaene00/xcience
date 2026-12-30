@@ -32,7 +32,18 @@ export function data(iso) {
 
 // ---------------------------------------------------------------- pictograme și mici piese
 
+// Heptagonul regulat al mărcii, cu raza r, ca drum de desen.
+const heptagon = (r, c = 12) => `M${Array.from({ length: 7 }, (_, i) => {
+  const unghi = -Math.PI / 2 + (i * 2 * Math.PI) / 7;
+  return `${(c + r * Math.cos(unghi)).toFixed(2)} ${(c + r * Math.sin(unghi) + r * 0.05).toFixed(2)}`;
+}).join('L')}Z`;
+
 const PICTOGRAME = {
+  baza: heptagon(10),
+  soare: 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4',
+  luna: 'M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z',
+  foc: 'M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.4-.5-2-1-3-1.1-2.1-.2-4 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.2.4-2.3 1-3a2.5 2.5 0 0 0 2.5 2.5z',
+  fulger: 'M13 2 4 14h7l-1 8 9-12h-7z',
   carte: 'M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5v14A2.5 2.5 0 0 0 6.5 22H20v-5',
   chat: 'M21 12a8 8 0 0 1-8 8H4l2-3.2A8 8 0 1 1 21 12z',
   elevi: 'M16 20v-1a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v1M9.5 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM21 20v-1a4 4 0 0 0-3-3.9M16 4.1a3.5 3.5 0 0 1 0 6.8',
@@ -90,39 +101,20 @@ export function campParola(atribute) {
   return h('span', { class: 'parola' }, camp, buton);
 }
 
-// Numele, desenat ca un singur cuvânt în care primul x e semnul aplicației.
-// E desen, nu font, ca să arate la fel pe orice telefon sau calculator.
-let numarLogo = 0;
+// Marca: semnul vector (img/marca/heptagon-unit.svg) și numele, scris ca text.
 export function logo() {
-  const nod = (tag, atribute, ...copii) => {
-    const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
-    for (const [k, v] of Object.entries(atribute)) el.setAttribute(k, v);
-    el.append(...copii);
-    return el;
-  };
-  // Id diferit la fiecare desen: un degrade aflat într-un antet ascuns nu s-ar mai vedea.
-  const id = `logo-${++numarLogo}`;
-  const culoare = `url(#${id})`;
-  // Semnul radicalului acoperă x-ul din nume, apoi urmează „cience”, din litere cu colțuri rotunjite.
-  const c = (x) => `M${x + 14} 10H${x + 6}a6 6 0 0 0-6 6v4a6 6 0 0 0 6 6h8`;
-  const e = (x) => `M${x} 18h14v-2a6 6 0 0 0-6-6h-2a6 6 0 0 0-6 6v4a6 6 0 0 0 6 6h8`;
-  const n = (x) => `M${x} 26V10h8a6 6 0 0 1 6 6v10`;
-  return nod('svg', { class: 'logo-desen', viewBox: '-1 0 153 29', role: 'img', 'aria-label': 'xcience' },
-    nod('linearGradient', { id, gradientUnits: 'userSpaceOnUse', x1: 0, y1: 26, x2: 33, y2: 2 },
-      nod('stop', { offset: 0 }), nod('stop', { offset: 1 })),
-    nod('path', { class: 'radical', stroke: culoare, d: 'M2 19h4l5 8 6-23h17' }),
-    nod('path', { class: 'x', stroke: culoare, d: 'M19 10l13 16M32 10l-13 16' }),
-    nod('path', { d: c(39) + 'M61 10v16' + e(69) + n(91) + c(113) + e(135) }), // c i e n c e
-    nod('rect', { x: 58.9, y: 1.4, width: 4.2, height: 4.2, rx: .6, fill: culoare })); // punctul de pe i
+  return h('span', { class: 'marca' },
+    // pe fundal întunecat semnul stă singur; pe fundal luminos (tema luminoasă) stă pe un pătrat închis
+    h('img', { class: 'marca-semn pe-intuneric', src: 'img/marca/heptagon-unit.svg', alt: '', width: 40, height: 40 }),
+    h('img', { class: 'marca-semn pe-lumina', src: 'img/marca/favicon.svg', alt: '', width: 40, height: 40 }),
+    h('span', { class: 'marca-nume' }, h('b', null, 'HEPTAGON'), h('b', null, 'UNIT')));
 }
 
-// Cerc cu inițialele, cu o culoare care ține de nume.
+// Cerc cu inițialele, în culorile mărcii.
 export function avatar(nume, clasa = '') {
   const cuvinte = String(nume || '?').trim().split(/\s+/);
   const initiale = (cuvinte[0][0] + (cuvinte.length > 1 ? cuvinte.at(-1)[0] : '')).toUpperCase();
   const el = h('span', { class: `avatar ${clasa}`, 'aria-hidden': 'true' }, initiale);
-  const nuanta = [...String(nume)].reduce((n, c) => (n * 31 + c.codePointAt(0)) % 360, 7);
-  el.style.setProperty('--nuanta', nuanta);
   return el;
 }
 

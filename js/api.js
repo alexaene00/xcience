@@ -51,6 +51,8 @@ export const api = {
   async publicaLectia(subiectId, publicat) {
     await q(sb.from('pasi').update({ publicat }).eq('subiect_id', subiectId));
     await api.publicaAplicatia(subiectId, publicat);
+    // Povestea se aprobă odată cu lecția; fără tabel (migrația nerulată) lecția se publică oricum.
+    try { await api.publicaMisiunea(subiectId, publicat); } catch (e) { console.warn('Povestea nu a putut fi publicată:', e.message); }
   },
 
   // „Curiozități”: un text pe lecție; null dacă nu e scris sau nu ai voie să-l vezi.
@@ -73,6 +75,29 @@ export const api = {
   actualizeazaCopia: (id, text_salvat) => q(sb.from('insemnari').update({ text_salvat }).eq('id', id)),
   stergeInsemnare: (id) => q(sb.from('insemnari').delete().eq('id', id)),
   pasiDupaId: async (ids) => (ids.length ? q(sb.from('pasi').select('*').in('id', ids)) : []),
+
+  // Agentul elevului (aspect și nume de cod); null dacă nu și l-a ales încă. Baza întoarce doar personajul celui autentificat.
+  personaj: (elevId) => q(sb.from('personaje').select('*').eq('elev_id', elevId).maybeSingle()),
+  salveazaPersonaj: (elevId, exista, { nume_cod, aspect }) =>
+    q(exista ? sb.from('personaje').update({ nume_cod, aspect }).eq('elev_id', elevId)
+             : sb.from('personaje').insert({ nume_cod, aspect })),
+
+  // Povestea unei misiuni (lecții): briefing și raport final. Ca „Curiozități”, e ciornă până o aprobă profesorul.
+  // Citirea e îngăduitoare: dacă baza nu are încă tabelul, lecția merge fără poveste.
+  async misiune(subiectId) {
+    try { return await q(sb.from('misiuni').select('*').eq('subiect_id', subiectId).maybeSingle()); } catch (e) { console.warn('Povestea nu a putut fi citită:', e.message); return null; }
+  },
+  async toateMisiunile() {
+    try { return await q(sb.from('misiuni').select('subiect_id, publicat')); } catch (e) { console.warn('Poveștile nu au putut fi citite:', e.message); return []; }
+  },
+  salveazaMisiune: (subiectId, { titlu, briefing, epilog }) =>
+    q(sb.from('misiuni').upsert({ subiect_id: subiectId, titlu, briefing, epilog }, { onConflict: 'subiect_id' })),
+  publicaMisiunea: (subiectId, publicat) => q(sb.from('misiuni').update({ publicat }).eq('subiect_id', subiectId)),
+  stergeMisiunea: (subiectId) => q(sb.from('misiuni').delete().eq('subiect_id', subiectId)),
+
+  // Anii (clasele) la care elevul a pus puzzle-ul în ordine; baza întoarce doar ale celui autentificat.
+  puzzle: (elevId) => q(sb.from('puzzle').select('*').eq('elev_id', elevId)),
+  salveazaPuzzle: (clasa) => q(sb.from('puzzle').insert({ clasa })),
 
   // Ce subiecte sunt deschise fiecărui elev.
   acces: (elevId) => q(sb.from('acces').select('subiect_id').eq('elev_id', elevId)),

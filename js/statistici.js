@@ -36,11 +36,12 @@ const fara = () => ({
   clasa: { publice: 0, ciorne: 0 },
   tema: { publice: 0, ciorne: 0 },
   folos: null, // null = nescris, apoi 'public' sau 'ciorna'
+  poveste: null, // la fel pentru povestea misiunii
 });
 
 export const fileGoale = fara;
 
-export function fileScrise(pasi, aplicatii) {
+export function fileScrise(pasi, aplicatii, misiuni = []) {
   const rezultat = new Map();
   const al = (id) => {
     if (!rezultat.has(id)) rezultat.set(id, fara());
@@ -48,6 +49,7 @@ export function fileScrise(pasi, aplicatii) {
   };
   for (const p of pasi) al(p.subiect_id)[p.caiet][p.publicat ? 'publice' : 'ciorne'] += 1;
   for (const a of aplicatii) al(a.subiect_id).folos = a.publicat ? 'public' : 'ciorna';
+  for (const m of misiuni) al(m.subiect_id).poveste = m.publicat ? 'public' : 'ciorna';
   return rezultat;
 }
 
@@ -89,13 +91,17 @@ export function puncte(s) {
     + 5 * (s.tema.asteapta + s.tema.refacut) + 20 * s.tema.corecte;
 }
 
-const PRAGURI = [0, 50, 120, 220, 350, 520, 750, 1050, 1400, 1850];
+export const PRAGURI = [0, 50, 120, 220, 350, 520, 750, 1050, 1400, 1850];
+
+// Gradele din Heptagon Unit, câte unul pentru fiecare nivel.
+export const GRADE = ['Recrut', 'Cadet', 'Agent stagiar', 'Agent', 'Agent special', 'Strateg',
+  'Cercetător principal', 'Șef de laborator', 'Maestru', 'Director'];
 
 export function nivel(p) {
   let n = PRAGURI.findLastIndex((prag) => p >= prag) + 1;
   const jos = PRAGURI[n - 1];
   const sus = PRAGURI[n] ?? null;
-  return { numar: n, puncte: p, facut: sus ? p - jos : 1, total: sus ? sus - jos : 1, ramase: sus ? sus - p : 0 };
+  return { numar: n, grad: GRADE[n - 1], puncte: p, facut: sus ? p - jos : 1, total: sus ? sus - jos : 1, ramase: sus ? sus - p : 0 };
 }
 
 const zi = (d) => `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
