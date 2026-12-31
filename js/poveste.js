@@ -153,7 +153,7 @@ export function carte(misiune, eu, laLectie) {
     puncte.forEach((p, k) => p.classList.toggle('aici', k === curenta));
     inapoi.disabled = curenta === 0;
     const ultima = curenta === total - 1;
-    inainte.replaceChildren(ultima ? 'Deschide lecția' : 'Pagina următoare', icon('inainte'));
+    inainte.replaceChildren(ultima ? 'Intră la oră' : 'Pagina următoare', icon('inainte'));
     inainte.classList.toggle('ultima', ultima);
     inainte.hidden = ultima && !laLectie; // lecția nu are încă pași: nu e unde să trimită
     if (deLaElev && radacina.getBoundingClientRect().top < 0) radacina.scrollIntoView({ behavior: 'smooth', block: 'start' });

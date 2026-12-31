@@ -1074,6 +1074,14 @@ button.piesa.aleasa { outline-color: var(--portocaliu); transform: scale(.94); }
 .serial-recap .bogat { max-width: 78ch; font-size: .95rem; }
 .serial-recap .bogat p { margin: 0 0 6px; }
 
+/* „De ce a apărut?”: sub fiecare noțiune din Teorie, după explicație și exemple */
+.de-ce { margin-top: 18px; padding: 12px 18px 14px; border-left: 3px solid var(--auriu); border-radius: 0 var(--raza) var(--raza) 0;
+  background: color-mix(in srgb, var(--auriu) 7%, var(--card)); }
+.de-ce > small { display: block; margin-bottom: 2px; color: var(--auriu-text); font-family: var(--afisaj); font-size: .72rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; }
+.de-ce .bogat { max-width: 720px; font-size: 1.02rem; line-height: 1.7; }
+.de-ce .bogat .grup { margin-top: 4px; padding-top: 0; border-top: 0; font-size: 1.15rem; line-height: 1.35; }
+.de-ce .bogat figure.poza { max-width: 520px; margin-inline: auto; }
+
 .carte { padding: 0; overflow: hidden; border-color: color-mix(in srgb, var(--auriu) 42%, var(--linie));
   background: linear-gradient(170deg, color-mix(in srgb, var(--auriu) 9%, var(--card-2)), var(--card) 45%); }
 .carte-cap { display: flex; align-items: center; gap: 12px; padding: 12px 20px; border-bottom: 1px solid var(--linie); }

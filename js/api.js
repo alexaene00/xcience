@@ -82,7 +82,7 @@ export const api = {
     q(exista ? sb.from('personaje').update({ nume_cod, aspect }).eq('elev_id', elevId)
              : sb.from('personaje').insert({ nume_cod, aspect })),
 
-  // Povestea unei misiuni (lecții): briefing și raport final. Ca „Curiozități”, e ciornă până o aprobă profesorul.
+  // Povestea unei misiuni (lecții): partea întâi (briefing) și partea a doua (epilog). Ca „Curiozități”, e ciornă până o aprobă profesorul.
   // Citirea e îngăduitoare: dacă baza nu are încă tabelul, lecția merge fără poveste.
   async misiune(subiectId) {
     try { return await q(sb.from('misiuni').select('*').eq('subiect_id', subiectId).maybeSingle()); } catch (e) { console.warn('Povestea nu a putut fi citită:', e.message); return null; }

@@ -296,8 +296,8 @@ export async function sarbatoreste(evenimente, a, infoMisiune) {
       const s = a.situatii.get(ev.id);
       const stelute = s ? steleMisiune(s) : null;
       const { titlu, epilog } = await infoMisiune(ev.id);
-      // Povestea se încheie cu primul paragraf din raportul final; restul se citește în dosarul misiunii.
-      const finalPoveste = epilog.split(/\n\s*\n/)[0].trim();
+      // Povestea se încheie cu primul paragraf din partea a doua; restul se citește în dosarul misiunii.
+      const finalPoveste = epilog.split(/\n\s*\n/).map((b) => b.trim()).find((b) => b && !/^\*\*[^*\n]+\*\*$/.test(b)) ?? '';
       // Fiecare misiune îndeplinită aduce o medalie; stelele ei arată cât a rezolvat elevul singur.
       await fereastraSarbatoare({
         eticheta: 'Medalie nouă · misiune îndeplinită',
