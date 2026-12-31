@@ -74,7 +74,7 @@ export async function navigheaza() {
   const cerere = ++numarCerere;
   const [ruta = '', id, caiet] = location.hash.replace(/^#\/?/, '').split('/');
   for (const a of antet.querySelectorAll('a[data-ruta]')) {
-    const activ = a.dataset.ruta === (ruta === 'subiect' ? '' : ruta);
+    const activ = a.dataset.ruta === (['subiect', 'harta'].includes(ruta) ? '' : ruta);
     a.classList.toggle('activ', activ);
     if (activ) a.setAttribute('aria-current', 'page');
     else a.removeAttribute('aria-current');
@@ -92,8 +92,8 @@ export async function navigheaza() {
     else if (ruta === 'cont') nod = await ecranCont();
     else if (ruta === 'personaj') nod = await ecranPersonaj();
     else if (ruta === 'puzzle' && !esteProfesor()) nod = await ecranPuzzle(id);
-    else if (ruta === 'harta' && !esteProfesor()) nod = await ecranHarta(id);
-    else nod = await ecranPrograma();
+    // Baza: la profesor programa, la elev harta anului (#/harta/<clasa> e aceeași pagină, pe alt an).
+    else nod = esteProfesor() ? await ecranPrograma() : await ecranHarta(ruta === 'harta' ? id : '');
     // Dacă între timp utilizatorul a mers în altă parte, nu mai desenăm.
     if (cerere === numarCerere) afiseaza(nod);
   } catch (e) {

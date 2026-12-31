@@ -150,7 +150,7 @@ export function insigna(n, clasa = '') {
   return el;
 }
 
-// Insigna gradului de la sfârșit de an: heptagonul mărcii cu atâtea „V”-uri câți ani a încheiat (la Director, și o stea).
+// Insigna gradului de la sfârșit de an: heptagonul mărcii cu atâtea „V”-uri câți ani a încheiat (la Comandant, și o stea).
 export function insignaRang(r, clasa = '') {
   const R = 40;
   const contur = `M${Array.from({ length: 7 }, (_, i) => punct(colt(R, i))).join('L')}Z`;
@@ -298,12 +298,13 @@ export async function sarbatoreste(evenimente, a, infoMisiune) {
       const { titlu, epilog } = await infoMisiune(ev.id);
       // Povestea se încheie cu primul paragraf din raportul final; restul se citește în dosarul misiunii.
       const finalPoveste = epilog.split(/\n\s*\n/)[0].trim();
+      // Fiecare misiune îndeplinită aduce o medalie; stelele ei arată cât a rezolvat elevul singur.
       await fereastraSarbatoare({
-        eticheta: 'Misiune îndeplinită',
+        eticheta: 'Medalie nouă · misiune îndeplinită',
         titlu,
         poveste: finalPoveste || null,
         text: stelute ? 'Stelele arată cât din exercițiile și temele misiunii ai rezolvat singur: 3 stele pentru cel puțin 80%, 2 pentru cel puțin 50%, altfel 1.' : 'Temele predate sunt în corectare; stelele apar după ce profesorul le corectează.',
-        vizual: h('div', { class: 'nod-mare' }, icon('bifat'), stelute ? stele(stelute) : null),
+        vizual: h('div', { class: 'medalie-lectie' }, medalieEl({ castigata: true, ico: 'medalie', nume: titlu, cum: 'Misiune îndeplinită' }), stelute ? stele(stelute) : null),
       });
     } else if (ev.tip === 'capitol') {
       const an = a.ani.find((x) => x.capitole.some((c) => c.cheie === ev.cheie));
@@ -315,11 +316,9 @@ export async function sarbatoreste(evenimente, a, infoMisiune) {
         eticheta: `Capitol încheiat · Anul ${an.clasa - 8}`,
         titlu: c.titlu,
         text: an.deAsamblat
-          ? `Ai primit medalia capitolului și ultima piesă de puzzle (${an.piese} din ${an.total}). Ai toate piesele: pune-le în ordine ca să primești gradul și să intri în anul următor.`
-          : `Ai primit medalia capitolului și piesa ${an.piese} din ${an.total} a puzzle-ului din Anul ${an.clasa - 8}. Când le ai pe toate, le pui în ordine și intri în anul următor.`,
-        vizual: h('div', { class: 'vizual-capitol' },
-          h('div', { class: 'medalie castigata' }, h('span', { class: 'medalie-forma' }, h('span', { class: 'medalie-miez' }, icon('stea')))),
-          piesa),
+          ? `Ai încheiat capitolul și ai primit ultima piesă de puzzle (${an.piese} din ${an.total}). Ai toate piesele: pune-le în ordine ca să primești gradul ${RANGURI[an.clasa - 8]}${an.clasa < ANI.at(-1) ? ' și să intri în anul următor' : ''}.`
+          : `Ai încheiat capitolul și ai primit piesa ${an.piese} din ${an.total} a puzzle-ului din Anul ${an.clasa - 8}. Când le ai pe toate, le pui în ordine și primești gradul ${RANGURI[an.clasa - 8]}.`,
+        vizual: h('div', { class: 'vizual-capitol' }, piesa),
         buton: an.deAsamblat ? 'Asamblează puzzle-ul' : 'Mai departe',
         spre: an.deAsamblat ? `#/puzzle/${an.clasa}` : undefined,
       });
@@ -330,7 +329,7 @@ export async function sarbatoreste(evenimente, a, infoMisiune) {
         eticheta: `Anul ${an.clasa - 8} încheiat`,
         titlu: `Grad nou: ${a.grad}`,
         text: ultimul
-          ? 'Ai încheiat toți cei patru ani. Misiunile Unității sunt îndeplinite, Director.'
+          ? `Ai încheiat toți cei patru ani. Misiunile Unității sunt îndeplinite, ${a.grad}.`
           : `Puzzle-ul e în ordine. Ai intrat în Anul ${an.clasa - 7}: misiunile lui te așteaptă pe hartă.`,
         vizual: insignaRang(a.rang, 'mare'),
         buton: 'Spre hartă',
@@ -338,7 +337,7 @@ export async function sarbatoreste(evenimente, a, infoMisiune) {
       });
     } else if (ev.tip === 'medalie') {
       await fereastraSarbatoare({
-        eticheta: 'Medalie nouă',
+        eticheta: 'Distincție nouă',
         titlu: ev.medalie.nume,
         text: ev.medalie.cum,
         vizual: medalieEl(ev.medalie, { mare: false }),
