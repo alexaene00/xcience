@@ -1,4 +1,4 @@
-// Puzzle-ul unui an: piesele câștigate la capitole se pun în ordine, ca să primești gradul și să intri în anul următor.
+// Puzzle-ul unui an: când ai medalia la toate misiunile anului, piesele se pun în ordine, ca să primești gradul și să intri în anul următor.
 import { api } from '../api.js';
 import { h, icon, actiune, gol, CLASE } from '../ui.js';
 import { stare, verifica } from '../app.js';
@@ -27,34 +27,33 @@ export async function ecranPuzzle(clasaText) {
         `Pune în ordine puzzle-ul anului ${clasa - 9} ca să intri aici.`, h('a', { class: 'inapoi', href: `#/puzzle/${clasa - 1}` }, `Spre puzzle-ul anului ${clasa - 9}`))));
   }
 
-  const castigate = new Set(an.capitole.map((c, i) => (c.gata ? i : -1)).filter((i) => i >= 0));
   const lista = h('ul', { class: 'capitole-puzzle' }, an.capitole.map((c) => h('li', { class: c.gata ? 'gata' : '' },
     h('span', { class: 'bifa', 'aria-hidden': 'true' }, icon(c.gata ? 'bifat' : 'lacat')),
     h('span', null, c.titlu),
-    h('small', null, c.gata ? 'medalie și piesă primite' : `${c.ids.length} ${c.ids.length === 1 ? 'misiune' : 'misiuni'}`))));
+    h('small', null, `${c.ids.filter((id) => a.misiuniGata.has(id)).length} din ${c.ids.length} ${c.ids.length === 1 ? 'medalie' : 'medalii'}`))));
 
   // Anul încheiat: imaginea întreagă și gradul primit.
   if (an.rezolvat || (an.scoala && an.piese < an.total)) {
     const gata = an.rezolvat;
     return h('div', { class: 'puzzle-pagina' }, cap(gata ? 'Puzzle-ul e în ordine și anul e încheiat.' : 'Acest an l-ai făcut la școală, înainte să intri în Unitate.'),
       h('div', { class: 'puzzle-zona' },
-        h('div', { class: 'card puzzle-tabla-card' }, mozaic(clasa, an.total, gata ? new Set(an.capitole.map((_, i) => i)) : castigate, gata ? 'intreg' : '')),
+        h('div', { class: 'card puzzle-tabla-card' }, mozaic(clasa, an.total, new Set(an.capitole.map((_, i) => i)), 'intreg')),
         h('div', { class: 'card puzzle-panou' },
           gata && h('div', { class: 'rang-castigat' }, insignaRang(Math.min(clasa - 8, 4), 'mare'),
             h('div', null, h('small', { class: 'agent-gradul' }, 'Grad primit'), h('strong', null, RANGURI[Math.min(clasa - 8, 4)]))),
           h('h2', null, 'Capitolele anului'), lista)));
   }
 
-  // Încă nu are toate piesele: fotografia anului, descoperită cât a câștigat.
+  // Încă n-are medalia la toate misiunile: fotografia anului rămâne acoperită.
   if (an.piese < an.total) {
-    const lipsa = an.total - an.piese;
+    const lipsa = an.lectii - an.medalii;
     return h('div', { class: 'puzzle-pagina' },
-      cap(`Fiecare capitol încheiat îți aduce o medalie și o piesă din fotografie. Când le ai pe toate, le pui în ordine și intri în anul următor.`),
+      cap(`Fiecare misiune îndeplinită îți aduce o medalie. Când le ai pe toate, se deschide seiful: pui puzzle-ul în ordine și intri în anul următor.`),
       h('div', { class: 'puzzle-zona' },
-        h('div', { class: 'card puzzle-tabla-card' }, mozaic(clasa, an.total, castigate)),
+        h('div', { class: 'card puzzle-tabla-card' }, mozaic(clasa, an.total, new Set())),
         h('div', { class: 'card puzzle-panou' },
-          h('h2', null, `${an.piese} din ${an.total} piese`),
-          h('p', { class: 'discret' }, `Mai ai de încheiat ${lipsa} ${lipsa === 1 ? 'capitol' : 'capitole'}. Un capitol se încheie când îndeplinești toate misiunile lui.`),
+          h('h2', null, `${an.medalii} din ${an.lectii} medalii`),
+          h('p', { class: 'discret' }, `Mai ai de îndeplinit ${lipsa} ${lipsa === 1 ? 'misiune' : 'misiuni'}.`),
           lista)));
   }
 
@@ -105,7 +104,7 @@ export async function ecranPuzzle(clasaText) {
   deseneaza();
 
   return h('div', { class: 'puzzle-pagina' },
-    cap('Ai toate piesele. Pune-le în ordine ca să se formeze fotografia, apoi primești gradul și intri în anul următor.'),
+    cap('Ai medalia la toate misiunile. Pune piesele în ordine ca să se formeze fotografia, apoi primești gradul și intri în anul următor.'),
     h('div', { class: 'puzzle-zona' },
       h('div', { class: 'card puzzle-tabla-card' }, tabla),
       h('div', { class: 'card puzzle-panou' },

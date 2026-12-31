@@ -1,5 +1,5 @@
 // Sezoanele jocului: fiecare clasă (IX–XII) e un an, cu capitolele ei. După fiecare lecție elevul primește o medalie,
-// iar după fiecare capitol o piesă de puzzle; la sfârșitul anului pune piesele în ordine, primește un grad și intră în anul următor.
+// iar când le are pe toate se deschide seiful anului: pune puzzle-ul în ordine, primește un grad și intră în anul următor.
 
 export const ANI = [9, 10, 11, 12];
 // Gradul de la începutul jocului și cele patru primite la sfârșitul fiecărui an: RANGURI[câți ani a încheiat].

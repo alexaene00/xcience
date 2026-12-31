@@ -4,9 +4,7 @@ import { api } from './api.js';
 import { h, icon, baraProgres, textBogat } from './ui.js';
 import { peSubiect, aduna, puncte, nivel, mers, calificativ, zileLaRand } from './statistici.js';
 import { portret } from './personaj.js';
-import { capitole, ANI, RANGURI, LATIME, INALTIME } from './sezoane.js';
-import { celula } from './puzzle.js';
-import { asezare } from './sezoane.js';
+import { capitole, ANI, RANGURI } from './sezoane.js';
 
 const NS = 'http://www.w3.org/2000/svg';
 const svg = (tag, atribute = {}, ...copii) => {
@@ -71,16 +69,18 @@ export function agent({ pasi, progres, teme, intrebari = [], subiecte = [], puzz
   };
   a.medalii = MEDALII.map((m) => ({ ...m, castigata: m.ok(a) }));
 
-  // Anii jocului: capitolele fiecărei clase, câte sunt încheiate (fiecare dă o medalie și o piesă de puzzle),
-  // puzzle-ul anului și dacă anul e deschis. Anii dinaintea clasei elevului se socotesc făcuți la școală.
+  // Anii jocului: capitolele fiecărei clase și câte medalii are elevul din misiunile lor; când le are pe toate, se deschide
+  // seiful anului, cu puzzle-ul, iar anul următor se deschide după ce îl pune în ordine. Anii dinaintea clasei elevului se socotesc făcuți la școală.
   const deRezolvat = new Set(puzzle.map((p) => p.clasa));
   const dupaClasa = capitole(subiecte);
   a.ani = ANI.map((an) => {
     const cap = (dupaClasa.get(an) ?? []).map((c) => ({ ...c, gata: c.ids.every((id) => misiuniGata.has(id)) }));
     const piese = cap.filter((c) => c.gata).length;
+    const ids = cap.flatMap((c) => c.ids);
     const rezolvat = deRezolvat.has(an);
     const scoala = an < clasa;
-    return { clasa: an, capitole: cap, piese, total: cap.length, rezolvat, scoala, incheiat: rezolvat || scoala,
+    return { clasa: an, capitole: cap, piese, total: cap.length, lectii: ids.length, medalii: ids.filter((id) => misiuniGata.has(id)).length,
+      rezolvat, scoala, incheiat: rezolvat || scoala,
       deAsamblat: cap.length > 0 && piese === cap.length && !rezolvat && an >= clasa };
   });
   a.ani.forEach((an, i) => { an.deschis = an.clasa <= clasa || a.ani[i - 1].incheiat; });
@@ -244,9 +244,12 @@ export function noutati(elevId, a) {
   if (!vechi) return [];
   // Capitolele nu erau urmărite în versiunile vechi: la prima citire doar le notăm, fără sărbători pentru tot ce era deja făcut.
   const capitoleNoi = vechi.capitole ? acum.capitole.filter((c) => !vechi.capitole.includes(c)) : [];
+  // Un capitol încheiat nu mai are sărbătoarea lui: se sărbătorește doar când ultimul capitol deschide seiful anului.
+  const seifuri = [...new Set(capitoleNoi.map((cheie) => a.ani.find((x) => x.capitole.some((c) => c.cheie === cheie)))
+    .filter((an) => an?.deAsamblat).map((an) => an.clasa))];
   return [
     ...acum.gata.filter((id) => !vechi.gata.includes(id)).map((id) => ({ tip: 'misiune', id })),
-    ...capitoleNoi.map((cheie) => ({ tip: 'capitol', cheie })),
+    ...seifuri.map((clasa) => ({ tip: 'seif', clasa })),
     ...a.medalii.filter((m) => m.castigata && !vechi.medalii.includes(m.id)).map((medalie) => ({ tip: 'medalie', medalie })),
     ...(acum.nivel > vechi.nivel ? [{ tip: 'nivel' }] : []),
   ];
@@ -306,21 +309,15 @@ export async function sarbatoreste(evenimente, a, infoMisiune) {
         text: stelute ? 'Stelele arată cât din exercițiile și temele misiunii ai rezolvat singur: 3 stele pentru cel puțin 80%, 2 pentru cel puțin 50%, altfel 1.' : 'Temele predate sunt în corectare; stelele apar după ce profesorul le corectează.',
         vizual: h('div', { class: 'medalie-lectie' }, medalieEl({ castigata: true, ico: 'medalie', nume: titlu, cum: 'Misiune îndeplinită' }), stelute ? stele(stelute) : null),
       });
-    } else if (ev.tip === 'capitol') {
-      const an = a.ani.find((x) => x.capitole.some((c) => c.cheie === ev.cheie));
-      const c = an.capitole.find((x) => x.cheie === ev.cheie);
-      const g = asezare(an.total);
-      const piesa = h('div', { class: 'piesa-castigata' }, h('div', { class: 'loc' }, celula(an.clasa, c.nr, g)));
-      piesa.style.setProperty('--proportie', `${LATIME * g.randuri} / ${INALTIME * g.coloane}`);
+    } else if (ev.tip === 'seif') {
+      const an = a.ani.find((x) => x.clasa === ev.clasa);
       await fereastraSarbatoare({
-        eticheta: `Capitol încheiat · Anul ${an.clasa - 8}`,
-        titlu: c.titlu,
-        text: an.deAsamblat
-          ? `Ai încheiat capitolul și ai primit ultima piesă de puzzle (${an.piese} din ${an.total}). Ai toate piesele: pune-le în ordine ca să primești gradul ${RANGURI[an.clasa - 8]}${an.clasa < ANI.at(-1) ? ' și să intri în anul următor' : ''}.`
-          : `Ai încheiat capitolul și ai primit piesa ${an.piese} din ${an.total} a puzzle-ului din Anul ${an.clasa - 8}. Când le ai pe toate, le pui în ordine și primești gradul ${RANGURI[an.clasa - 8]}.`,
-        vizual: h('div', { class: 'vizual-capitol' }, piesa),
-        buton: an.deAsamblat ? 'Asamblează puzzle-ul' : 'Mai departe',
-        spre: an.deAsamblat ? `#/puzzle/${an.clasa}` : undefined,
+        eticheta: `Anul ${an.clasa - 8} · toate misiunile îndeplinite`,
+        titlu: 'Seiful anului s-a deschis',
+        text: `Ai medalia la toate misiunile anului ${an.clasa - 8}. Pune puzzle-ul în ordine ca să primești gradul ${RANGURI[an.clasa - 8]}${an.clasa < ANI.at(-1) ? ' și să intri în anul următor' : ''}.`,
+        vizual: h('div', { class: 'vizual-capitol' }, insignaRang(an.clasa - 8, 'mare')),
+        buton: 'Asamblează puzzle-ul',
+        spre: `#/puzzle/${an.clasa}`,
       });
     } else if (ev.tip === 'an') {
       const an = a.ani.find((x) => x.clasa === ev.clasa);
