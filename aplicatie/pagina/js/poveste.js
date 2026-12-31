@@ -117,9 +117,9 @@ const locul = (id) => `hu:carte:${id}`;
 const citeste = (id) => { try { return Number(localStorage.getItem(locul(id))) || 0; } catch { return 0; } };
 const tine = (id, i) => { try { localStorage.setItem(locul(id), String(i)); } catch { /* fără memorie în browser, se ia de la început */ } };
 
-// Paginile din carte dinaintea lecției: se întorc una câte una, iar pe ultima elevul e trimis la lecție,
-// ca să afle ce urmează în poveste.
-export function carte(misiune, eu) {
+// Paginile din carte dinaintea lecției: se întorc una câte una, iar pe ultima elevul e trimis la lecție
+// (laLectie deschide primul caiet cu ceva de făcut), ca să afle ce urmează în poveste.
+export function carte(misiune, eu, laLectie) {
   const foi = pagini(personalizeaza(misiune.briefing, eu));
   if (!foi.length) return null;
   const total = foi.length;
@@ -132,7 +132,7 @@ export function carte(misiune, eu) {
   const inapoi = h('button', { type: 'button', class: 'secundar', onclick: () => mergi(curenta - 1, true) }, icon('inapoi'), 'Înapoi');
   const inainte = h('button', { type: 'button', class: 'carte-mai-departe', onclick: () => {
     if (curenta < total - 1) mergi(curenta + 1, true);
-    else document.querySelector('.pagina-subiect .caiete')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    else laLectie?.();
   } });
   const radacina = h('section', { class: 'card carte' },
     h('header', { class: 'carte-cap' },
@@ -153,8 +153,9 @@ export function carte(misiune, eu) {
     puncte.forEach((p, k) => p.classList.toggle('aici', k === curenta));
     inapoi.disabled = curenta === 0;
     const ultima = curenta === total - 1;
-    inainte.replaceChildren(ultima ? 'Deschide lecția' : 'Pagina următoare', icon(ultima ? 'jos' : 'inainte'));
+    inainte.replaceChildren(ultima ? 'Deschide lecția' : 'Pagina următoare', icon('inainte'));
     inainte.classList.toggle('ultima', ultima);
+    inainte.hidden = ultima && !laLectie; // lecția nu are încă pași: nu e unde să trimită
     if (deLaElev && radacina.getBoundingClientRect().top < 0) radacina.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
   mergi(curenta);

@@ -871,9 +871,8 @@ dialog.sarbatoare::backdrop { background: rgb(5 5 7 / .8); backdrop-filter: blur
 .sarbatoare-vizual .medalie-forma { width: 104px; height: 112px; }
 .sarbatoare-vizual .medalie-miez { width: 94px; height: 101px; }
 .sarbatoare-vizual .medalie-miez .icon { width: 2.4rem; height: 2.4rem; }
-.nod-mare { display: flex; flex-direction: column; align-items: center; gap: 12px; }
-.nod-mare > .icon { display: grid; place-items: center; width: 104px; height: 112px; padding: 30px 28px; clip-path: var(--hepta); background: var(--auriu); color: #17130a; stroke-width: 2.6; }
-.nod-mare .stele .icon { width: 28px; height: 28px; }
+.medalie-lectie { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.medalie-lectie .stele .icon { width: 28px; height: 28px; }
 .particule { position: absolute; left: 50%; top: 150px; width: 0; height: 0; pointer-events: none; }
 .particule .p { position: absolute; left: 0; top: 0; width: var(--mar); height: calc(var(--mar) * .96); clip-path: var(--hepta); background: var(--auriu); opacity: 0;
   animation: zbor 1.6s cubic-bezier(.1, .7, .3, 1) var(--intarziere) both; }
@@ -1123,13 +1122,15 @@ a.poveste-urmeaza:hover { background: var(--card-2); }
 /* ------------------------------------------------ harta anului */
 
 .harta-pagina { display: grid; gap: 14px; }
-.harta-cap h1 { margin: 10px 0 8px; }
+.harta-cap h2 { margin: 6px 0 10px; }
 .harta-ani { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 12px; }
 .harta-ani a { display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border: 1px solid var(--linie); border-radius: 99px;
   background: var(--card); color: var(--text); font-size: .88rem; font-weight: 650; text-decoration: none; }
 .harta-ani a.ales { border-color: var(--auriu); background: var(--auriu); color: #17130a; }
 .harta-ani a.inchis { opacity: .55; }
 .harta-ani .icon { width: 15px; height: 15px; }
+.harta-ani a small { font-weight: 500; color: var(--discret); }
+.harta-ani a.ales small { color: color-mix(in srgb, #17130a 75%, transparent); }
 .harta-progres progress { display: block; max-width: 360px; height: 7px; margin-bottom: 6px; }
 .harta-progres small { color: var(--discret); }
 .harta-acum { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 20px; border-color: color-mix(in srgb, var(--auriu) 40%, var(--linie)); }
@@ -1306,4 +1307,12 @@ a:hover > .h-nod .h-corp, a:focus-visible > .h-nod .h-corp { transform: scale(1.
   .poveste-urmeaza { padding: 12px 14px; }
   .agent-pe-harta .portret { width: 38px; height: 38px; }
   .harta-acum a.cta-puzzle { width: 100%; justify-content: center; }
+}
+
+/* cinci taburi pe telefon: litere mai mici, ca „Antrenament” să încapă în buton */
+@media (max-width: 700px) {
+  .caiete { gap: 3px; }
+  .caiete button { padding: 6px 2px 5px; }
+  .caiete button strong { font-size: .68rem; }
+  .caiete button small { font-size: .66rem; }
 }

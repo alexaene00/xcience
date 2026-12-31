@@ -12,7 +12,8 @@ import { carte, corpPoveste, personalizeaza } from '../poveste.js';
 // Filele unei lecții: cele trei caiete și, la urmă, „Curiozități”.
 const FILE = { ...CAIETE, folos: 'Curiozități', poveste: 'Poveste' };
 // Elevul își parcurge misiunea în patru faze; sub nume rămâne cuvântul obișnuit.
-const FAZE = { teorie: 'Briefing', clasa: 'Antrenament', tema: 'Teren', folos: 'Dosar secret' };
+// Al cincilea tab e povestea: cartea cazului dinainte de lecție și raportul final de după ea.
+const FAZE = { teorie: 'Briefing', clasa: 'Antrenament', tema: 'Teren', folos: 'Dosar secret', poveste: 'Poveste' };
 const FAZE_SUB = { teorie: 'teorie', clasa: 'exerciții', tema: 'teme', folos: 'curiozități' };
 
 export async function ecranSubiect(id, caietCerut) {
@@ -94,9 +95,9 @@ function bandaMisiunii(pasi, progres, teme) {
   const gata = facut === total;
   const stelute = gata ? steleMisiune(situatie) : null;
   return h('div', { class: 'banda-misiune' },
-    h('span', { class: gata ? 'nod gata' : 'nod', 'aria-hidden': 'true' }, icon(gata ? 'bifat' : 'start')),
+    h('span', { class: gata ? 'nod gata' : 'nod', 'aria-hidden': 'true' }, icon(gata ? 'medalie' : 'start')),
     h('div', { class: 'banda-text' },
-      h('strong', null, gata ? 'Misiune îndeplinită' : 'Misiune în desfășurare'),
+      h('strong', null, gata ? 'Misiune îndeplinită · ai primit medalia' : 'Misiune în desfășurare'),
       baraProgres(facut, total),
       h('small', null, `${facut} din ${total} pași`)),
     stelute && stele(stelute));
@@ -125,7 +126,9 @@ function caiete(s, curent, panouri, numar, nume = FILE) {
     tineMinte(s, cheie);
   }
   arata(curent);
-  return h('div', null, h('div', { class: 'caiete', role: 'tablist' }, file), panou);
+  const radacina = h('div', null, h('div', { class: 'caiete', role: 'tablist' }, file), panou);
+  radacina.arata = arata; // cartea trimite de pe ultima pagină la lecție
+  return radacina;
 }
 
 // Caietul deschis stă în adresă, ca să rămână același după o reîmprospătare.
@@ -141,14 +144,14 @@ const folosElev = (aplicatie, intrebare) => h('div', { class: 'card curiozitati'
 
 // Povestea misiunii: dosarul de la început și, când misiunea e îndeplinită, raportul final.
 // Un episod se întinde pe mai multe lecții: începutul stă la prima, încheierea la ultima; cealaltă parte poate lipsi.
-// Ca într-un serial: sus „Până acum”, apoi paginile din carte (elevul le citește înainte de lecție), iar după lecție raportul
-// final și ce urmează. urmatoarea: { s, deschisa } sau null.
-function povesteElev(misiune, terminat, urmatoarea = null) {
+// Ca într-un serial, în tabul „Poveste”: sus „Până acum”, apoi paginile din carte (elevul le citește înainte de lecție), iar după
+// lecție raportul final și ce urmează. urmatoarea: { s, deschisa } sau null; laLectie: ce se face pe ultima pagină din carte.
+function povesteElev(misiune, terminat, urmatoarea = null, laLectie = null) {
   if (!misiune) return null;
   const eu = stare.eu;
   const raport = terminat && misiune.epilog;
   const recapitulare = !terminat && misiune.recapitulare;
-  const pagini = misiune.briefing ? carte(misiune, eu) : null;
+  const pagini = misiune.briefing ? carte(misiune, eu, laLectie) : null;
   if (!pagini && !raport && !recapitulare) return null;
   return h('div', { class: 'povestea' },
     recapitulare && h('div', { class: 'card serial-recap' }, h('small', null, 'Până acum, în serial'), corpPoveste(personalizeaza(misiune.recapitulare, eu))),
@@ -179,28 +182,38 @@ function lectieElev(s, pasi, aplicatie, misiune, progres, teme, solutii, intreba
     clasa: dinCaiet.clasa.filter((p) => bifate.has(p.id)).length,
     tema: dinCaiet.tema.filter(temaGata).length,
   };
-  // Fără alegere în adresă: primul caiet în care mai e ceva de făcut.
-  // O lecție care are doar „Curiozități” se deschide pe fila aceea.
-  const exista = caietCerut === 'folos' ? Boolean(aplicatie) : Object.hasOwn(CAIETE, caietCerut ?? '');
-  const curent = exista ? caietCerut
-    : !pasi.length ? 'folos'
-      : Object.keys(CAIETE).find((c) => gata[c] < dinCaiet[c].length) ?? 'teorie';
-
   const total = pasi.length;
   const terminat = total > 0 && Object.keys(CAIETE).every((c) => gata[c] === dinCaiet[c].length);
+  // Primul caiet în care mai e ceva de făcut: aici duce și ultima pagină din carte.
+  const primul = Object.keys(CAIETE).find((c) => gata[c] < dinCaiet[c].length) ?? 'teorie';
+  let tabs = null;
+  const poveste = povesteElev(misiune, terminat, urmatoarea, () => {
+    tabs.arata(primul);
+    tabs.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+  // Fără alegere în adresă: la o misiune neîncepută sau terminată, povestea (cartea, respectiv raportul final);
+  // altfel primul caiet în care mai e ceva de făcut. O lecție care are doar „Curiozități” se deschide pe fila aceea.
+  const exista = caietCerut === 'folos' ? Boolean(aplicatie)
+    : caietCerut === 'poveste' ? Boolean(poveste)
+      : Object.hasOwn(CAIETE, caietCerut ?? '');
+  const nimicFacut = Object.values(gata).every((n) => !n);
+  const curent = exista ? caietCerut
+    : poveste && (nimicFacut || terminat) ? 'poveste'
+      : !pasi.length ? 'folos' : primul;
   return h('section', null,
-    povesteElev(misiune, terminat, urmatoarea),
-    caiete(s, curent, {
+    tabs = caiete(s, curent, {
       teorie: caietPeRand('teorie', dinCaiet.teorie, bifate, intrebare, text),
       clasa: caietPeRand('clasa', dinCaiet.clasa, bifate, intrebare, text),
       tema: dinCaiet.tema.length
         ? h('div', null, dinCaiet.tema.map((p) => temaElev(p, lucrari.get(p.id), solutii.get(p.id), () => intrebare.despre(p.id), legaturi)))
         : h('div', { class: 'card' }, gol('teme', 'Nicio temă la lecția asta', null)),
-      // Elevul primește fila abia după ce textul e aprobat.
+      // Elevul primește filele „Dosar secret” și „Poveste” abia după ce textele sunt aprobate.
       ...(aplicatie && { folos: folosElev(aplicatie, intrebare) }),
+      ...(poveste && { poveste }),
     }, {
       ...Object.fromEntries(Object.keys(CAIETE).map((c) => [c, `${FAZE_SUB[c]} · ${dinCaiet[c].length ? `${gata[c]} din ${dinCaiet[c].length}` : '–'}`])),
       folos: 'de ce învăț asta',
+      poveste: terminat ? 'raportul final' : 'cartea cazului',
     }, FAZE));
 }
 

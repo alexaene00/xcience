@@ -2,19 +2,19 @@
 import { api } from '../api.js';
 import { h, actiune, mesaj, icon, avatar, campParola, baraProgres, CLASE, PROFILURI } from '../ui.js';
 import { stare, porneste } from '../app.js';
-import { situatiaMea, insigna, insignaRang, medalieEl, figuraAgent } from '../joc.js';
+import { situatiaMea, subiectelePentru, insigna, insignaRang, medalieEl, figuraAgent } from '../joc.js';
 import { PRAGURI } from '../statistici.js';
 import { RANGURI } from '../sezoane.js';
 
 export async function ecranCont() {
   const eu = stare.eu;
   const elev = eu.rol !== 'profesor';
-  const a = elev ? await situatiaMea(eu) : null;
+  const [a, subiecte] = elev ? await Promise.all([situatiaMea(eu), subiectelePentru(eu)]) : [null, []];
   const despre = [eu.rol === 'profesor' ? 'profesor' : null,
     eu.clasa && `clasa ${CLASE[eu.clasa]}`, PROFILURI[eu.profil]].filter(Boolean).join(' · ');
   return h('div', null,
     h('div', { class: elev ? 'pagina-cont dosar' : 'pagina-cont' },
-    elev ? dosar(a, eu, despre) : h('div', { class: 'card profil' },
+    elev ? dosar(a, eu, despre, subiecte) : h('div', { class: 'card profil' },
       avatar(eu.nume, 'mare'),
       h('h1', null, eu.nume),
       h('p', { class: 'discret' }, eu.email),
@@ -41,9 +41,10 @@ export async function ecranCont() {
 
 const cifra = (numar, text) => h('div', { class: 'cifra' }, h('strong', null, numar), h('span', null, text));
 
-// Dosarul agentului: gradul, cifrele, medaliile și drumul spre cel mai înalt grad.
-function dosar(a, eu, despre) {
+// Dosarul agentului: gradul, cifrele, distincțiile, medaliile misiunilor și drumul spre cel mai înalt grad.
+function dosar(a, eu, despre, subiecte) {
   const n = a.nivel;
+  const titluri = new Map(subiecte.map((s) => [s.id, s.titlu]));
   return h('div', null,
     h('section', { class: 'card agent dosar-cap' },
       figuraAgent(a, stare.personaj),
@@ -65,21 +66,29 @@ function dosar(a, eu, despre) {
         cifra(a.zile, a.zile === 1 ? 'zi la rând acum' : 'zile la rând acum'),
         cifra(a.maxSir, 'cel mai lung șir de zile'))),
     h('div', { class: 'card' },
-      h('h2', null, 'Medalii'),
+      h('h2', null, 'Distincții'),
       h('div', { class: 'medalii mari' }, a.medalii.map((m) => medalieEl(m, { mare: true })))),
     h('div', { class: 'card' },
-      h('h2', null, 'Drumul spre Director'),
+      h('h2', null, `Drumul spre ${RANGURI.at(-1)}`),
       h('p', { class: 'discret' }, 'Gradul se primește la sfârșitul fiecărui an, după ce pui puzzle-ul în ordine.'),
       h('ol', { class: 'grade' }, RANGURI.map((nume, i) => h('li', { class: i < a.rang ? 'parcurs' : i === a.rang ? 'curent' : '' },
         insignaRang(i, 'mica'),
         h('strong', null, nume),
         h('small', null, i === 0 ? 'începutul' : `după anul ${i}`))))),
-    ...a.ani.map((an) => h('div', { class: 'card' },
-      h('h2', null, `Anul ${an.clasa - 8} · clasa ${CLASE[an.clasa]}`,
-        h('small', { class: 'nume-ales' }, an.total ? `${an.piese} din ${an.total} capitole încheiate` : 'capitolele apar când sunt scrise lecțiile')),
-      an.total > 0 && h('div', { class: 'medalii mari' }, an.capitole.map((c) => medalieEl({
-        castigata: c.gata, ico: 'stea', nume: c.titlu, cum: c.gata ? 'Capitol încheiat: medalie și piesă de puzzle.' : 'Îndeplinește toate misiunile capitolului.',
-      }, { mare: true }))))),
+    // Câte o medalie pentru fiecare misiune a anului; capitolele încheiate dau piesele de puzzle.
+    ...a.ani.map((an) => {
+      const lectii = an.capitole.flatMap((c) => c.ids).filter((id) => titluri.has(id));
+      const medalii = lectii.filter((id) => a.misiuniGata.has(id)).length;
+      return h('div', { class: 'card' },
+        h('h2', null, `Anul ${an.clasa - 8} · clasa ${CLASE[an.clasa]}`,
+          h('small', { class: 'nume-ales' }, an.total
+            ? `${medalii} din ${lectii.length} medalii · ${an.piese} din ${an.total} capitole încheiate`
+            : 'capitolele apar când sunt scrise lecțiile')),
+        lectii.length > 0 && h('div', { class: 'medalii mari' }, lectii.map((id) => medalieEl({
+          castigata: a.misiuniGata.has(id), ico: 'medalie', nume: titluri.get(id),
+          cum: a.misiuniGata.has(id) ? 'Misiune îndeplinită.' : 'Îndeplinește misiunea ca să primești medalia.',
+        }, { mare: true }))));
+    }),
     h('div', { class: 'card' },
       h('h2', null, 'Nivelurile'),
       h('p', { class: 'discret' }, 'Nivelul crește cu XP-ul: puncte pentru fiecare pas făcut, exercițiu rezolvat singur și temă corectă.'),
