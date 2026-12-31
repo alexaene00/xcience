@@ -45,7 +45,6 @@ Cheia publishable e făcută să fie publică. **Cheia secret (service_role) nu 
 - Baza elevului e harta anului (`#/`, sau `#/harta/<clasa>` pentru alt an; `pagina/js/views/harta.js`): sus agentul și butonul „Începe misiunea” / „Continuă misiunea”, apoi drumul misiunilor: un nod pe lecție (medalie când misiunea e îndeplinită), la sfârșitul fiecărui capitol o stație (piesa de puzzle), la capăt seiful anului (puzzle-ul); chipurile anilor arată gradul pe care îl dă fiecare. Programa pe liste (`views/programa.js`) e numai pentru profesor. Agentul stă pe misiunea curentă, capitolele încă neîncepute sunt în ceață, iar o carte pe nod arată că lecția are pagini de citit. Fundalul e scena anului din `pagina/img/puzzle/`.
 - Marca Heptagon Unit (semnul vector, pictogramele și poza de profil) stă în `pagina/img/marca/`.
 - Tema e întunecată implicit; comutatorul din meniu (și de pe ecranul de intrare) trece la tema luminoasă. Alegerea rămâne în browser (`localStorage`, cheia `hu:tema`), iar `pagina/js/tema-init.js` o aplică înainte să se deseneze pagina. Culorile ambelor teme sunt la începutul lui `pagina/css/app.css`.
-- Peste lecții și răspunsuri apare un filigran cu numele și emailul elevului (`pagina/js/filigran.js`). Descurajează distribuirea, dar cine se pricepe la browser îl poate scoate.
 - Lecțiile reale se scriu din aplicație. Nu le pune în fișiere din depozit: e public.
 
 ## Publicare
