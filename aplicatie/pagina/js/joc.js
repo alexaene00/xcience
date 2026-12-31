@@ -69,19 +69,19 @@ export function agent({ pasi, progres, teme, intrebari = [], subiecte = [], puzz
   };
   a.medalii = MEDALII.map((m) => ({ ...m, castigata: m.ok(a) }));
 
-  // Anii jocului: capitolele fiecărei clase și câte medalii are elevul din misiunile lor; când le are pe toate, se deschide
-  // seiful anului, cu puzzle-ul, iar anul următor se deschide după ce îl pune în ordine. Anii dinaintea clasei elevului se socotesc făcuți la școală.
-  const deRezolvat = new Set(puzzle.map((p) => p.clasa));
+  // Anii jocului: capitolele fiecărei clase și câte medalii are elevul din misiunile lor. Când le are pe toate, anul e încheiat:
+  // primește gradul, se deschide seiful anului (dezvăluirea din mister) și anul următor. Anii dinaintea clasei elevului se socotesc
+  // făcuți la școală, iar profesorul poate nota un an ca încheiat în tabelul `puzzle` (de exemplu pentru un elev care vine din altă școală).
+  const notate = new Set(puzzle.map((p) => p.clasa));
   const dupaClasa = capitole(subiecte);
   a.ani = ANI.map((an) => {
     const cap = (dupaClasa.get(an) ?? []).map((c) => ({ ...c, gata: c.ids.every((id) => misiuniGata.has(id)) }));
     const piese = cap.filter((c) => c.gata).length;
     const ids = cap.flatMap((c) => c.ids);
-    const rezolvat = deRezolvat.has(an);
+    const terminat = (cap.length > 0 && piese === cap.length) || notate.has(an);
     const scoala = an < clasa;
     return { clasa: an, capitole: cap, piese, total: cap.length, lectii: ids.length, medalii: ids.filter((id) => misiuniGata.has(id)).length,
-      rezolvat, scoala, incheiat: rezolvat || scoala,
-      deAsamblat: cap.length > 0 && piese === cap.length && !rezolvat && an >= clasa };
+      terminat, scoala, incheiat: terminat || scoala };
   });
   a.ani.forEach((an, i) => { an.deschis = an.clasa <= clasa || a.ani[i - 1].incheiat; });
   a.rang = a.ani.filter((an) => an.incheiat).length;
@@ -100,9 +100,9 @@ export async function subiectelePentru(eu) {
   return cacheSubiecte.randuri.filter((s) => s.profiluri.includes(eu.profil || 'm1'));
 }
 
-// Anii la care elevul a pus puzzle-ul în ordine. Dacă baza nu are încă tabelul, jocul merge fără (nimeni nu a încheiat vreun an).
+// Anii pe care profesorul i-a notat ca încheiați. Dacă baza nu are încă tabelul, jocul merge fără.
 export async function puzzleleMele(elevId) {
-  try { return await api.puzzle(elevId); } catch (e) { console.warn('Puzzle-urile nu au putut fi citite:', e.message); return []; }
+  try { return await api.puzzle(elevId); } catch (e) { console.warn('Anii notați nu au putut fi citiți:', e.message); return []; }
 }
 
 // Situația elevului autentificat, citită acum din baza de date.
@@ -244,12 +244,12 @@ export function noutati(elevId, a) {
   if (!vechi) return [];
   // Capitolele nu erau urmărite în versiunile vechi: la prima citire doar le notăm, fără sărbători pentru tot ce era deja făcut.
   const capitoleNoi = vechi.capitole ? acum.capitole.filter((c) => !vechi.capitole.includes(c)) : [];
-  // Un capitol încheiat nu mai are sărbătoarea lui: se sărbătorește doar când ultimul capitol deschide seiful anului.
-  const seifuri = [...new Set(capitoleNoi.map((cheie) => a.ani.find((x) => x.capitole.some((c) => c.cheie === cheie)))
-    .filter((an) => an?.deAsamblat).map((an) => an.clasa))];
+  // Un capitol încheiat nu are sărbătoarea lui: se sărbătorește anul, când ultimul capitol îl încheie.
+  const aniNoi = [...new Set(capitoleNoi.map((cheie) => a.ani.find((x) => x.capitole.some((c) => c.cheie === cheie)))
+    .filter((an) => an?.terminat).map((an) => an.clasa))];
   return [
     ...acum.gata.filter((id) => !vechi.gata.includes(id)).map((id) => ({ tip: 'misiune', id })),
-    ...seifuri.map((clasa) => ({ tip: 'seif', clasa })),
+    ...aniNoi.map((clasa) => ({ tip: 'an', clasa })),
     ...a.medalii.filter((m) => m.castigata && !vechi.medalii.includes(m.id)).map((medalie) => ({ tip: 'medalie', medalie })),
     ...(acum.nivel > vechi.nivel ? [{ tip: 'nivel' }] : []),
   ];
@@ -309,28 +309,21 @@ export async function sarbatoreste(evenimente, a, infoMisiune) {
         text: stelute ? 'Stelele arată cât din exercițiile și temele misiunii ai rezolvat singur: 3 stele pentru cel puțin 80%, 2 pentru cel puțin 50%, altfel 1.' : 'Temele predate sunt în corectare; stelele apar după ce profesorul le corectează.',
         vizual: h('div', { class: 'medalie-lectie' }, medalieEl({ castigata: true, ico: 'medalie', nume: titlu, cum: 'Misiune îndeplinită' }), stelute ? stele(stelute) : null),
       });
-    } else if (ev.tip === 'seif') {
-      const an = a.ani.find((x) => x.clasa === ev.clasa);
-      await fereastraSarbatoare({
-        eticheta: `Anul ${an.clasa - 8} · toate misiunile îndeplinite`,
-        titlu: 'Seiful anului s-a deschis',
-        text: `Ai medalia la toate misiunile anului ${an.clasa - 8}. Pune puzzle-ul în ordine ca să primești gradul ${RANGURI[an.clasa - 8]}${an.clasa < ANI.at(-1) ? ' și să intri în anul următor' : ''}.`,
-        vizual: h('div', { class: 'vizual-capitol' }, insignaRang(an.clasa - 8, 'mare')),
-        buton: 'Asamblează puzzle-ul',
-        spre: `#/puzzle/${an.clasa}`,
-      });
     } else if (ev.tip === 'an') {
       const an = a.ani.find((x) => x.clasa === ev.clasa);
+      const grad = RANGURI[an.clasa - 8];
       const ultimul = an.clasa === ANI.at(-1);
+      // Dezvăluirea o scrie profesorul și o vede elevul doar după ce e publicată.
+      const final = await api.finalAn(an.clasa);
       await fereastraSarbatoare({
-        eticheta: `Anul ${an.clasa - 8} încheiat`,
-        titlu: `Grad nou: ${a.grad}`,
-        text: ultimul
-          ? `Ai încheiat toți cei patru ani. Misiunile Unității sunt îndeplinite, ${a.grad}.`
-          : `Puzzle-ul e în ordine. Ai intrat în Anul ${an.clasa - 7}: misiunile lui te așteaptă pe hartă.`,
-        vizual: insignaRang(a.rang, 'mare'),
-        buton: 'Spre hartă',
-        spre: '#/',
+        eticheta: `Anul ${an.clasa - 8} încheiat · seiful anului s-a deschis`,
+        titlu: `Grad nou: ${grad}`,
+        text: `${ultimul
+          ? `Ai încheiat toți cei patru ani. Misiunile Unității sunt îndeplinite, ${grad}.`
+          : `Ai medalia la toate misiunile anului ${an.clasa - 8}. Anul ${an.clasa - 7} s-a deschis pe hartă.`}${final ? ' În seif ai găsit o parte din mister.' : ''}`,
+        vizual: h('div', { class: 'vizual-capitol' }, insignaRang(an.clasa - 8, 'mare')),
+        buton: final ? 'Citește dezvăluirea' : 'Spre hartă',
+        spre: final ? `#/final/${an.clasa}` : '#/',
       });
     } else if (ev.tip === 'medalie') {
       await fereastraSarbatoare({

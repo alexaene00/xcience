@@ -958,7 +958,7 @@ button.optiune.culoare { padding: 4px; border-radius: 99px; }
 .lacat-mic { position: absolute; right: -5px; top: -5px; display: grid; place-items: center; width: 19px; height: 19px; border-radius: 50%; background: var(--card); border: 1px solid var(--linie); color: var(--discret); }
 .lacat-mic .icon { width: 11px; height: 11px; }
 
-/* ------------------------------------------------ anii: grade, fotografia anului, puzzle */
+/* ------------------------------------------------ anii: grade, seiful anului */
 
 /* Insigna gradului de la sfârșit de an. */
 .insigna-rang { display: block; width: 64px; height: 64px; flex: none; overflow: visible; fill: none; }
@@ -970,16 +970,7 @@ button.optiune.culoare { padding: 4px; border-radius: 99px; }
 .insigna-rang.mica { width: 36px; height: 36px; }
 .insigna-rang.mica .v { stroke-width: 7; }
 
-/* fotografia unui an, în bucăți: ce ai câștigat se vede, restul e acoperit */
-.mozaic { display: grid; grid-template-columns: repeat(var(--coloane), minmax(0, 1fr)); gap: 3px; width: 100%; }
-.mozaic.mic { width: 240px; }
-.mozaic.intreg { gap: 0; }
-.mozaic .loc { position: relative; display: block; aspect-ratio: var(--proportie); overflow: hidden; border-radius: 3px; background: var(--card-2); }
-.mozaic.intreg .loc { border-radius: 0; }
-.mozaic .loc.acoperita { display: grid; place-items: center; color: var(--discret);
   background: repeating-linear-gradient(135deg, var(--card-2) 0 7px, color-mix(in srgb, var(--card-2) 72%, var(--linie)) 7px 14px); }
-.mozaic .loc.acoperita .icon { width: 1.1rem; height: 1.1rem; opacity: .7; }
-.celula { position: absolute; inset: 0; display: block; background-repeat: no-repeat; }
 
 /* antetul unui an, pe Baza */
 .sezon { display: grid; grid-template-columns: 240px minmax(0, 1fr) auto; align-items: center; gap: 22px; margin-bottom: 14px; padding: 16px 20px; }
@@ -1002,37 +993,23 @@ a.cta-puzzle { display: inline-flex; align-items: center; gap: 8px; margin-top: 
 .misiune.sezon a { cursor: default; }
 .misiune.sezon a:hover { background: none; }
 
-/* puzzle-ul anului */
-.puzzle-pagina { max-width: 1100px; margin: 0 auto; }
-.puzzle-cap { margin-bottom: 14px; }
-.puzzle-cap h1 { margin: 10px 0 4px; }
-.puzzle-cap p { max-width: 72ch; margin: 0; }
-.puzzle-zona { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 18px; align-items: start; }
-.puzzle-tabla-card { padding: 14px; }
-.puzzle-tabla { display: grid; grid-template-columns: repeat(var(--coloane), minmax(0, 1fr)); gap: 4px; user-select: none; }
-button.piesa, .piesa.fixa { position: relative; display: block; aspect-ratio: var(--proportie); padding: 0; overflow: hidden; border: 0; border-radius: 4px; background: var(--card-2); }
-button.piesa { outline: 3px solid transparent; outline-offset: -3px; cursor: grab; transition: transform .12s, outline-color .12s; }
-button.piesa:hover { transform: scale(.985); filter: none; box-shadow: none; }
-button.piesa.aleasa { outline-color: var(--portocaliu); transform: scale(.94); }
-.puzzle-tabla.rezolvat { gap: 0; }
-.puzzle-tabla.rezolvat .piesa { border-radius: 0; }
-.puzzle-tabla.rezolvat button.piesa:disabled { opacity: 1; cursor: default; }
-.puzzle-panou { display: grid; gap: 12px; padding: 18px 20px; }
-.puzzle-panou h2, .puzzle-panou p { margin: 0; }
-.puzzle-numar { color: var(--auriu-text); font-family: var(--afisaj); font-size: 1.1rem; }
-.model { margin: 0; }
-.model img { display: block; width: 100%; border: 1px solid var(--linie); border-radius: 8px; }
-.model figcaption { margin-top: 4px; color: var(--discret); font-size: .78rem; }
-.capitole-puzzle { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
-.capitole-puzzle li { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 0 8px; color: var(--discret); }
-.capitole-puzzle li small { grid-column: 2; margin: 0; }
-.capitole-puzzle li.gata { color: var(--text); }
-.capitole-puzzle .bifa { color: var(--discret); }
-.capitole-puzzle li.gata .bifa { color: var(--auriu-text); }
+/* seiful anului */
+.final-pagina { max-width: 860px; margin: 0 auto; display: grid; gap: 16px; }
+.final-cap { margin-bottom: 14px; }
+.final-cap h1 { margin: 10px 0 4px; }
+.final-cap p { max-width: 72ch; margin: 0; }
+.final-panou { display: grid; gap: 12px; padding: 18px 20px; }
+.final-panou h2, .final-panou p { margin: 0; }
+.capitole-final { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.capitole-final li { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 0 8px; color: var(--discret); }
+.capitole-final li small { grid-column: 2; margin: 0; }
+.capitole-final li.gata { color: var(--text); }
+.capitole-final .bifa { color: var(--discret); }
+.capitole-final li.gata .bifa { color: var(--auriu-text); }
 .rang-castigat { display: flex; align-items: center; gap: 14px; }
 .rang-castigat strong { display: block; font-family: var(--afisaj); font-size: 1.3rem; }
 
-/* sărbătoarea de la sfârșit de capitol: medalia și piesa primită */
+/* sărbătoarea de la sfârșit de an: gradul primit */
 .vizual-capitol { display: flex; align-items: center; justify-content: center; gap: 26px; }
 
 /* ------------------------------------------------ povestea misiunii */
@@ -1269,9 +1246,7 @@ a:hover > .h-nod .h-corp, a:focus-visible > .h-nod .h-corp { transform: scale(1.
   .creator { grid-template-columns: minmax(0, 1fr); }
   .previz { position: static; }
   .sezon { grid-template-columns: minmax(0, 1fr); }
-  .mozaic.mic { width: 100%; max-width: 360px; }
   .sezon .insigna-rang.mare { display: none; }
-  .puzzle-zona { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 700px) {
   .hud-figura, .portret.in-hud { width: 34px; height: 34px; }

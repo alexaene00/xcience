@@ -70,12 +70,12 @@ function dosar(a, eu, despre, subiecte) {
       h('div', { class: 'medalii mari' }, a.medalii.map((m) => medalieEl(m, { mare: true })))),
     h('div', { class: 'card' },
       h('h2', null, `Drumul spre ${RANGURI.at(-1)}`),
-      h('p', { class: 'discret' }, 'Gradul se primește la sfârșitul fiecărui an, după ce pui puzzle-ul în ordine.'),
+      h('p', { class: 'discret' }, 'Gradul se primește la sfârșitul fiecărui an, când ai medalia la toate misiunile lui.'),
       h('ol', { class: 'grade' }, RANGURI.map((nume, i) => h('li', { class: i < a.rang ? 'parcurs' : i === a.rang ? 'curent' : '' },
         insignaRang(i, 'mica'),
         h('strong', null, nume),
         h('small', null, i === 0 ? 'începutul' : `după anul ${i}`))))),
-    // Câte o medalie pentru fiecare misiune a anului; cu toate medaliile se deschide seiful anului.
+    // Câte o medalie pentru fiecare misiune a anului; cu toate medaliile se încheie anul și se deschide seiful lui.
     ...a.ani.map((an) => {
       const lectii = an.capitole.flatMap((c) => c.ids).filter((id) => titluri.has(id));
       const medalii = lectii.filter((id) => a.misiuniGata.has(id)).length;
