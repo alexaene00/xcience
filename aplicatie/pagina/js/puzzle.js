@@ -1,4 +1,4 @@
-// Piesele de puzzle ale unui an: fiecare capitol încheiat dă o piesă din imaginea anului.
+// Piesele de puzzle ale unui an: imaginea anului, tăiată în câte un loc pentru fiecare capitol.
 import { h, icon } from './ui.js';
 import { asezare, imagineAn, LATIME, INALTIME } from './sezoane.js';
 
@@ -14,11 +14,11 @@ export function celula(clasa, k, g) {
   });
 }
 
-// Fotografia anului, descoperită bucată cu bucată: piesele câștigate se văd, restul sunt acoperite.
-// castigate: setul de piese (0..n-1) pe care elevul le are.
+// Fotografia anului: piesele din setul dat se văd, restul sunt acoperite.
+// castigate: setul de piese (0..n-1) care se arată.
 export function mozaic(clasa, n, castigate, clasaCss = '') {
   const g = asezare(n);
-  const tabla = h('div', { class: `mozaic ${clasaCss}`.trim(), role: 'img', 'aria-label': `Fotografia anului: ${castigate.size} din ${n} piese` });
+  const tabla = h('div', { class: `mozaic ${clasaCss}`.trim(), role: 'img', 'aria-label': `Fotografia anului${castigate.size < n ? ', încă acoperită' : ''}` });
   tabla.style.setProperty('--coloane', g.coloane);
   tabla.style.setProperty('--proportie', `${LATIME * g.randuri} / ${INALTIME * g.coloane}`);
   for (let k = 0; k < g.coloane * g.randuri; k += 1) {

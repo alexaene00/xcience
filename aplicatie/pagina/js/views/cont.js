@@ -75,14 +75,14 @@ function dosar(a, eu, despre, subiecte) {
         insignaRang(i, 'mica'),
         h('strong', null, nume),
         h('small', null, i === 0 ? 'începutul' : `după anul ${i}`))))),
-    // Câte o medalie pentru fiecare misiune a anului; capitolele încheiate dau piesele de puzzle.
+    // Câte o medalie pentru fiecare misiune a anului; cu toate medaliile se deschide seiful anului.
     ...a.ani.map((an) => {
       const lectii = an.capitole.flatMap((c) => c.ids).filter((id) => titluri.has(id));
       const medalii = lectii.filter((id) => a.misiuniGata.has(id)).length;
       return h('div', { class: 'card' },
         h('h2', null, `Anul ${an.clasa - 8} · clasa ${CLASE[an.clasa]}`,
           h('small', { class: 'nume-ales' }, an.total
-            ? `${medalii} din ${lectii.length} medalii · ${an.piese} din ${an.total} capitole încheiate`
+            ? `${medalii} din ${lectii.length} medalii`
             : 'capitolele apar când sunt scrise lecțiile')),
         lectii.length > 0 && h('div', { class: 'medalii mari' }, lectii.map((id) => medalieEl({
           castigata: a.misiuniGata.has(id), ico: 'medalie', nume: titluri.get(id),

@@ -1034,8 +1034,6 @@ button.piesa.aleasa { outline-color: var(--portocaliu); transform: scale(.94); }
 
 /* sărbătoarea de la sfârșit de capitol: medalia și piesa primită */
 .vizual-capitol { display: flex; align-items: center; justify-content: center; gap: 26px; }
-.piesa-castigata { width: 150px; padding: 4px; border-radius: 8px; background: var(--auriu); box-shadow: 0 10px 26px -8px rgb(226 196 127 / .5); transform: rotate(-3deg); }
-.piesa-castigata .loc { position: relative; display: block; aspect-ratio: var(--proportie); overflow: hidden; border-radius: 5px; }
 
 /* ------------------------------------------------ povestea misiunii */
 
@@ -1281,7 +1279,6 @@ a:hover > .h-nod .h-corp, a:focus-visible > .h-nod .h-corp { transform: scale(1.
   .hud-cod { display: none; }
   .previz .portret.mare { width: 180px; height: 180px; }
   .vizual-capitol { gap: 16px; }
-  .piesa-castigata { width: 120px; }
 }
 
 /* ------------------------------------------------ cartea și harta pe ecrane mici (după toate regulile de mai sus) */

@@ -1,6 +1,6 @@
 // Baza elevului: harta anului, ca într-un joc. Fiecare lecție e un nod pe drum și aduce o medalie când misiunea e îndeplinită;
-// la sfârșitul fiecărui capitol e o stație (piesa de puzzle), iar la capătul drumului e seiful anului, unde piesele se pun în
-// ordine ca să primești gradul anului și să se deschidă anul următor. Deasupra: agentul și butonul care duce la misiunea de acum.
+// la capătul drumului e seiful anului, unde puzzle-ul se pune în ordine ca să primești gradul anului și să se deschidă anul
+// următor. Deasupra: agentul și butonul care duce la misiunea de acum.
 import { api } from '../api.js';
 import { h, icon, gol, baraProgres, CLASE, PROFILURI, PICTOGRAME } from '../ui.js';
 import { stare } from '../app.js';
@@ -152,7 +152,7 @@ export async function ecranHarta(clasaText) {
     return { fel, facut, total };
   };
 
-  // Drumul: lecțiile fiecărui capitol, apoi stația capitolului, iar la capăt seiful anului.
+  // Drumul: lecțiile fiecărui capitol, în ordine, iar la capăt seiful anului.
   const noduri = [];
   let nr = 0;
   an.capitole.forEach((c, k) => {
@@ -163,14 +163,13 @@ export async function ecranHarta(clasaText) {
       const f = felul(s);
       noduri.push({ tip: 'lectie', s, nr, cap: k, ...f, stele: f.fel === 'gata' ? steleMisiune(situatii.get(s.id)) : null, poveste: cuPoveste.has(s.id), href: `#/subiect/${s.id}` });
     });
-    noduri.push({ tip: 'capitol', c, cap: k, nr: k + 1, gata: c.gata, href: `#/puzzle/${clasa}` });
   });
   noduri.push({
     tip: 'seif', cap: an.capitole.length, rezolvat: an.rezolvat || (an.scoala && an.piese === an.total),
     deAsamblat: an.deAsamblat, href: an.deschis ? `#/puzzle/${clasa}` : null,
   });
 
-  // Unde e agentul: prima misiune începută sau nouă; altfel seiful, dacă are toate piesele.
+  // Unde e agentul: prima misiune începută sau nouă; altfel seiful, dacă toate misiunile anului sunt îndeplinite.
   let curent = noduri.findIndex((n) => n.tip === 'lectie' && (n.fel === 'curs' || n.fel === 'noua'));
   if (curent < 0 && an.deAsamblat) curent = noduri.length - 1;
   const capitolCurent = curent >= 0 ? noduri[curent].cap : 0;
@@ -192,10 +191,10 @@ export async function ecranHarta(clasaText) {
       title: x.incheiat ? `Anul ${x.clasa - 8} încheiat: grad ${RANGURI[x.clasa - 8]}` : `La sfârșitul anului ${x.clasa - 8} devii ${RANGURI[x.clasa - 8]}`,
     }, x.incheiat ? icon('bifat') : !x.deschis && icon('lacat'), `Anul ${x.clasa - 8}`, h('small', null, RANGURI[x.clasa - 8])))),
     h('div', { class: 'harta-progres' },
-      baraProgres(an.piese, an.total || 1),
+      baraProgres(an.medalii, an.lectii || 1),
       h('small', null, an.rezolvat
         ? `Anul încheiat · ai gradul ${RANGURI[clasa - 8]}`
-        : `${an.piese} din ${an.total} capitole încheiate · fiecare dă o piesă din fotografia anului, iar la sfârșit devii ${RANGURI[clasa - 8]}`)));
+        : `${an.medalii} din ${an.lectii} medalii · când le ai pe toate, pui puzzle-ul în ordine și devii ${RANGURI[clasa - 8]}`)));
 
   if (!an.capitole.length) {
     return h('div', { class: 'harta-pagina' }, agentul, antet, h('div', { class: 'card' }, gol('cauta', 'Anul acesta nu are încă misiuni', 'Profesorul le adaugă pe rând.')));
@@ -214,8 +213,8 @@ export async function ecranHarta(clasaText) {
       h('a', { class: 'cta-puzzle', href: `#/puzzle/${clasa}` }, 'Vezi fotografia', icon('inainte')));
   } else if (n?.tip === 'seif') {
     ce = h('div', { class: 'card harta-acum' },
-      h('div', null, h('small', null, 'Capătul drumului'), h('strong', null, 'Ai toate piesele!'),
-        h('span', { class: 'discret' }, 'Pune-le în ordine ca să primești gradul și să intri în anul următor.')),
+      h('div', null, h('small', null, 'Capătul drumului'), h('strong', null, 'Ai medalia la toate misiunile!'),
+        h('span', { class: 'discret' }, 'Pune puzzle-ul în ordine ca să primești gradul și să intri în anul următor.')),
       h('a', { class: 'cta-puzzle', href: `#/puzzle/${clasa}` }, 'Asamblează puzzle-ul', icon('inainte')));
   } else if (n) {
     ce = h('div', { class: 'card harta-acum' },
@@ -262,10 +261,9 @@ export async function ecranHarta(clasaText) {
       parcurs && nod('path', { class: 'h-drum-parcurs', d: parcurs }));
 
     for (const nd of noduri) {
-      const r = nd.tip === 'lectie' ? 24 : nd.tip === 'capitol' ? 30 : 38;
+      const r = nd.tip === 'lectie' ? 24 : 38;
       const stare_ = nd.tip === 'lectie' ? nd.fel
-        : nd.tip === 'capitol' ? (nd.gata ? 'gata' : 'inchisa')
-          : nd.rezolvat ? 'gata' : nd.deAsamblat ? 'noua' : 'inchisa';
+        : nd.rezolvat ? 'gata' : nd.deAsamblat ? 'noua' : 'inchisa';
       const g = nod('g', { class: `h-nod ${nd.tip} ${stare_}${nd.curent ? ' curent' : ''}${nd.ceata ? ' ceata' : ''}` });
       if (nd.curent || (nd.tip === 'seif' && nd.deAsamblat)) g.append(nod('circle', { class: 'h-halou', cx: nd.x, cy: nd.y, r: r + 16, fill: 'url(#h-halou)' }));
       g.append(nod('polygon', { class: 'h-corp', points: hepta(nd.x, nd.y, r) }));
@@ -276,8 +274,6 @@ export async function ecranHarta(clasaText) {
         else if (nd.fel === 'inchisa' || nd.fel === 'sezon') g.append(pictograma('lacat', nd.x, nd.y, 18));
         else if (nd.fel === 'pregatire') g.append(pictograma('ceas', nd.x, nd.y, 20));
         else g.append(nod('text', { class: 'h-nr', x: nd.x, y: nd.y + 1, 'text-anchor': 'middle', 'dominant-baseline': 'central' }, String(nd.nr)));
-      } else if (nd.tip === 'capitol') {
-        g.append(pictograma('stea', nd.x, nd.y, 26));
       } else {
         g.append(pictograma(nd.rezolvat ? 'stea' : nd.deAsamblat ? 'bifat' : 'lacat', nd.x, nd.y, 30));
       }
@@ -298,16 +294,14 @@ export async function ecranHarta(clasaText) {
         text.append(...randuri.map((t, i) => linie(t, 'h-titlu', i ? 14 : 0)));
         const sub = nd.fel === 'curs' ? `${nd.facut}/${nd.total} pași` : nd.fel === 'gata' && nd.stele ? `Medalie ${'★'.repeat(nd.stele)}` : STARI[nd.fel];
         text.append(linie(sub, `h-sub ${nd.fel}`, 15));
-      } else if (nd.tip === 'capitol') {
-        text.append(linie(nd.gata ? 'Piesă primită' : `Piesa ${nd.nr} din ${an.total}`, `h-sub ${nd.gata ? 'gata' : ''}`, 0));
       } else {
-        text.append(linie('Seiful anului', 'h-titlu', 0), linie(nd.rezolvat ? 'Deschis' : nd.deAsamblat ? 'Pune piesele în ordine' : `${an.piese} din ${an.total} piese`, `h-sub ${nd.rezolvat ? 'gata' : ''}`, 15));
+        text.append(linie('Seiful anului', 'h-titlu', 0), linie(nd.rezolvat ? 'Deschis' : nd.deAsamblat ? 'Pune puzzle-ul în ordine' : `${an.medalii} din ${an.lectii} medalii`, `h-sub ${nd.rezolvat ? 'gata' : ''}`, 15));
       }
       text.setAttribute('y', y0);
       g.append(text);
 
       const eticheta = nd.tip === 'lectie' ? `${nd.s.titlu}. ${STARI[nd.fel] ?? 'În desfășurare'}`
-        : nd.tip === 'capitol' ? `Stația capitolului ${nd.c.titlu}` : 'Seiful anului';
+        : 'Seiful anului';
       svg.append(nd.href && !(nd.tip === 'lectie' && nd.fel === 'sezon')
         ? nod('a', { href: nd.href, 'aria-label': eticheta }, nod('title', {}, eticheta), g)
         : nod('g', { 'aria-label': eticheta }, nod('title', {}, eticheta), g));
