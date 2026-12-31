@@ -69,7 +69,7 @@
 :root[data-tema="luminos"] .folos { --caiet: #b8327f; }
 :root[data-tema="luminos"] .clasa { --caiet: #0e8fb0; }
 :root[data-tema="luminos"] .tema { --caiet: #c77700; }
-:root[data-tema="luminos"] .poveste { --caiet: #a8801f; }
+:root[data-tema="luminos"] .poveste, :root[data-tema="luminos"] .poveste2 { --caiet: #a8801f; }
 
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
@@ -533,7 +533,7 @@ summary { cursor: pointer; font-weight: 650; }
 
 /* Fiecare caiet are culoarea lui, ca la școală. */
 .folos { --caiet: #f08cc4; }
-.poveste { --caiet: var(--auriu); }
+.poveste, .poveste2 { --caiet: var(--auriu); }
 .teorie { --caiet: var(--accent); }
 .clasa { --caiet: #4fc3e0; }
 .tema { --caiet: #ff8a4c; }
@@ -1051,6 +1051,7 @@ button.piesa.aleasa { outline-color: var(--portocaliu); transform: scale(.94); }
 .poveste-dosar .bogat, .poveste-final .bogat, .poveste-final-prof .bogat { max-width: 78ch; }
 .poveste-final { border-color: var(--auriu); }
 .poveste-dosar.nepublicat { border-style: dashed; }
+.poveste-incuiata { border-style: dashed; border-color: var(--auriu); }
 .poveste-final-prof { margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--linie); }
 .sarbatoare-poveste { max-width: 36ch; max-height: 30vh; margin: 0 auto 10px; overflow-y: auto; font-size: .92rem; text-align: left; }
 .sarbatoare-poveste p { margin: 0; }
