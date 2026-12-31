@@ -14,7 +14,6 @@ import { ecranPersonaj, amSaritAlegerea } from './views/personaj.js';
 import { ecranPuzzle } from './views/puzzle.js';
 import { ecranHarta } from './views/harta.js';
 import { personajulMeu } from './personaj.js';
-import { puneFiligran } from './filigran.js';
 import { agent, hud, noutati, sarbatoreste, xpPlutitor, subiectelePentru, puzzleleMele } from './joc.js';
 import { butonTema } from './tema.js';
 import { personalizeaza } from './poveste.js';
@@ -36,7 +35,6 @@ export async function porneste() {
   stare.personaj = null;
   antet.hidden = true;
   document.body.classList.remove('in-aplicatie');
-  puneFiligran(null);
   if (!configurat) return afiseaza(ecranNeconfigurat());
   try {
     const sesiune = await api.sesiune();
@@ -79,8 +77,6 @@ export async function navigheaza() {
     if (activ) a.setAttribute('aria-current', 'page');
     else a.removeAttribute('aria-current');
   }
-  // Lecțiile și răspunsurile poartă numele elevului care le vede.
-  puneFiligran(!esteProfesor() && ['subiect', 'intrebari', 'caiet'].includes(ruta) ? stare.eu : null);
   try {
     let nod;
     if (ruta === 'subiect' && id) nod = await ecranSubiect(id, caiet);

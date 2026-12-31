@@ -723,19 +723,6 @@ a.chemare .mergi { margin-left: auto; }
 .mesaj.eroare { background: var(--rau); color: var(--card); border-radius: 16px; }
 @keyframes apare { from { opacity: 0; transform: translateY(8px); } }
 
-/* ------------------------------------------------ filigran */
-
-body.cu-filigran::after {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: 50;
-  background-image: var(--filigran);
-  pointer-events: none;
-  print-color-adjust: exact;
-  -webkit-print-color-adjust: exact;
-}
-
 /* ------------------------------------------------ jocul: grade, misiuni, medalii */
 
 /* Insigna gradului: heptagonul mărcii, cu atâtea laturi aprinse câte niveluri are. */
