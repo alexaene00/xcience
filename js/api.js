@@ -95,9 +95,13 @@ export const api = {
   publicaMisiunea: (subiectId, publicat) => q(sb.from('misiuni').update({ publicat }).eq('subiect_id', subiectId)),
   stergeMisiunea: (subiectId) => q(sb.from('misiuni').delete().eq('subiect_id', subiectId)),
 
-  // Anii (clasele) la care elevul a pus puzzle-ul în ordine; baza întoarce doar ale celui autentificat.
+  // Anii (clasele) pe care profesorul i-a notat ca încheiați pentru elev (tabelul `puzzle`, rămas din prima variantă a jocului).
   puzzle: (elevId) => q(sb.from('puzzle').select('*').eq('elev_id', elevId)),
-  salveazaPuzzle: (clasa) => q(sb.from('puzzle').insert({ clasa })),
+
+  // Seiful anului: ce se dezvăluie din mister când elevul încheie anul. Ciornă până o aprobă profesorul; elevul o primește doar publicată.
+  async finalAn(clasa) {
+    try { return await q(sb.from('finaluri_an').select('*').eq('clasa', clasa).maybeSingle()); } catch (e) { console.warn('Dezvăluirea nu a putut fi citită:', e.message); return null; }
+  },
 
   // Ce subiecte sunt deschise fiecărui elev.
   acces: (elevId) => q(sb.from('acces').select('subiect_id').eq('elev_id', elevId)),

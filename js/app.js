@@ -11,7 +11,7 @@ import { ecranCont } from './views/cont.js';
 import { ecranManuale } from './views/manuale.js';
 import { ecranCaiet } from './views/caiet.js';
 import { ecranPersonaj, amSaritAlegerea } from './views/personaj.js';
-import { ecranPuzzle } from './views/puzzle.js';
+import { ecranFinal } from './views/final.js';
 import { ecranHarta } from './views/harta.js';
 import { personajulMeu } from './personaj.js';
 import { agent, hud, noutati, sarbatoreste, xpPlutitor, subiectelePentru, puzzleleMele } from './joc.js';
@@ -87,7 +87,7 @@ export async function navigheaza() {
     else if (ruta === 'manuale' && esteProfesor()) nod = ecranManuale();
     else if (ruta === 'cont') nod = await ecranCont();
     else if (ruta === 'personaj') nod = await ecranPersonaj();
-    else if (ruta === 'puzzle' && !esteProfesor()) nod = await ecranPuzzle(id);
+    else if (ruta === 'final' && !esteProfesor()) nod = await ecranFinal(id);
     // Baza: la profesor programa, la elev harta anului (#/harta/<clasa> e aceeași pagină, pe alt an).
     else nod = esteProfesor() ? await ecranPrograma() : await ecranHarta(ruta === 'harta' ? id : '');
     // Dacă între timp utilizatorul a mers în altă parte, nu mai desenăm.
