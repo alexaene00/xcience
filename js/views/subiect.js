@@ -146,13 +146,13 @@ const folosElev = (aplicatie, intrebare) => h('div', { class: 'card curiozitati'
       h('button', { class: 'secundar', onclick: () => intrebare.despre('') }, icon('chat'), 'Am o întrebare'))));
 
 // Povestea misiunii, în două părți, în primul și în ultimul tab, cu lecția între ele: partea întâi se citește înainte
-// de lecție (ca într-un serial, sus „Până acum”, apoi paginile din carte), iar partea a doua se deschide după lecție,
+// de lecție (ca într-un serial, sus „Până acum”, apoi textul, dintr-o bucată, cu scroll), iar partea a doua se deschide după lecție,
 // exerciții și teme. Un episod se poate întinde pe mai multe lecții: începutul stă la prima, încheierea la ultima; o parte
 // poate lipsi. laLectie: ce se face pe ultima pagină din carte (și pe cardul încuiat al părții a doua).
 function parteaIntai(misiune, terminat, laLectie = null) {
   if (!misiune) return null;
   const recapitulare = !terminat && misiune.recapitulare;
-  const pagini = misiune.briefing ? carte(misiune, stare.eu, laLectie) : null;
+  const pagini = misiune.briefing ? carte({ titlu: misiune.titlu, eticheta: 'Partea întâi', text: personalizeaza(misiune.briefing, stare.eu), laLectie }) : null;
   if (!pagini && !recapitulare) return null;
   return h('div', { class: 'povestea' },
     recapitulare && h('div', { class: 'card serial-recap' }, h('small', null, 'Până acum, în serial'), corpPoveste(personalizeaza(misiune.recapitulare, stare.eu))),
@@ -168,7 +168,7 @@ function parteaADoua(misiune, terminat, urmatoarea = null, laLectie = null) {
         laLectie && h('button', { onclick: laLectie }, 'Continuă lecția', icon('inainte')))));
   }
   return h('div', { class: 'povestea' },
-    h('div', { class: 'card poveste-final' }, h('small', null, 'Partea a doua'), corpPoveste(personalizeaza(misiune.epilog, stare.eu))),
+    carte({ titlu: misiune.titlu, eticheta: 'Partea a doua', text: personalizeaza(misiune.epilog, stare.eu) }),
     urmatoarea && h(urmatoarea.deschisa ? 'a' : 'div', {
       class: `card poveste-urmeaza${urmatoarea.deschisa ? '' : ' asteapta'}`, href: urmatoarea.deschisa ? `#/subiect/${urmatoarea.s.id}` : null,
     },
