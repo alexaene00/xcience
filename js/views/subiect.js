@@ -232,14 +232,15 @@ function lectieElev(s, pasi, aplicatie, misiune, progres, teme, solutii, intreba
     }, FAZE));
 }
 
-// Teoria și exercițiile de la clasă: se văd pașii terminați și următorul.
+// Teoria (toți pașii) și exercițiile de la clasă (cele terminate și următorul).
 function caietPeRand(caiet, pasi, bifate, intrebare, text) {
   const clasa = caiet === 'clasa';
   if (!pasi.length) {
     return h('div', { class: 'card' }, gol('carte', clasa ? 'Niciun exercițiu la clasă încă' : 'Nimic în caietul de teorie încă', null));
   }
   const primulNefacut = pasi.findIndex((p) => !bifate.has(p.id));
-  const vizibili = primulNefacut === -1 ? pasi : pasi.slice(0, primulNefacut + 1);
+  // La teorie se văd toți pașii, în orice ordine; exercițiile de la clasă se deschid pe rând.
+  const vizibili = clasa && primulNefacut !== -1 ? pasi.slice(0, primulNefacut + 1) : pasi;
   const gata = pasi.filter((p) => bifate.has(p.id)).length;
   const bifeaza = (p, singur) => actiune(async () => { await api.bifeaza(p.id, singur); await reimprospateaza(); });
 
